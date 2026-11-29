@@ -162,6 +162,9 @@ class _ProfileFormState extends State<ProfileForm> {
       onChanged: _onPictureChanged,
     );
     final Widget fields = Column(
+      // Keyed so the text fields keep their elements (and focus) when the
+      // layout below reparents the form.
+      key: const ValueKey<String>('profileFormFields'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _label(context, 'Name'),
@@ -210,10 +213,17 @@ class _ProfileFormState extends State<ProfileForm> {
         // The picture is pinned (so dragging it never fights a scrollable) when
         // there is room; on a very short viewport (the keyboard open) the whole
         // form scrolls so nothing overflows.
-        if (constraints.maxHeight >= 380) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
+        //
+        // Both layouts share the same scroll view and the fields keep their key,
+        // so switching between them reparents the fields instead of rebuilding
+        // them. Opening the keyboard is what shrinks the viewport enough to
+        // switch, and a layout that rebuilt the focused text field would drop
+        // its state and close the keyboard again the instant it opened.
+        final bool pinned = constraints.maxHeight >= 380;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (pinned)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   PlaySpace.lg,
@@ -223,21 +233,21 @@ class _ProfileFormState extends State<ProfileForm> {
                 ),
                 child: avatar,
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(PlaySpace.lg),
-                  child: fields,
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(PlaySpace.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (!pinned) ...<Widget>[
+                      avatar,
+                      const SizedBox(height: PlaySpace.lg),
+                    ],
+                    fields,
+                  ],
                 ),
               ),
-            ],
-          );
-        }
-        return ListView(
-          padding: const EdgeInsets.all(PlaySpace.lg),
-          children: <Widget>[
-            avatar,
-            const SizedBox(height: PlaySpace.lg),
-            fields,
+            ),
           ],
         );
       },

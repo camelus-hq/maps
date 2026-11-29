@@ -73,6 +73,53 @@ void main() {
     expect(social.relays.dm, <String>[defaultNostrRelay]);
   });
 
+  testWidgets('the keyboard stays open on the sign-up profile step', (
+    WidgetTester tester,
+  ) async {
+    // A realistic phone so the profile form is short enough that the keyboard
+    // pushes it below the pinned-avatar layout threshold.
+    tester.view.physicalSize = const Size(1236, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final FakeSocialService social = FakeSocialService(signedIn: false);
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[socialServiceProvider.overrideWithValue(social)],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: SignUpScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Create my identity'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('I saved my key — continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your profile'), findsOneWidget);
+
+    // Focus the name field, as a tap on it would.
+    await tester.tap(find.byType(EditableText).first);
+    await tester.pump();
+    final FocusNode nameFocus = FocusManager.instance.primaryFocus!;
+    expect(nameFocus.hasFocus, isTrue);
+
+    // The soft keyboard covers the bottom third of the screen (physical px).
+    tester.view.viewInsets = FakeViewPadding(bottom: 300 * 3);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    // The form re-lays out (pinned avatar -> everything scrolls) but the field
+    // keeps its focus, so the keyboard does not collapse the moment it opens.
+    expect(FocusManager.instance.primaryFocus, same(nameFocus));
+    expect(nameFocus.hasFocus, isTrue);
+  });
+
   testWidgets('saving the profile publishes it', (WidgetTester tester) async {
     final FakeSocialService social = await pumpSignUp(tester);
 
