@@ -5,9 +5,11 @@ import 'dart:ui' as ui;
 /// Draws our own teardrop map pin (no third-party icon assets) and returns it as
 /// PNG bytes for the Mapbox point-annotation manager.
 ///
-/// The pin is anchored at its tip (`IconAnchor.BOTTOM`) so the point of the drop
-/// sits exactly on the coordinate. A subtle soft shadow and a white outline keep
-/// it legible over any basemap.
+/// The silhouette is the reference pin in `assets/pin/location-pin.svg`: a round
+/// head whose lower half tapers into a short tail, with a circular hole punched
+/// through the head. The pin is anchored at its tip (`IconAnchor.BOTTOM`) so the
+/// point of the drop sits exactly on the coordinate — the image has no padding
+/// below the tip.
 Future<Uint8List> buildOriginalMarkerImage({required int argb}) {
   return _encodePin(argb: argb, star: false);
 }
@@ -28,69 +30,64 @@ Future<Uint8List> buildOriginalHeadingConeImage({required int argb}) {
   return _encodeHeadingCone(argb: argb);
 }
 
-/// Canvas size of a pin image. The tip is at the bottom centre; the head is a
-/// circle above it.
-const double _pinWidth = 72;
-const double _pinHeight = 96;
-const ui.Offset _pinHead = ui.Offset(_pinWidth / 2, 34);
-const double _pinRadius = 26;
-const double _pinTipY = 92;
+/// The reference pin's viewBox, from `assets/pin/location-pin.svg`.
+const double _viewWidth = 144;
+const double _viewHeight = 184;
+
+/// Rendered size of a pin image: the reference viewBox at half scale, so the
+/// canvas is 72 x 92 logical pixels with the tip on the bottom edge (no padding
+/// below it, so `IconAnchor.BOTTOM` pins the tip exactly on the coordinate).
+const double _pinScale = 0.5;
+const double _pinWidth = _viewWidth * _pinScale; // 72
+const double _pinHeight = _viewHeight * _pinScale; // 92
+
+/// The reference pin's head: a circle centred at (72, 72) in view units. The
+/// result pin punches a concentric hole (radius 26) through it; the saved pin
+/// fills that circle white and drops a star inside.
+const ui.Offset _pinHead = ui.Offset(72, 72);
+const double _pinHoleRadius = 26;
+const double _pinTipY = _viewHeight; // 184
 
 Future<Uint8List> _encodePin({required int argb, required bool star}) async {
   final ui.PictureRecorder recorder = ui.PictureRecorder();
   final ui.Canvas canvas = ui.Canvas(recorder);
   canvas.clipRect(ui.Rect.fromLTRB(0, 0, _pinWidth, _pinHeight));
+  // Everything below is drawn in the reference viewBox and scaled to fit.
+  canvas.scale(_pinScale);
 
-  // Soft drop shadow sitting under the tip.
-  canvas.drawOval(
-    ui.Rect.fromCenter(
-      center: const ui.Offset(_pinWidth / 2, _pinTipY),
-      width: 32,
-      height: 11,
-    ),
-    ui.Paint()
-      ..color = const ui.Color(0x33000000)
-      ..isAntiAlias = true,
-  );
-
-  final ui.Path pin = _pinPath();
-  // White outline first: the coloured body below covers its inner half.
-  canvas.drawPath(
-    pin,
-    ui.Paint()
-      ..color = const ui.Color(0xFFFFFFFF)
-      ..style = ui.PaintingStyle.stroke
-      ..strokeWidth = 7
-      ..isAntiAlias = true,
-  );
-  canvas.drawPath(
-    pin,
-    ui.Paint()
-      ..color = ui.Color(argb)
-      ..isAntiAlias = true,
-  );
-
-  // Inner disc holding a dot (result pin) or a star (saved pin).
-  canvas.drawCircle(
-    _pinHead,
-    _pinRadius * 0.6,
-    ui.Paint()
-      ..color = const ui.Color(0xFFFFFFFF)
-      ..isAntiAlias = true,
-  );
+  final ui.Color colour = ui.Color(argb);
   if (star) {
+    // Saved-place pin: a solid teardrop with a white disc holding a star in the
+    // head (the reference hole is filled in, not punched through).
     canvas.drawPath(
-      _starPath(_pinHead, _pinRadius * 0.44, _pinRadius * 0.18),
+      _pinPath(),
       ui.Paint()
-        ..color = ui.Color(argb)
+        ..color = colour
+        ..isAntiAlias = true,
+    );
+    canvas.drawCircle(
+      _pinHead,
+      _pinHoleRadius,
+      ui.Paint()
+        ..color = const ui.Color(0xFFFFFFFF)
+        ..isAntiAlias = true,
+    );
+    canvas.drawPath(
+      _starPath(_pinHead, _pinHoleRadius * 0.66, _pinHoleRadius * 0.27),
+      ui.Paint()
+        ..color = colour
         ..isAntiAlias = true,
     );
   } else {
-    canvas.drawCircle(
-      _pinHead,
-      _pinRadius * 0.29,
+    // Result pin: the reference silhouette with its concentric hole, so the
+    // basemap shows through exactly as the SVG's even-odd fill does.
+    final ui.Path pin = _pinPath();
+    pin.addOval(ui.Rect.fromCircle(center: _pinHead, radius: _pinHoleRadius));
+    pin.fillType = ui.PathFillType.evenOdd;
+    canvas.drawPath(
+      pin,
       ui.Paint()
-        ..color = ui.Color(argb)
+        ..color = colour
         ..isAntiAlias = true,
     );
   }
@@ -181,37 +178,17 @@ Future<Uint8List> _encodeHeadingCone({required int argb}) async {
   }
 }
 
-/// A classic map-pin silhouette: a round head with a tail meeting a point at
-/// the bottom centre.
+/// The reference pin's outer silhouette (`assets/pin/location-pin.svg`): a round
+/// head of radius 72 centred at (72, 72) whose lower half tapers through two
+/// cubic curves to a point at (72, 184). Coordinates are in the 144 x 184 view.
 ui.Path _pinPath() {
-  const double deg = math.pi / 180;
-  const double startAngle = 140 * deg;
-  const double sweepAngle = 260 * deg;
-  final ui.Offset left = ui.Offset(
-    _pinHead.dx + _pinRadius * math.cos(startAngle),
-    _pinHead.dy + _pinRadius * math.sin(startAngle),
-  );
-  final ui.Offset right = ui.Offset(
-    _pinHead.dx + _pinRadius * math.cos(startAngle + sweepAngle),
-    _pinHead.dy + _pinRadius * math.sin(startAngle + sweepAngle),
-  );
-  final ui.Path path = ui.Path()
-    ..moveTo(_pinHead.dx, _pinTipY)
-    ..quadraticBezierTo(
-      _pinHead.dx - _pinRadius * 0.95,
-      _pinHead.dy + _pinRadius * 1.05,
-      left.dx,
-      left.dy,
-    )
-    ..arcTo(
-      ui.Rect.fromCircle(center: _pinHead, radius: _pinRadius),
-      startAngle,
-      sweepAngle,
-      false,
-    )
-    ..quadraticBezierTo(right.dx, right.dy, _pinHead.dx, _pinTipY)
+  return ui.Path()
+    ..moveTo(72, 0)
+    ..cubicTo(111.765, 0, 144, 32.235, 144, 72)
+    ..cubicTo(144, 113, 105, 158, 72, _pinTipY)
+    ..cubicTo(39, 158, 0, 113, 0, 72)
+    ..cubicTo(0, 32.235, 32.235, 0, 72, 0)
     ..close();
-  return path;
 }
 
 /// Builds a 5-pointed star centred at [center] with outer/inner radii.
