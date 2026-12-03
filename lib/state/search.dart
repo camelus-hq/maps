@@ -197,8 +197,13 @@ class SearchController extends Notifier<SearchState> {
       return;
     }
     result.fold(
-      ok: (List<Place> places) =>
-          _applyResults(places, expectedQuery: displayQuery),
+      ok: (List<Place> places) => _applyResults(
+        places,
+        expectedQuery: displayQuery,
+        // Keep the map where the user is looking and ease out only as far as
+        // the found pins need; a browse is not a jump to the results' centre.
+        keepCenter: true,
+      ),
       err: _fail,
     );
   }
@@ -239,7 +244,11 @@ class SearchController extends Notifier<SearchState> {
     );
   }
 
-  void _applyResults(List<Place> places, {required String expectedQuery}) {
+  void _applyResults(
+    List<Place> places, {
+    required String expectedQuery,
+    bool keepCenter = false,
+  }) {
     final MapService map = ref.read(mapServiceProvider);
     ref.read(followModeProvider.notifier).disable();
     state = state.copyWith(
@@ -254,19 +263,38 @@ class SearchController extends Notifier<SearchState> {
           Marker(id: place.id, position: place.position),
       ]),
     );
-    if (places.isNotEmpty) {
-      unawaited(
-        map
-            .fitCoordinates(<LatLon>[
-              for (final Place place in places) place.position,
-            ])
-            .then((_) {
-              if (state.lastQuery == expectedQuery) {
-                state = state.copyWith(resultsCamera: map.camera);
-              }
-            }),
-      );
+    if (places.isEmpty) {
+      return;
     }
+    final List<LatLon> points = <LatLon>[
+      for (final Place place in places) place.position,
+    ];
+    final Future<void> move;
+    if (keepCenter) {
+      // Keep the current target; zoom out (animated) until the pins are in
+      // view. Without a measured viewport we cannot compute a zoom, so fall
+      // back to a plain fit.
+      final Size? viewport = ref.read(mapViewportProvider);
+      move = viewport == null
+          ? map.fitCoordinates(points, animated: true)
+          : map.moveCamera(
+              map.camera.including(
+                points,
+                widthPx: viewport.width,
+                heightPx: viewport.height,
+              ),
+              animated: true,
+            );
+    } else {
+      move = map.fitCoordinates(points);
+    }
+    unawaited(
+      move.then((_) {
+        if (state.lastQuery == expectedQuery) {
+          state = state.copyWith(resultsCamera: map.camera);
+        }
+      }),
+    );
   }
 
   LatLon? _cachedProximity;

@@ -206,7 +206,9 @@ class OsmSearchService implements SearchService {
         'way[$filter]($area);'
         'relation[$filter]($area);'
         ');'
-        'out center;';
+        // Cap the transfer: a wide browse radius can match far more than the
+        // sheet needs, and Overpass otherwise streams every element.
+        'out center $_poiScanLimit;';
   }
 
   Map<String, String> get _headers => <String, String>{

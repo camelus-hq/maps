@@ -78,6 +78,29 @@ void main() {
       expect(small.cappedToMaxSpanMeters(1000), small);
     });
 
+    test('around builds a square-ish box of the given radius', () {
+      final LatLonBounds box = LatLonBounds.around(
+        const LatLon(52.5, 13.5),
+        radiusMeters: 1000,
+      );
+      expect(box.center.latitude, closeTo(52.5, 1e-6));
+      expect(box.center.longitude, closeTo(13.5, 1e-6));
+      final double latSpan = (box.north - box.south) * 111320;
+      final double lonSpan =
+          (box.east - box.west) * 111320 * math.cos(52.5 * math.pi / 180).abs();
+      expect(latSpan, closeTo(2000, 1));
+      expect(lonSpan, closeTo(2000, 1));
+    });
+
+    test('around tolerates a zero radius', () {
+      final LatLonBounds box = LatLonBounds.around(
+        const LatLon(52.5, 13.5),
+        radiusMeters: 0,
+      );
+      expect(box.north, box.south);
+      expect(box.east, box.west);
+    });
+
     test('contains is edge-inclusive', () {
       const LatLonBounds bounds = LatLonBounds(
         north: 52.53,

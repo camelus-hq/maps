@@ -1,14 +1,42 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openmaps/app/app.dart';
 import 'package:openmaps/data/fakes/fake_map_service.dart';
+import 'package:openmaps/domain/entities/lat_lon.dart';
+import 'package:openmaps/domain/entities/lat_lon_bounds.dart';
+import 'package:openmaps/domain/entities/place.dart';
+import 'package:openmaps/domain/ports/search_service.dart';
 import 'package:openmaps/features/common/place_result_icon.dart';
 import 'package:openmaps/features/design/play.dart';
 import 'package:openmaps/features/map_home/widgets/map_surface_placeholder.dart';
 import 'package:openmaps/features/map_home/widgets/search_bar_pill.dart';
+import 'package:openmaps/features/place_details/widgets/place_details_sheet.dart';
 import 'package:openmaps/state/home.dart';
+import 'package:openmaps/state/place.dart';
 import 'package:openmaps/state/ports.dart';
+
+/// A [SearchService] that never finds a category place, so the browse runs its
+/// whole radius ladder and ends empty.
+class _EmptySearchService implements SearchService {
+  const _EmptySearchService();
+
+  @override
+  Future<List<Place>> search(
+    String query, {
+    LatLon? proximity,
+    LatLonBounds? bounds,
+  }) async => const <Place>[];
+
+  @override
+  Future<List<Place>> nearbyCategory(
+    String categoryId, {
+    required LatLon proximity,
+    LatLonBounds? bounds,
+    int limit = 10,
+  }) async => const <Place>[];
+}
 
 void main() {
   testWidgets('map home renders the shell', (WidgetTester tester) async {
@@ -153,5 +181,59 @@ void main() {
     expect(container.read(selectedCategoryProvider), isNull);
     expect(map.markers, isEmpty);
     expect(find.text('Search here'), findsOneWidget);
+  });
+
+  testWidgets('tapping a category pin opens its place sheet like a list row', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const OpenMapsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(PlayChip, 'Cafes'));
+    await tester.pumpAndSettle();
+    final FakeMapService map =
+        container.read(mapServiceProvider) as FakeMapService;
+    expect(map.markers, isNotEmpty);
+
+    // A tap on a drawn result pin — the same signal Mapbox sends — selects the
+    // place, drops the category highlight and steps the results route aside so
+    // the details sheet shows on the map behind.
+    map.emitMarkerTap(map.markers.first.id);
+    await tester.pumpAndSettle();
+
+    expect(container.read(selectedPlaceProvider)?.id, map.markers.first.id);
+    expect(container.read(selectedCategoryProvider), isNull);
+    expect(container.read(categoryRouteOpenProvider), isFalse);
+    expect(find.byType(PlaceDetailsSheet), findsOneWidget);
+  });
+
+  testWidgets('an empty browse names the 250 km search ceiling', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        searchServiceProvider.overrideWithValue(const _EmptySearchService()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const OpenMapsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(PlayChip, 'Cafes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No places found within 250 km'), findsOneWidget);
   });
 }
