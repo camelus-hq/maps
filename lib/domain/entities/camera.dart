@@ -48,7 +48,7 @@ class Camera {
     List<LatLon> points, {
     required double widthPx,
     required double heightPx,
-    double margin = 0.18,
+    double margin = 0.35,
   }) {
     if (points.isEmpty) {
       return this;

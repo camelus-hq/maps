@@ -17,6 +17,7 @@ import '../../domain/ports/map_service.dart';
 import 'friend_marker_image.dart';
 import 'map_content_gate.dart';
 import 'marker_image.dart';
+import 'pin_hit_test.dart';
 import 'polyline_dashes.dart';
 import 'review_marker_image.dart';
 import 'transit_stop_marker_image.dart';
@@ -134,12 +135,6 @@ class MapboxMapService implements MapService {
   PointAnnotationManager? _transitStopManager;
   PolylineAnnotationManager? _lineManager;
   PolylineAnnotationManager? _trailManager;
-  Cancelable? _markerTapCancelable;
-  Cancelable? _friendTapCancelable;
-  Cancelable? _reviewTapCancelable;
-  bool _markerTapBound = false;
-  bool _friendTapBound = false;
-  bool _reviewTapBound = false;
   final FriendMarkerComposer _friendMarkerComposer = FriendMarkerComposer();
   final ReviewMarkerComposer _reviewMarkerComposer = ReviewMarkerComposer();
   final TransitStopMarkerComposer _transitStopComposer =
@@ -256,14 +251,17 @@ class MapboxMapService implements MapService {
       // native interaction handlers.
       _interactionsAdded = true;
       map.addInteraction(
+        // `stopPropagation: false`: the map tap may hit one of our drawn pins,
+        // handled by `_handleMapTap` (pixel hit-test) — never stop the event at
+        // the map level.
         TapInteraction.onMap((MapContentGestureContext context) {
           final Position position = context.point.coordinates;
           final LatLon? target = LatLon.tryParse(position.lat, position.lng);
           if (target != null) {
             _emitTap(target);
-            unawaited(_emitPoiAt(target));
+            unawaited(_handleMapTap(target, context.touchPosition));
           }
-        }),
+        }, stopPropagation: false),
       );
       map.addInteraction(
         LongTapInteraction.onMap((MapContentGestureContext context) {
@@ -272,7 +270,7 @@ class MapboxMapService implements MapService {
           if (target != null) {
             _emitLongPress(target);
           }
-        }),
+        }, stopPropagation: false),
       );
       // Standard-style POIs (the restaurant/shop icons drawn by the basemap) are
       // a featureset, not style layers, so they need a typed interaction rather
@@ -431,9 +429,6 @@ class MapboxMapService implements MapService {
 
   /// Called when the map widget is disposed (navigating away from the map).
   void detach() {
-    _markerTapCancelable?.cancel();
-    _friendTapCancelable?.cancel();
-    _reviewTapCancelable?.cancel();
     for (final StreamSubscription<MapContentGestureContext> sub
         in _gestureSubs) {
       unawaited(sub.cancel());
@@ -450,12 +445,6 @@ class MapboxMapService implements MapService {
     _lineManager = null;
     _trailManager = null;
     _interactionsAdded = false;
-    _markerTapBound = false;
-    _friendTapBound = false;
-    _reviewTapBound = false;
-    _markerTapCancelable = null;
-    _friendTapCancelable = null;
-    _reviewTapCancelable = null;
   }
 
   @override
@@ -484,11 +473,6 @@ class MapboxMapService implements MapService {
       final PointAnnotationManager manager = _pointManager ??= await map
           .annotations
           .createPointAnnotationManager();
-      if (!_markerTapBound) {
-        // Registered once per map: tapping a drawn marker reports its id.
-        _markerTapBound = true;
-        _markerTapCancelable = manager.tapEvents(onTap: _onMarkerTap);
-      }
       await manager.deleteAll();
       if (_markers.isEmpty) {
         return;
@@ -567,11 +551,6 @@ class MapboxMapService implements MapService {
       final PointAnnotationManager manager = _friendPointManager ??= await map
           .annotations
           .createPointAnnotationManager();
-      if (!_friendTapBound) {
-        // Registered once per map: tapping a friend badge reports their key.
-        _friendTapBound = true;
-        _friendTapCancelable = manager.tapEvents(onTap: _onFriendTap);
-      }
       await manager.deleteAll();
       if (_friendMarkers.isEmpty) {
         return;
@@ -620,11 +599,6 @@ class MapboxMapService implements MapService {
       final PointAnnotationManager manager = _reviewPointManager ??= await map
           .annotations
           .createPointAnnotationManager();
-      if (!_reviewTapBound) {
-        // Registered once per map: tapping a badge reports its place key.
-        _reviewTapBound = true;
-        _reviewTapCancelable = manager.tapEvents(onTap: _onReviewTap);
-      }
       await manager.deleteAll();
       if (_reviewMarkers.isEmpty) {
         return;
@@ -1067,61 +1041,6 @@ class MapboxMapService implements MapService {
     }
   }
 
-  /// A result marker was tapped: report the place id (matched by position, as
-  /// the annotations carry SDK-generated ids).
-  void _onMarkerTap(PointAnnotation annotation) {
-    _lastMarkerTapAt = DateTime.now();
-    final Position coordinates = annotation.geometry.coordinates;
-    final LatLon? tapped = LatLon.tryParse(coordinates.lat, coordinates.lng);
-    if (tapped == null) {
-      return;
-    }
-    for (final Marker marker in _markers) {
-      if (marker.position.distanceTo(tapped) < 40) {
-        if (!_markerTapController.isClosed) {
-          _markerTapController.add(marker.id);
-        }
-        return;
-      }
-    }
-  }
-
-  /// A friend badge was tapped: report the friend's public key (matched by
-  /// position, as the annotations carry SDK-generated ids).
-  void _onFriendTap(PointAnnotation annotation) {
-    final Position coordinates = annotation.geometry.coordinates;
-    final LatLon? tapped = LatLon.tryParse(coordinates.lat, coordinates.lng);
-    if (tapped == null) {
-      return;
-    }
-    for (final FriendMarker marker in _friendMarkers) {
-      if (marker.position.distanceTo(tapped) < 40) {
-        if (!_friendMarkerTapController.isClosed) {
-          _friendMarkerTapController.add(marker.pubkey);
-        }
-        return;
-      }
-    }
-  }
-
-  /// A review badge was tapped: report the place key (matched by position, as
-  /// the annotations carry SDK-generated ids).
-  void _onReviewTap(PointAnnotation annotation) {
-    final Position coordinates = annotation.geometry.coordinates;
-    final LatLon? tapped = LatLon.tryParse(coordinates.lat, coordinates.lng);
-    if (tapped == null) {
-      return;
-    }
-    for (final ReviewMarker marker in _reviewMarkers) {
-      if (marker.position.distanceTo(tapped) < 60) {
-        if (!_reviewMarkerTapController.isClosed) {
-          _reviewMarkerTapController.add(marker.placeKey);
-        }
-        return;
-      }
-    }
-  }
-
   /// Handles a tap on a Standard-style POI featureset (restaurant/shop icons
   /// drawn by the basemap) and opens its details.
   void _onPoiFeatureTap(
@@ -1132,6 +1051,144 @@ class MapboxMapService implements MapService {
     if (place != null) {
       _emitPoi(place);
     }
+  }
+
+  /// Routes a tap on the map surface: if it lands on one of our drawn pins
+  /// (result markers, friend badges, review badges) that pin is selected;
+  /// otherwise the map POI underneath is opened.
+  ///
+  /// The pin hit-test runs here, in authoritative map pixels, rather than
+  /// through the annotation plugin's own click events: on Android those never
+  /// fire for our managers (the annotation layer's interaction is not reached),
+  /// so every pin tap was resolving to the POI behind it.
+  Future<void> _handleMapTap(LatLon target, ScreenCoordinate touch) async {
+    if (await _emitPinTap(touch)) {
+      return;
+    }
+    await _emitPoiAt(target);
+  }
+
+  /// Map-pixel slop for a pin tap, in logical map pixels. The result pin is
+  /// drawn ~25×37 logical px with its tip on the coordinate, so the tappable
+  /// body sits above the anchor.
+  static const double _pinHalfWidthPx = 20;
+  static const double _pinHeightPx = 50;
+  static const double _pinBottomSlopPx = 8;
+
+  /// Emits the topmost drawn pin under [touch], if any, and reports whether one
+  /// was hit. Pins are matched by their rendered anchor: result pins hang above
+  /// their coordinate, friend badges are centred on theirs.
+  Future<bool> _emitPinTap(ScreenCoordinate touch) async {
+    final MapboxMap? map = _map;
+    if (map == null) {
+      return false;
+    }
+    double bestDistance = double.infinity;
+    void Function()? bestHit;
+
+    void consider(
+      ScreenCoordinate anchor,
+      bool tipAnchored,
+      void Function() hit, {
+      double halfWidth = _pinHalfWidthPx,
+      double height = _pinHeightPx,
+      double bottomSlop = _pinBottomSlopPx,
+    }) {
+      final bool inside = tipAnchored
+          ? tipPinContains(
+              touch.x,
+              touch.y,
+              anchor.x,
+              anchor.y,
+              halfWidth: halfWidth,
+              height: height,
+              bottomSlop: bottomSlop,
+            )
+          : centredPinContains(touch.x, touch.y, anchor.x, anchor.y);
+      if (!inside) {
+        return;
+      }
+      final double distance = _pixelDistanceSquared(touch, anchor);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestHit = hit;
+      }
+    }
+
+    final List<Marker> markers = _markers;
+    if (markers.isNotEmpty) {
+      final List<ScreenCoordinate> anchors = await _pixelsFor(map, <LatLon>[
+        for (final Marker marker in markers) marker.position,
+      ]);
+      for (int i = 0; i < markers.length && i < anchors.length; i++) {
+        final Marker marker = markers[i];
+        consider(anchors[i], true, () {
+          _lastMarkerTapAt = DateTime.now();
+          if (!_markerTapController.isClosed) {
+            _markerTapController.add(marker.id);
+          }
+        });
+      }
+    }
+
+    final List<ReviewMarker> reviews = _reviewMarkers;
+    if (reviews.isNotEmpty) {
+      final List<ScreenCoordinate> anchors = await _pixelsFor(map, <LatLon>[
+        for (final ReviewMarker marker in reviews) marker.position,
+      ]);
+      for (int i = 0; i < reviews.length && i < anchors.length; i++) {
+        final ReviewMarker marker = reviews[i];
+        consider(
+          anchors[i],
+          true,
+          () {
+            if (!_reviewMarkerTapController.isClosed) {
+              _reviewMarkerTapController.add(marker.placeKey);
+            }
+          },
+          halfWidth: 32,
+          height: 62,
+        );
+      }
+    }
+
+    final List<FriendMarker> friends = _friendMarkers;
+    if (friends.isNotEmpty) {
+      final List<ScreenCoordinate> anchors = await _pixelsFor(map, <LatLon>[
+        for (final FriendMarker marker in friends) marker.position,
+      ]);
+      for (int i = 0; i < friends.length && i < anchors.length; i++) {
+        final FriendMarker marker = friends[i];
+        consider(anchors[i], false, () {
+          if (!_friendMarkerTapController.isClosed) {
+            _friendMarkerTapController.add(marker.pubkey);
+          }
+        });
+      }
+    }
+
+    bestHit?.call();
+    return bestHit != null;
+  }
+
+  Future<List<ScreenCoordinate>> _pixelsFor(
+    MapboxMap map,
+    List<LatLon> points,
+  ) async {
+    try {
+      return await map.pixelsForCoordinates(<Point>[
+        for (final LatLon point in points)
+          Point(coordinates: Position(point.longitude, point.latitude)),
+      ]);
+    } catch (_) {
+      return const <ScreenCoordinate>[];
+    }
+  }
+
+  double _pixelDistanceSquared(ScreenCoordinate a, ScreenCoordinate b) {
+    final double dx = a.x - b.x;
+    final double dy = a.y - b.y;
+    return dx * dx + dy * dy;
   }
 
   /// Falls back to a rendered-feature query for non-Standard styles (the v12
