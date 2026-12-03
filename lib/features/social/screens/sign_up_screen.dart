@@ -385,7 +385,9 @@ class _SecretCardState extends State<_SecretCard> {
                 variant: PlayIconButtonVariant.plain,
                 size: 40,
                 iconSize: 20,
-                semanticLabel: _visible ? 'Hide private key' : 'Show private key',
+                semanticLabel: _visible
+                    ? 'Hide private key'
+                    : 'Show private key',
                 onPressed: () => setState(() => _visible = !_visible),
               ),
             ],

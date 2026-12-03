@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/home.dart';
 import '../../../state/place.dart';
+import '../../common/navigation.dart';
 import '../widgets/category_results_sheet.dart';
 
 /// Clears the browse when the `/category` route is popped (the back gesture, an
@@ -60,6 +61,16 @@ class _CategoryResultsScreenState extends ConsumerState<CategoryResultsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Picking a result — from the list *or* by tapping a pin on the map —
+    // selects a place. The place sheet then takes over on the map behind, so
+    // the results route steps aside. Watching the selection here (rather than
+    // in each tap handler) is what makes a pin tap behave exactly like a list
+    // row.
+    ref.listen(selectedPlaceProvider, (previous, next) {
+      if (next != null && mounted) {
+        popOrHome(context);
+      }
+    });
     // No [Scaffold] and no background: the map home shows through. The stack
     // only hit-tests where the sheet actually is, so the map (and the chips)
     // behind stay interactive.

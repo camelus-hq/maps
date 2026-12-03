@@ -20,9 +20,34 @@ class LatLonBounds {
     required this.west,
   });
 
-  /// Ceiling for a "near me" area search (a POI category browse): a viewport
-  /// derived from a zoomed-out camera is capped to roughly a kilometre, so the
-  /// query stays local whatever the map shows.
+  /// A box centred on [center] whose north/south and east/west half-spans are
+  /// each [radiusMeters], so anything within that radius of the centre is
+  /// inside it.
+  ///
+  /// The longitude half-span is widened by `1/cos(latitude)` so the box stays
+  /// circular on the ground rather than in degrees.
+  factory LatLonBounds.around(LatLon center, {required double radiusMeters}) {
+    final double radius = radiusMeters.isFinite && radiusMeters > 0
+        ? radiusMeters
+        : 0;
+    final double latRadians = center.latitude * math.pi / 180;
+    final double cosLat = math.cos(latRadians).abs();
+    final double halfLat = radius / 111320;
+    final double halfLon = radius / (111320 * (cosLat < 0.01 ? 0.01 : cosLat));
+    return LatLonBounds(
+      north: (center.latitude + halfLat).clamp(-90.0, 90.0),
+      south: (center.latitude - halfLat).clamp(-90.0, 90.0),
+      east: center.longitude + halfLon,
+      west: center.longitude - halfLon,
+    );
+  }
+
+  /// Ceiling for a text "area" search that carries bounds (the category
+  /// fallback): a viewport derived from a zoomed-out camera is capped to roughly
+  /// a kilometre, so the query stays local whatever the map shows.
+  ///
+  /// (A category *browse* no longer uses this: `BrowseCategory` runs its own
+  /// radius ladder around the viewport centre.)
   static const double maxAreaSearchSpanMeters = 1000;
 
   final double north;

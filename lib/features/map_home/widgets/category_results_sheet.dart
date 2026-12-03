@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/format.dart';
 import '../../../domain/entities/lat_lon.dart';
 import '../../../domain/entities/place.dart';
+import '../../../domain/usecases/browse_category.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/home.dart';
 import '../../../state/search.dart';
@@ -124,14 +125,26 @@ class CategoryResultsSheet extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.all(PlaySpace.lg),
               child: Text(
-                'No places found nearby',
+                _emptyMessage(ref),
+                textAlign: TextAlign.center,
                 style: PlayType.body.copyWith(color: colors.inkMuted),
               ),
             ),
           );
         }
-        return _results(context, ref, search.results, scrollController);
+        return _results(ref, search.results, scrollController);
     }
+  }
+
+  /// The empty-state copy: the browse widens its search up to
+  /// [BrowseCategory.maxRadiusMeters] before giving up, so name that ceiling
+  /// rather than claiming nothing is "nearby".
+  String _emptyMessage(WidgetRef ref) {
+    final bool imperial = ref.watch(imperialUnitsProvider);
+    final String limit = imperial
+        ? '${(BrowseCategory.maxRadiusMeters / 1609.344).round()} mi'
+        : '${(BrowseCategory.maxRadiusMeters / 1000).round()} km';
+    return 'No places found within $limit';
   }
 
   /// A centred [child] that still drives [scrollController].
@@ -151,7 +164,6 @@ class CategoryResultsSheet extends ConsumerWidget {
   }
 
   Widget _results(
-    BuildContext context,
     WidgetRef ref,
     List<Place> places,
     ScrollController scrollController,
@@ -177,20 +189,16 @@ class CategoryResultsSheet extends ConsumerWidget {
                 ),
           label: place.name,
           subtitle: detail.isEmpty ? null : detail.join(' · '),
-          onTap: () async {
-            await ref.read(commandRegistryProvider).dispatch(
+          onTap: () => unawaited(
+            // `place.select` opens the place sheet and drops the category
+            // highlight; the results route steps aside (see
+            // `CategoryResultsScreen`) exactly as it does when a map pin is
+            // tapped.
+            ref.read(commandRegistryProvider).dispatch(
               'place.select',
               <String, Object?>{'id': place.id},
-            );
-            // The place sheet takes over: drop the category highlight (the pins
-            // stay, exactly as when a search result is selected).
-            ref.read(selectedCategoryProvider.notifier).select(null);
-            // Leave the results route so the place sheet can appear on the map
-            // (a no-op when the sheet is showing on the map home itself).
-            if (context.mounted) {
-              popOrHome(context);
-            }
-          },
+            ),
+          ),
         );
       },
     );

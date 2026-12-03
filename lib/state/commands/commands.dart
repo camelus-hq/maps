@@ -810,8 +810,9 @@ List<Command> buildCommands(Ref ref) {
     Command(
       id: 'place.select',
       description:
-          'Select a place by id; keeps the other result pins and highlights it '
-          '(params: {id, focus?}). Set focus:false to leave the camera as-is.',
+          'Select a place by id; keeps the other result pins and highlights it, '
+          'and drops any category browse (params: {id, focus?}). Set focus:false '
+          'to leave the camera as-is.',
       handler: (CommandRequest request) async {
         final Object? id = request.params['id'];
         if (id is! String || id.isEmpty) {
@@ -832,6 +833,13 @@ List<Command> buildCommands(Ref ref) {
           throw NotFoundException('Place not found: $id');
         }
         ref.read(selectedPlaceProvider.notifier).select(place);
+        // Selecting a place drops a category browse: the place sheet takes over
+        // and the results route/pins are no longer the focus. Done here (the
+        // single path a list row and a map pin both use) so tapping a pin
+        // behaves exactly like tapping the matching list result.
+        if (ref.read(selectedCategoryProvider) != null) {
+          ref.read(selectedCategoryProvider.notifier).select(null);
+        }
         ref.read(followModeProvider.notifier).disable();
         final MapService map = ref.read(mapServiceProvider);
         await map.setMarkers(_withSelected(map.markers, place));
