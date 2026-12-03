@@ -320,13 +320,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         final String? placeCategory = place.category;
         final String? address = place.address;
         final List<String> detail = <String>[?placeCategory, ?address];
-        if (from != null) {
-          detail.add(
-            formatDistance(place.position.distanceTo(from), imperial: imperial),
-          );
-        }
         return PlayRow(
           icon: placeResultIcon(place.category),
+          iconCaption: from == null
+              ? null
+              : formatDistance(
+                  place.position.distanceTo(from),
+                  imperial: imperial,
+                ),
           label: place.name,
           subtitle: detail.isEmpty ? null : detail.join(' · '),
           onTap: () => unawaited(_select(place)),

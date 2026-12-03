@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openmaps/app/app.dart';
+import 'package:openmaps/core/utils/format.dart';
 import 'package:openmaps/data/fakes/fake_map_service.dart';
+import 'package:openmaps/data/fakes/sample_data.dart';
+import 'package:openmaps/domain/entities/place.dart';
 import 'package:openmaps/features/design/play.dart';
 import 'package:openmaps/state/home.dart';
 import 'package:openmaps/state/ports.dart';
@@ -30,6 +33,51 @@ void main() {
     expect(find.byIcon(PhosphorIconsRegular.coffee), findsWidgets);
     expect(find.byIcon(Icons.place_outlined), findsNothing);
   });
+
+  testWidgets(
+    'a result shows the distance under the glyph, not in the address',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(const ProviderScope(child: OpenMapsApp()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Search here'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(PlayTextField), 'coffee');
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+
+      final Place coffee = SampleData.places.firstWhere(
+        (Place place) => place.name == 'Harbour Coffee',
+      );
+      final String distance = formatDistance(
+        coffee.position.distanceTo(SampleData.origin),
+      );
+
+      final Finder row = find.widgetWithText(PlayRow, 'Harbour Coffee');
+      expect(row, findsOneWidget);
+      // The address line carries no distance any more.
+      expect(
+        find.descendant(of: row, matching: find.text('Cafe · 1 Lantern Way')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.textContaining('· $distance')),
+        findsNothing,
+      );
+      // The distance is its own line, directly below the category glyph.
+      final Rect icon = tester.getRect(
+        find.descendant(
+          of: row,
+          matching: find.byIcon(PhosphorIconsRegular.coffee),
+        ),
+      );
+      final Rect caption = tester.getRect(
+        find.descendant(of: row, matching: find.text(distance)),
+      );
+      expect(caption.top, greaterThanOrEqualTo(icon.bottom));
+      expect((caption.center.dx - icon.center.dx).abs(), lessThan(1));
+    },
+  );
 
   testWidgets(
     'submitting a category query returns to the map with the results sheet',

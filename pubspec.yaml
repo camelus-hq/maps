@@ -17,7 +17,7 @@ dependencies:
   go_router: ^18.0.2
   http: ^1.6.0
   image_picker: ^1.2.1
-  mapbox_maps_flutter: ^3.35.0
+  mapbox_maps_flutter: ^3.36.0
   mobile_scanner: 7.5.0
   phosphor_icons: ^3.0.1
   qr: ^4.0.1

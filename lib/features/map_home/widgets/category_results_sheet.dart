@@ -167,13 +167,14 @@ class CategoryResultsSheet extends ConsumerWidget {
       itemBuilder: (BuildContext context, int index) {
         final Place place = places[index];
         final List<String> detail = <String>[?place.category, ?place.address];
-        if (from != null) {
-          detail.add(
-            formatDistance(place.position.distanceTo(from), imperial: imperial),
-          );
-        }
         return PlayRow(
           icon: placeResultIcon(place.category),
+          iconCaption: from == null
+              ? null
+              : formatDistance(
+                  place.position.distanceTo(from),
+                  imperial: imperial,
+                ),
           label: place.name,
           subtitle: detail.isEmpty ? null : detail.join(' · '),
           onTap: () async {
