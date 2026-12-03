@@ -17,6 +17,7 @@ class PlayRow extends StatelessWidget {
     super.key,
     required this.label,
     this.icon,
+    this.iconCaption,
     this.leading,
     this.subtitle,
     this.trailing,
@@ -28,6 +29,7 @@ class PlayRow extends StatelessWidget {
 
   final String label;
   final IconData? icon;
+  final String? iconCaption;
 
   /// A custom leading widget (e.g. a [PlayRadio]); takes precedence over [icon].
   final Widget? leading;
@@ -48,6 +50,7 @@ class PlayRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final PlayColors colors = PlayColors.of(context);
     final String? sub = subtitle;
+    final String? iconCap = iconCaption;
     final Widget? trailingWidget = trailing;
     final Widget? leadingWidget = leading;
     final bool tappable = enabled && onTap != null;
@@ -73,10 +76,27 @@ class PlayRow extends StatelessWidget {
                 leadingWidget,
                 const SizedBox(width: PlaySpace.lg),
               ] else if (icon != null) ...<Widget>[
-                Icon(
-                  icon,
-                  size: 22,
-                  color: tappable ? colors.ink : colors.inkMuted,
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    Icon(
+                      icon,
+                      size: 22,
+                      color: tappable ? colors.ink : colors.inkMuted,
+                    ),
+                    if (iconCap != null) ...<Widget>[
+                      const SizedBox(height: 2),
+                      Text(
+                        iconCap,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: PlayType.caption.copyWith(
+                          color: colors.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 const SizedBox(width: PlaySpace.lg),
               ],
