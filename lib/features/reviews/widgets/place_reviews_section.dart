@@ -131,6 +131,7 @@ class _PlaceReviewsSectionState extends ConsumerState<PlaceReviewsSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        const SizedBox(height: AppSpacing.sm),
         Row(
           children: <Widget>[
             if (widget.showTitle)

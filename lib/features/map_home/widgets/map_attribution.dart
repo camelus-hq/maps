@@ -50,7 +50,7 @@ class _AttributionCredit extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final PlayColors colors = PlayColors.of(context);
     final TextStyle linkStyle = PlayType.caption.copyWith(
-      fontSize: 9,
+      fontSize: 10,
       color: colors.inkMuted,
     );
     return DecoratedBox(
