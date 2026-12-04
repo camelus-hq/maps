@@ -9,9 +9,9 @@ import 'package:openmaps/state/map_taps.dart';
 import 'package:openmaps/state/place.dart';
 import 'package:openmaps/state/ports.dart';
 
-/// A tap on a result marker selects that place while keeping the other pins
-/// (the tapped one flagged as selected); a tap on a map POI opens its details
-/// without moving the camera.
+/// A tap on a result marker selects that place and clears the other result
+/// pins (only the tapped one, flagged as selected, remains); a tap on a map POI
+/// opens its details without moving the camera.
 void main() {
   test('marker and POI taps open the right place', () async {
     final ProviderContainer container = ProviderContainer();
@@ -33,15 +33,17 @@ void main() {
     final FakeMapService map =
         container.read(mapServiceProvider) as FakeMapService;
 
+    expect(map.markers, hasLength(results.length));
+
     map.emitMarkerTap(first['id']! as String);
     await pumpEventQueue();
     expect(container.read(selectedPlaceProvider)?.id, first['id']);
 
-    // Every result pin stays on the map; only the tapped one is highlighted.
+    // Only the tapped result's pin remains, flagged as selected.
     final List<Marker> markers = map.markers;
-    expect(markers, hasLength(results.length));
-    expect(markers.where((Marker m) => m.selected), hasLength(1));
-    expect(markers.firstWhere((Marker m) => m.selected).id, first['id']);
+    expect(markers, hasLength(1));
+    expect(markers.single.id, first['id']);
+    expect(markers.single.selected, isTrue);
 
     const Place poi = Place(
       id: 'map:poi',

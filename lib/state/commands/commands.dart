@@ -810,9 +810,9 @@ List<Command> buildCommands(Ref ref) {
     Command(
       id: 'place.select',
       description:
-          'Select a place by id; keeps the other result pins and highlights it, '
-          'and drops any category browse (params: {id, focus?}). Set focus:false '
-          'to leave the camera as-is.',
+          'Select a place by id; clears the other result pins so only it '
+          'remains, and drops any category browse (params: {id, focus?}). Set '
+          'focus:false to leave the camera as-is.',
       handler: (CommandRequest request) async {
         final Object? id = request.params['id'];
         if (id is! String || id.isEmpty) {
@@ -842,7 +842,13 @@ List<Command> buildCommands(Ref ref) {
         }
         ref.read(followModeProvider.notifier).disable();
         final MapService map = ref.read(mapServiceProvider);
-        await map.setMarkers(_withSelected(map.markers, place));
+        // Selecting a result clears the *other* result pins: the map shows only
+        // the chosen destination behind the place sheet instead of the whole
+        // result set. The chosen pin stays, flagged so the map draws it in the
+        // highlighted colour.
+        await map.setMarkers(<Marker>[
+          Marker(id: place.id, position: place.position, selected: true),
+        ]);
         if (focus) {
           await map.moveCamera(
             map.camera.copyWith(target: place.position, zoom: 15),
@@ -855,9 +861,18 @@ List<Command> buildCommands(Ref ref) {
       id: 'place.clear',
       description: 'Clear the selected place.',
       handler: (CommandRequest request) async {
+        final Place? selected = ref.read(selectedPlaceProvider);
         ref.read(selectedPlaceProvider.notifier).clear();
-        final MapService map = ref.read(mapServiceProvider);
-        await map.setMarkers(_clearedSelection(map.markers));
+        if (selected != null) {
+          // A selection leaves only the chosen place's pin (the other result
+          // pins were cleared when it was selected), so closing the sheet drops
+          // that pin too. Anything else still on the map is left alone.
+          final MapService map = ref.read(mapServiceProvider);
+          await map.setMarkers(<Marker>[
+            for (final Marker marker in map.markers)
+              if (marker.id != selected.id) marker,
+          ]);
+        }
         return true;
       },
     ),
@@ -2947,30 +2962,6 @@ Map<String, Object?> _routeLineJson(RouteLine line) {
         : <String, Object?>{'lat': last.latitude, 'lon': last.longitude},
   };
 }
-
-/// Flags [place] as the selected marker in [current], keeping every other pin.
-/// Adds the place when it is not already on the map.
-List<Marker> _withSelected(List<Marker> current, Place place) {
-  bool found = false;
-  final List<Marker> result = <Marker>[];
-  for (final Marker marker in current) {
-    final bool selected = marker.id == place.id;
-    found = found || selected;
-    result.add(
-      Marker(id: marker.id, position: marker.position, selected: selected),
-    );
-  }
-  if (!found) {
-    result.add(Marker(id: place.id, position: place.position, selected: true));
-  }
-  return result;
-}
-
-/// Drops the selection flag from every marker (on `place.clear`).
-List<Marker> _clearedSelection(List<Marker> current) => <Marker>[
-  for (final Marker marker in current)
-    Marker(id: marker.id, position: marker.position),
-];
 
 /// Resolves a category from a command param that may be a label ("Cafes") or
 /// an id ("cafe").

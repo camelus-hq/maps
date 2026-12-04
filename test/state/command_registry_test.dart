@@ -211,6 +211,29 @@ void main() {
     expect(selected['name'], first['name']);
   });
 
+  test('place.select clears the other result pins', () async {
+    final CommandRegistrySource registry = CommandRegistrySource(container);
+    final FakeMapService map =
+        container.read(mapServiceProvider) as FakeMapService;
+    final List<Object?> results = await registry.dispatch(
+      'search.query',
+      <String, Object?>{'text': 'coffee'},
+    ) as List<Object?>;
+    expect(map.markers, hasLength(results.length));
+    final Map<String, Object?> first = results.first as Map<String, Object?>;
+
+    await registry.dispatch('place.select', <String, Object?>{
+      'id': first['id'],
+    });
+    expect(map.markers, hasLength(1));
+    expect(map.markers.single.id, first['id']);
+    expect(map.markers.single.selected, isTrue);
+
+    // Closing the place sheet drops the last pin too.
+    await registry.dispatch('place.clear', const <String, Object?>{});
+    expect(map.markers, isEmpty);
+  });
+
   test('place.select rejects an unknown id', () async {
     final CommandRegistrySource registry = CommandRegistrySource(container);
     await expectLater(

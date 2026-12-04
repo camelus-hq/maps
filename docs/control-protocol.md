@@ -185,7 +185,7 @@ sync test fails if it drifts from the registry.
 | `place.email` | Compose an e-mail to a place (params: {id?, email?}; defaults to the selected place's OSM address). Returns the address and whether an app opened. |
 | `place.nearby` | Browse places near a place (params: {id?}; defaults to the selected place). Opens the category results over the map. |
 | `place.openWebsite` | Open a place website (params: {id?, website?}; defaults to the selected place's OSM site). Returns the URL and whether a browser opened. |
-| `place.select` | Select a place by id; keeps the other result pins and highlights it, and drops any category browse (params: {id, focus?}). Set focus:false to leave the camera as-is. |
+| `place.select` | Select a place by id; clears the other result pins so only it remains, and drops any category browse (params: {id, focus?}). Set focus:false to leave the camera as-is. |
 | `place.setHome` | Save a place as Home (params: {id?}; defaults to the selected place). |
 | `place.setWork` | Save a place as Work (params: {id?}; defaults to the selected place). |
 | `place.share` | Copy a share line for a place (params: {id?}; defaults to the selected place) — name, address and OpenStreetMap link where known. Returns the text. |
