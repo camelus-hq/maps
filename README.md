@@ -12,8 +12,10 @@ Features/Focus:
 ## Screenshots
 
 <p align="center">
-  <img src="android/fastlane/metadata/android/en-US/images/phoneScreenshots/1_en-US.png" alt="Reviews by friends" width="45%">
-  <img src="android/fastlane/metadata/android/en-US/images/phoneScreenshots/2_en-US.png" alt="Your city curated by friends" width="45%">
+  <img src="android/fastlane/metadata/android/en-US/images/phoneScreenshots/1_en-US.png" alt="Your city curated by friends" width="23%">
+  <img src="android/fastlane/metadata/android/en-US/images/phoneScreenshots/2_en-US.png" alt="Reviews by friends" width="23%">
+  <img src="android/fastlane/metadata/android/en-US/images/phoneScreenshots/3_en-US.png" alt="Routing through parks" width="23%">
+  <img src="android/fastlane/metadata/android/en-US/images/phoneScreenshots/4_en-US.png" alt="Public transport" width="23%">
 </p>
 
 ## Get the app
