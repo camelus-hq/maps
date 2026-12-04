@@ -235,7 +235,54 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             text: 'No results',
           );
         }
-        return _resultsList(state.results, category);
+        return _resultsList(
+          state.results,
+          category,
+          showOnMap: state.results.isNotEmpty && pick == null,
+        );
+    }
+  }
+
+  /// Pins the whole result set on the map, like a chip browse.
+  Widget _showOnMapRow() {
+    return PlayRow(
+      leading: _resultLeading(PlayIcons.mapStandard),
+      label: 'Show on map',
+      onTap: () => unawaited(_showOnMap()),
+    );
+  }
+
+  Widget _resultLeading(IconData icon, {String? caption}) {
+    final PlayColors colors = PlayColors.of(context);
+    return SizedBox(
+      width: 64,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          Icon(icon, size: 22, color: colors.ink),
+          if (caption != null) ...<Widget>[
+            const SizedBox(height: 2),
+            Text(
+              caption,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: PlayType.caption.copyWith(color: colors.inkMuted),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showOnMap() async {
+    await ref
+        .read(commandRegistryProvider)
+        .dispatch('search.showOnMap', const <String, Object?>{});
+    if (mounted) {
+      // Replace the search list with the results-on-map route so back lands on
+      // the map, exactly like a category chip.
+      openCategory(context, replace: true);
     }
   }
 
@@ -303,31 +350,41 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
   }
 
-  Widget _resultsList(List<Place> results, PlaceCategory? category) {
+  Widget _resultsList(
+    List<Place> results,
+    PlaceCategory? category, {
+    required bool showOnMap,
+  }) {
     final LatLon? from = ref.watch(userLocationProvider).value;
     final bool imperial = ref.watch(imperialUnitsProvider);
-    final int leading = category == null ? 0 : 1;
+    final int mapAction = showOnMap ? 1 : 0;
+    final int categorySuggestion = category == null ? 0 : 1;
     return ListView.separated(
       padding: const EdgeInsets.symmetric(horizontal: PlaySpace.lg),
-      itemCount: results.length + leading,
+      itemCount: results.length + mapAction + categorySuggestion,
       separatorBuilder: (BuildContext context, int index) =>
           const PlayDivider(),
       itemBuilder: (BuildContext context, int index) {
-        if (category != null && index == 0) {
+        if (showOnMap && index == 0) {
+          return _showOnMapRow();
+        }
+        if (category != null && index == mapAction) {
           return _categoryTile(category);
         }
-        final Place place = results[index - leading];
+        final Place place = results[index - mapAction - categorySuggestion];
         final String? placeCategory = place.category;
         final String? address = place.address;
         final List<String> detail = <String>[?placeCategory, ?address];
         return PlayRow(
-          icon: placeResultIcon(place.category),
-          iconCaption: from == null
-              ? null
-              : formatDistance(
-                  place.position.distanceTo(from),
-                  imperial: imperial,
-                ),
+          leading: _resultLeading(
+            placeResultIcon(place.category),
+            caption: from == null
+                ? null
+                : formatDistance(
+                    place.position.distanceTo(from),
+                    imperial: imperial,
+                  ),
+          ),
           label: place.name,
           subtitle: detail.isEmpty ? null : detail.join(' · '),
           onTap: () => unawaited(_select(place)),

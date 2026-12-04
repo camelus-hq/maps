@@ -6,10 +6,12 @@ import 'package:openmaps/app/app.dart';
 import 'package:openmaps/data/fakes/fake_map_service.dart';
 import 'package:openmaps/domain/entities/lat_lon.dart';
 import 'package:openmaps/domain/entities/lat_lon_bounds.dart';
+import 'package:openmaps/domain/entities/marker.dart';
 import 'package:openmaps/domain/entities/place.dart';
 import 'package:openmaps/domain/ports/search_service.dart';
 import 'package:openmaps/features/common/place_result_icon.dart';
 import 'package:openmaps/features/design/play.dart';
+import 'package:openmaps/features/map_home/widgets/category_results_sheet.dart';
 import 'package:openmaps/features/map_home/widgets/map_surface_placeholder.dart';
 import 'package:openmaps/features/map_home/widgets/search_bar_pill.dart';
 import 'package:openmaps/features/place_details/widgets/place_details_sheet.dart';
@@ -203,15 +205,53 @@ void main() {
     expect(map.markers, isNotEmpty);
 
     // A tap on a drawn result pin — the same signal Mapbox sends — selects the
-    // place, drops the category highlight and steps the results route aside so
-    // the details sheet shows on the map behind.
-    map.emitMarkerTap(map.markers.first.id);
+    // place, keeps the category selected and the other pins, and steps the
+    // results route aside so the details sheet shows on the map behind.
+    final List<Marker> before = map.markers;
+    map.emitMarkerTap(before.first.id);
     await tester.pumpAndSettle();
 
-    expect(container.read(selectedPlaceProvider)?.id, map.markers.first.id);
-    expect(container.read(selectedCategoryProvider), isNull);
+    expect(container.read(selectedPlaceProvider)?.id, before.first.id);
+    expect(container.read(selectedCategoryProvider), 'Cafes');
     expect(container.read(categoryRouteOpenProvider), isFalse);
+    expect(map.markers, hasLength(before.length));
+    expect(map.markers.where((Marker marker) => marker.selected), hasLength(1));
     expect(find.byType(PlaceDetailsSheet), findsOneWidget);
+  });
+
+  testWidgets('closing a chip-browse place sheet returns to the results', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const OpenMapsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(PlayChip, 'Cafes'));
+    await tester.pumpAndSettle();
+    final FakeMapService map =
+        container.read(mapServiceProvider) as FakeMapService;
+    final int pins = map.markers.length;
+
+    map.emitMarkerTap(map.markers.first.id);
+    await tester.pumpAndSettle();
+    expect(find.byType(PlaceDetailsSheet), findsOneWidget);
+
+    // Closing the place sheet keeps the browse (chip + pins) and the results
+    // sheet comes back.
+    await tester.tap(find.byIcon(PlayIcons.close));
+    await tester.pumpAndSettle();
+
+    expect(container.read(selectedPlaceProvider), isNull);
+    expect(container.read(selectedCategoryProvider), 'Cafes');
+    expect(map.markers, hasLength(pins));
+    expect(find.byType(PlaceDetailsSheet), findsNothing);
+    expect(find.byType(CategoryResultsSheet), findsOneWidget);
   });
 
   testWidgets('an empty browse names the 250 km search ceiling', (

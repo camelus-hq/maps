@@ -9,6 +9,7 @@ import 'package:openmaps/data/mapbox/mapbox_map_service.dart';
 import 'package:openmaps/domain/entities/app_settings.dart';
 import 'package:openmaps/domain/entities/lat_lon.dart';
 import 'package:openmaps/domain/entities/lat_lon_bounds.dart';
+import 'package:openmaps/domain/entities/marker.dart';
 import 'package:openmaps/domain/entities/place.dart';
 import 'package:openmaps/domain/ports/search_service.dart';
 import 'package:openmaps/state/commands/command.dart';
@@ -209,6 +210,96 @@ void main() {
     ) as Map<String, Object?>;
     expect(selected['id'], first['id']);
     expect(selected['name'], first['name']);
+  });
+
+  test('place.select clears the other result pins of a plain search', () async {
+    final CommandRegistrySource registry = CommandRegistrySource(container);
+    final FakeMapService map =
+        container.read(mapServiceProvider) as FakeMapService;
+    // "ar" is a plain text query, not a category, so it stays a search list.
+    final List<Object?> results = await registry.dispatch(
+      'search.query',
+      <String, Object?>{'text': 'ar'},
+    ) as List<Object?>;
+    expect(results.length, greaterThan(1));
+    expect(map.markers, hasLength(results.length));
+    final Map<String, Object?> first = results.first as Map<String, Object?>;
+
+    await registry.dispatch('place.select', <String, Object?>{
+      'id': first['id'],
+    });
+    expect(map.markers, hasLength(1));
+    expect(map.markers.single.id, first['id']);
+    expect(map.markers.single.selected, isTrue);
+
+    // Closing the place sheet drops the last pin too.
+    await registry.dispatch('place.clear', const <String, Object?>{});
+    expect(map.markers, isEmpty);
+  });
+
+  test('search.showOnMap keeps the whole set on selection', () async {
+    final CommandRegistrySource registry = CommandRegistrySource(container);
+    final FakeMapService map =
+        container.read(mapServiceProvider) as FakeMapService;
+    final List<Object?> results = await registry.dispatch(
+      'search.query',
+      <String, Object?>{'text': 'ar'},
+    ) as List<Object?>;
+    expect(results.length, greaterThan(1));
+    expect(container.read(searchControllerProvider).onMap, isFalse);
+
+    await registry.dispatch('search.showOnMap', const <String, Object?>{});
+    expect(container.read(searchControllerProvider).onMap, isTrue);
+
+    final Map<String, Object?> first = results.first as Map<String, Object?>;
+    await registry.dispatch('place.select', <String, Object?>{
+      'id': first['id'],
+    });
+    expect(map.markers, hasLength(results.length));
+    expect(map.markers.where((Marker m) => m.selected), hasLength(1));
+
+    await registry.dispatch('place.clear', const <String, Object?>{});
+    expect(map.markers, hasLength(results.length));
+  });
+
+  test('place.select keeps the other pins of a category browse', () async {
+    final CommandRegistrySource registry = CommandRegistrySource(container);
+    final FakeMapService map =
+        container.read(mapServiceProvider) as FakeMapService;
+    final List<Object?> results = await registry.dispatch(
+      'search.category',
+      <String, Object?>{'name': 'Cafes'},
+    ) as List<Object?>;
+    expect(results.length, greaterThan(1));
+    expect(map.markers, hasLength(results.length));
+    final Map<String, Object?> first = results.first as Map<String, Object?>;
+
+    await registry.dispatch('place.select', <String, Object?>{
+      'id': first['id'],
+    });
+    // Every browse pin stays; only the selected one is flagged.
+    expect(map.markers, hasLength(results.length));
+    expect(
+      map.markers.where((Marker m) => m.selected).map((Marker m) => m.id),
+      <Object?>[first['id']],
+    );
+
+    // Tapping a second browse result keeps the set too, even though the chip
+    // highlight was already dropped by the first selection.
+    final Map<String, Object?> second = results[1] as Map<String, Object?>;
+    await registry.dispatch('place.select', <String, Object?>{
+      'id': second['id'],
+    });
+    expect(map.markers, hasLength(results.length));
+    expect(
+      map.markers.where((Marker m) => m.selected).map((Marker m) => m.id),
+      <Object?>[second['id']],
+    );
+
+    // Closing the sheet keeps the browse pins, dropping only the flag.
+    await registry.dispatch('place.clear', const <String, Object?>{});
+    expect(map.markers, hasLength(results.length));
+    expect(map.markers.where((Marker m) => m.selected), isEmpty);
   });
 
   test('place.select rejects an unknown id', () async {

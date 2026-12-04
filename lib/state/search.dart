@@ -31,6 +31,7 @@ class SearchState {
     this.error,
     this.lastQuery,
     this.resultsCamera,
+    this.onMap = false,
   });
 
   final String query;
@@ -44,6 +45,14 @@ class SearchState {
   /// The camera the results were fitted to; used to detect a later pan.
   final Camera? resultsCamera;
 
+  /// Whether the results are pinned on the map as a persistent set the user
+  /// picks from — a category browse (a chip or a query that names a category)
+  /// or the search screen's "Show on map" action.
+  ///
+  /// Selecting a place from an on-map set keeps the other pins; a plain search
+  /// list (`onMap` false) focuses the single chosen place instead.
+  final bool onMap;
+
   SearchState copyWith({
     String? query,
     SearchStatus? status,
@@ -53,6 +62,7 @@ class SearchState {
     String? lastQuery,
     bool clearResults = false,
     Camera? resultsCamera,
+    bool? onMap,
   }) => SearchState(
     query: query ?? this.query,
     status: status ?? this.status,
@@ -60,6 +70,7 @@ class SearchState {
     error: clearError ? null : (error ?? this.error),
     lastQuery: clearResults ? null : (lastQuery ?? this.lastQuery),
     resultsCamera: clearResults ? null : (resultsCamera ?? this.resultsCamera),
+    onMap: clearResults ? false : (onMap ?? this.onMap),
   );
 }
 
@@ -146,6 +157,18 @@ class SearchController extends Notifier<SearchState> {
     await _run(trimmed, expectedQuery: trimmed);
   }
 
+  /// Pins the current results on the map as a persistent, selectable set (the
+  /// search screen's "Show on map" action).
+  ///
+  /// No-op unless there is a finished result set to show. It does not re-run
+  /// the query or move the camera — the results are already the ones on screen.
+  void showOnMap() {
+    if (state.status != SearchStatus.data || state.results.isEmpty) {
+      return;
+    }
+    state = state.copyWith(onMap: true);
+  }
+
   /// Browses a category around the user (the chips / `search.category`
   /// command). Uses the POI category index near the user's location, bounded to
   /// the visible map (capped to ~1 km), falling back to a proximity-biased,
@@ -203,6 +226,8 @@ class SearchController extends Notifier<SearchState> {
         // Keep the map where the user is looking and ease out only as far as
         // the found pins need; a browse is not a jump to the results' centre.
         keepCenter: true,
+        // A browse is a persistent pin set the user picks from.
+        onMap: true,
       ),
       err: _fail,
     );
@@ -248,6 +273,7 @@ class SearchController extends Notifier<SearchState> {
     List<Place> places, {
     required String expectedQuery,
     bool keepCenter = false,
+    bool onMap = false,
   }) {
     final MapService map = ref.read(mapServiceProvider);
     ref.read(followModeProvider.notifier).disable();
@@ -256,6 +282,7 @@ class SearchController extends Notifier<SearchState> {
       results: places,
       lastQuery: expectedQuery,
       clearError: true,
+      onMap: onMap,
     );
     unawaited(
       map.setMarkers(<Marker>[
@@ -360,7 +387,8 @@ class SearchController extends Notifier<SearchState> {
       return;
     }
     result.fold(
-      ok: (List<Place> places) => _applyResults(places, expectedQuery: label),
+      ok: (List<Place> places) =>
+          _applyResults(places, expectedQuery: label, onMap: true),
       err: (AppException error) => state = state.copyWith(
         status: SearchStatus.error,
         clearResults: true,
