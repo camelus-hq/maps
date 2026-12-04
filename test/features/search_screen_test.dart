@@ -5,11 +5,14 @@ import 'package:openmaps/app/app.dart';
 import 'package:openmaps/core/utils/format.dart';
 import 'package:openmaps/data/fakes/fake_map_service.dart';
 import 'package:openmaps/data/fakes/sample_data.dart';
+import 'package:openmaps/domain/entities/marker.dart';
 import 'package:openmaps/domain/entities/place.dart';
 import 'package:openmaps/features/design/play.dart';
 import 'package:openmaps/state/home.dart';
+import 'package:openmaps/state/place.dart';
 import 'package:openmaps/state/ports.dart';
 import 'package:openmaps/state/saved_places.dart';
+import 'package:openmaps/state/search.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 void main() {
@@ -166,6 +169,47 @@ void main() {
 
     // Back on the map, the place-details sheet is open (its actions are shown).
     expect(find.text('Directions'), findsOneWidget);
+  });
+
+  testWidgets('"Show on map" pins the results and keeps them on selection', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const OpenMapsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Search here'));
+    await tester.pumpAndSettle();
+    // "ar" matches several sample places and is not a category.
+    await tester.enterText(find.byType(PlayTextField), 'ar');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    // A plain search list is not on the map yet.
+    expect(container.read(searchControllerProvider).onMap, isFalse);
+    await tester.tap(find.text('Show on map'));
+    await tester.pumpAndSettle();
+
+    // The search screen is replaced by the results sheet over the map, and the
+    // whole result set is pinned as a selectable set.
+    expect(container.read(searchControllerProvider).onMap, isTrue);
+    final FakeMapService map =
+        container.read(mapServiceProvider) as FakeMapService;
+    final int pins = map.markers.length;
+    expect(pins, greaterThan(1));
+
+    // Tapping a pin opens its sheet and leaves the rest of the set in place.
+    map.emitMarkerTap(map.markers.first.id);
+    await tester.pumpAndSettle();
+    expect(container.read(selectedPlaceProvider), isNotNull);
+    expect(map.markers, hasLength(pins));
+    expect(map.markers.where((Marker marker) => marker.selected), hasLength(1));
   });
 
   testWidgets(

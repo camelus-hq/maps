@@ -11,6 +11,7 @@ import '../../../state/navigation.dart';
 import '../../../state/place.dart';
 import '../../../state/reviews.dart';
 import '../../../state/route.dart';
+import '../../../state/search.dart';
 import '../../../state/settings.dart';
 import '../../../state/social.dart';
 import '../../../state/transit_departures.dart';
@@ -58,7 +59,15 @@ class MapHomeScreen extends ConsumerWidget {
     }
     final Place? selected = ref.watch(selectedPlaceProvider);
     final RouteState routeState = ref.watch(routeControllerProvider);
+    // Results pinned on the map as a selectable set: a category browse (its
+    // chip is set immediately, so the sheet shows while it loads) or the search
+    // screen's "Show on map".
     final String? category = ref.watch(selectedCategoryProvider);
+    final bool resultsOnMap =
+        category != null ||
+        ref.watch(
+          searchControllerProvider.select((SearchState state) => state.onMap),
+        );
     // While the pushed results route is open, that route owns the sheet.
     final bool categoryRouteOpen = ref.watch(categoryRouteOpenProvider);
     final String? friend = ref.watch(selectedFriendProvider);
@@ -152,7 +161,13 @@ class MapHomeScreen extends ConsumerWidget {
                     // nothing so exactly one sheet reports the chrome anchor and
                     // the chrome re-anchors when the route pops.
                     ? const SizedBox.shrink()
-                    : _sheet(composing, selected, routeState, category, friend),
+                    : _sheet(
+                        composing,
+                        selected,
+                        routeState,
+                        resultsOnMap,
+                        friend,
+                      ),
               ),
               if (!(routeState.isTransit && routeState.transitDetailOpen))
                 const MapControls(),
@@ -178,12 +193,12 @@ class MapHomeScreen extends ConsumerWidget {
   }
 
   /// The active bottom sheet: review composer > directions > place > friend >
-  /// category > home.
+  /// results-on-map > home.
   Widget _sheet(
     bool composing,
     Place? selected,
     RouteState routeState,
-    String? category,
+    bool resultsOnMap,
     String? friend,
   ) {
     if (composing) {
@@ -204,8 +219,8 @@ class MapHomeScreen extends ConsumerWidget {
         pubkey: friend,
       );
     }
-    if (category != null) {
-      return CategoryResultsSheet(key: ValueKey<String>('category-$category'));
+    if (resultsOnMap) {
+      return const CategoryResultsSheet(key: ValueKey<String>('results'));
     }
     return const HomeShell(key: ValueKey<String>('home'));
   }

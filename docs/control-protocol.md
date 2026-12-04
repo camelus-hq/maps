@@ -185,7 +185,7 @@ sync test fails if it drifts from the registry.
 | `place.email` | Compose an e-mail to a place (params: {id?, email?}; defaults to the selected place's OSM address). Returns the address and whether an app opened. |
 | `place.nearby` | Browse places near a place (params: {id?}; defaults to the selected place). Opens the category results over the map. |
 | `place.openWebsite` | Open a place website (params: {id?, website?}; defaults to the selected place's OSM site). Returns the URL and whether a browser opened. |
-| `place.select` | Select a place by id; clears the other result pins so only it remains, and drops any category browse (params: {id, focus?}). Set focus:false to leave the camera as-is. |
+| `place.select` | Select a place by id; highlights it (params: {id, focus?}). A plain search clears the other result pins; an on-map result set (a chip browse or "Show on map") keeps them. Set focus:false to leave the camera as-is. |
 | `place.setHome` | Save a place as Home (params: {id?}; defaults to the selected place). |
 | `place.setWork` | Save a place as Work (params: {id?}; defaults to the selected place). |
 | `place.share` | Copy a share line for a place (params: {id?}; defaults to the selected place) — name, address and OpenStreetMap link where known. Returns the text. |
@@ -221,6 +221,7 @@ sync test fails if it drifts from the registry.
 | `search.query` | Run a search query (params: {text}) and return the results. |
 | `search.recents` | List the recent searches — places and queries — newest first. |
 | `search.recents.clear` | Clear the recent-search list. |
+| `search.showOnMap` | Pin the current search results on the map as a selectable set (the search screen's "Show on map"): selecting one keeps the others. No-op without results. Returns the results. |
 | `search.unpin` | Unpin a category chip from the row under the search bar (params: {name: <label or id>}); returns {"pinned": <ids>}. |
 | `session.help` | Describe one command (params: {id}) or all of them. |
 | `session.list` | List every command id and its description. |

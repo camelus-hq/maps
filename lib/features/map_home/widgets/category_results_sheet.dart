@@ -27,6 +27,9 @@ class CategoryResultsSheet extends ConsumerWidget {
     final PlayColors colors = PlayColors.of(context);
     final String? category = ref.watch(selectedCategoryProvider);
     final SearchState search = ref.watch(searchControllerProvider);
+    // A chip browse is titled by its category; a text search shown on the map
+    // ("Show on map") by its query.
+    final String title = category ?? search.query.trim();
     return MapSheet(
       initialChildSize: 0.45,
       minChildSize: 0.35,
@@ -49,7 +52,7 @@ class CategoryResultsSheet extends ConsumerWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        category ?? 'Nearby',
+                        title.isEmpty ? 'Nearby' : title,
                         style: PlayType.title.copyWith(color: colors.ink),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

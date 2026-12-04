@@ -318,8 +318,8 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
           icon: PlayIcons.close,
           size: 40,
           semanticLabel: 'Close',
-          // Goes through the `place.clear` command so closing the sheet also
-          // removes the place's pin (the last marker a selection leaves).
+          // Goes through the `place.clear` command so closing the sheet drops
+          // the selection marker too (and, for a plain search, the last pin).
           onPressed: () => unawaited(
             ref
                 .read(commandRegistryProvider)

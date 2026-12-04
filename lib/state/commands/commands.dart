@@ -655,6 +655,21 @@ List<Command> buildCommands(Ref ref) {
       },
     ),
     Command(
+      id: 'search.showOnMap',
+      description:
+          'Pin the current search results on the map as a selectable set (the '
+          'search screen\'s "Show on map"): selecting one keeps the others. '
+          'No-op without results. Returns the results.',
+      handler: (CommandRequest request) async {
+        ref.read(searchControllerProvider.notifier).showOnMap();
+        return ref
+            .read(searchControllerProvider)
+            .results
+            .map(_placeJson)
+            .toList(growable: false);
+      },
+    ),
+    Command(
       id: 'search.category',
       description:
           'Browse a category near the user, keeping the map visible with the '
@@ -810,9 +825,10 @@ List<Command> buildCommands(Ref ref) {
     Command(
       id: 'place.select',
       description:
-          'Select a place by id; clears the other result pins so only it '
-          'remains, and drops any category browse (params: {id, focus?}). Set '
-          'focus:false to leave the camera as-is.',
+          'Select a place by id; highlights it (params: {id, focus?}). A plain '
+          'search clears the other result pins; an on-map result set (a chip '
+          'browse or "Show on map") keeps them. Set focus:false to leave the '
+          'camera as-is.',
       handler: (CommandRequest request) async {
         final Object? id = request.params['id'];
         if (id is! String || id.isEmpty) {
@@ -833,22 +849,26 @@ List<Command> buildCommands(Ref ref) {
           throw NotFoundException('Place not found: $id');
         }
         ref.read(selectedPlaceProvider.notifier).select(place);
-        // Selecting a place drops a category browse: the place sheet takes over
-        // and the results route/pins are no longer the focus. Done here (the
-        // single path a list row and a map pin both use) so tapping a pin
-        // behaves exactly like tapping the matching list result.
-        if (ref.read(selectedCategoryProvider) != null) {
-          ref.read(selectedCategoryProvider.notifier).select(null);
-        }
+        // An on-map result set (a chip browse or "Show on map") keeps its other
+        // pins: selecting one highlights it and leaves the rest for the user to
+        // pick from — the browse is not dropped, so its chip stays selected. A
+        // plain search clears the others. Done here — the single path a list row
+        // and a map pin both use — so tapping a pin behaves exactly like tapping
+        // the matching list result.
+        final bool keepSet = ref.read(searchControllerProvider).onMap;
         ref.read(followModeProvider.notifier).disable();
         final MapService map = ref.read(mapServiceProvider);
-        // Selecting a result clears the *other* result pins: the map shows only
-        // the chosen destination behind the place sheet instead of the whole
-        // result set. The chosen pin stays, flagged so the map draws it in the
-        // highlighted colour.
-        await map.setMarkers(<Marker>[
-          Marker(id: place.id, position: place.position, selected: true),
-        ]);
+        await map.setMarkers(
+          keepSet
+              ? _withSelected(map.markers, place)
+              : <Marker>[
+                  Marker(
+                    id: place.id,
+                    position: place.position,
+                    selected: true,
+                  ),
+                ],
+        );
         if (focus) {
           await map.moveCamera(
             map.camera.copyWith(target: place.position, zoom: 15),
@@ -863,11 +883,15 @@ List<Command> buildCommands(Ref ref) {
       handler: (CommandRequest request) async {
         final Place? selected = ref.read(selectedPlaceProvider);
         ref.read(selectedPlaceProvider.notifier).clear();
-        if (selected != null) {
-          // A selection leaves only the chosen place's pin (the other result
-          // pins were cleared when it was selected), so closing the sheet drops
-          // that pin too. Anything else still on the map is left alone.
-          final MapService map = ref.read(mapServiceProvider);
+        final MapService map = ref.read(mapServiceProvider);
+        if (ref.read(searchControllerProvider).onMap) {
+          // An on-map result set stays put (only the highlight is dropped) so
+          // the user returns to it.
+          await map.setMarkers(_clearedSelection(map.markers));
+        } else if (selected != null) {
+          // A plain search left just the chosen pin, which is removed with the
+          // sheet. A place opened from a POI (or saved list) has no pin of its
+          // own here, so any unrelated markers are left alone.
           await map.setMarkers(<Marker>[
             for (final Marker marker in map.markers)
               if (marker.id != selected.id) marker,
@@ -2962,6 +2986,32 @@ Map<String, Object?> _routeLineJson(RouteLine line) {
         : <String, Object?>{'lat': last.latitude, 'lon': last.longitude},
   };
 }
+
+/// Flags [place] as the selected marker in [current], keeping every other pin.
+/// Adds the place when it is not already on the map. Used by a category browse,
+/// whose result set stays visible when one of its places is selected.
+List<Marker> _withSelected(List<Marker> current, Place place) {
+  bool found = false;
+  final List<Marker> result = <Marker>[];
+  for (final Marker marker in current) {
+    final bool selected = marker.id == place.id;
+    found = found || selected;
+    result.add(
+      Marker(id: marker.id, position: marker.position, selected: selected),
+    );
+  }
+  if (!found) {
+    result.add(Marker(id: place.id, position: place.position, selected: true));
+  }
+  return result;
+}
+
+/// Drops the selection flag from every marker (on `place.clear` while a
+/// category browse's pins remain).
+List<Marker> _clearedSelection(List<Marker> current) => <Marker>[
+  for (final Marker marker in current)
+    Marker(id: marker.id, position: marker.position),
+];
 
 /// Resolves a category from a command param that may be a label ("Cafes") or
 /// an id ("cafe").

@@ -235,7 +235,44 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             text: 'No results',
           );
         }
-        return _resultsList(state.results, category);
+        return Column(
+          children: <Widget>[
+            Expanded(child: _resultsList(state.results, category)),
+            // Picking a Home/Work slot has no map step, so no "Show on map".
+            if (state.results.isNotEmpty && pick == null) _showOnMapBar(),
+          ],
+        );
+    }
+  }
+
+  /// The "Show on map" action under the results: pins the whole result set on
+  /// the map (like a chip browse) and returns to it, where tapping a pin keeps
+  /// the rest of the set.
+  Widget _showOnMapBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        PlaySpace.lg,
+        PlaySpace.sm,
+        PlaySpace.lg,
+        PlaySpace.md,
+      ),
+      child: PlayButton(
+        label: 'Show on map',
+        icon: PlayIcons.place,
+        expand: true,
+        onPressed: () => unawaited(_showOnMap()),
+      ),
+    );
+  }
+
+  Future<void> _showOnMap() async {
+    await ref
+        .read(commandRegistryProvider)
+        .dispatch('search.showOnMap', const <String, Object?>{});
+    if (mounted) {
+      // Replace the search list with the results-on-map route so back lands on
+      // the map, exactly like a category chip.
+      openCategory(context, replace: true);
     }
   }
 

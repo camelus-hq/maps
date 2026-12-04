@@ -13,8 +13,9 @@ import 'social.dart';
 ///
 /// - A tapped **result marker** (drawn by `setMarkers`) selects that place via
 ///   the `place.select` command. The camera stays put (the pin is already on
-///   screen), the other result pins are cleared, and the tapped pin is
-///   highlighted.
+///   screen), the tapped pin is highlighted, and — like selecting a list row —
+///   a plain search's other pins are cleared while a category browse keeps its
+///   set.
 /// - A tapped **map POI** (the restaurant/shop icons drawn by the map style)
 ///   opens its details without moving the camera — matching Google Maps.
 /// - A tapped **friend badge** (a live-location friend) opens their location
