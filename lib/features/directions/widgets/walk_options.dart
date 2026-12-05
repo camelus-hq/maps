@@ -105,6 +105,20 @@ class WalkOptionsPanel extends ConsumerWidget {
             options.copyWith(pedestrianType: type, clearWalkingSpeed: true),
           ),
         ),
+        const SizedBox(height: AppSpacing.sm),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: PlayButton(
+            label: 'Reset to defaults',
+            icon: PlayIcons.refresh,
+            variant: PlayButtonVariant.ghost,
+            size: PlayButtonSize.sm,
+            // Dimmed once nothing is left to reset.
+            onPressed: options == WalkingOptions.defaults
+                ? null
+                : () => commit(WalkingOptions.defaults),
+          ),
+        ),
       ],
     );
   }

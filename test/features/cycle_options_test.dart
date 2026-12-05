@@ -84,4 +84,25 @@ void main() {
 
     expect(find.text('Bike'), findsNothing);
   });
+
+  testWidgets('reset restores the app defaults', (WidgetTester tester) async {
+    final ProviderContainer container = await planCycleRoute();
+    final registry = container.read(commandRegistryProvider);
+    await registry.dispatch('route.cycle', <String, Object?>{
+      'bicycle_type': 'mountain',
+      'use_hills': 0.9,
+      'avoid_edges': true,
+    });
+    await pumpSheet(tester, container);
+
+    await tester.ensureVisible(find.text('Reset to defaults'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset to defaults'));
+    await tester.pumpAndSettle();
+
+    expect(
+      container.read(routeControllerProvider).cycling,
+      CyclingOptions.defaults,
+    );
+  });
 }

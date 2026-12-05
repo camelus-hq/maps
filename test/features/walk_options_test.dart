@@ -102,4 +102,25 @@ void main() {
 
     expect(find.text('Walking'), findsNothing);
   });
+
+  testWidgets('reset restores the app defaults', (WidgetTester tester) async {
+    final ProviderContainer container = await planWalkRoute();
+    final registry = container.read(commandRegistryProvider);
+    await registry.dispatch('route.walk', <String, Object?>{
+      'pedestrian_type': 'wheelchair',
+      'use_lit': 1,
+      'max_hiking_difficulty': 2,
+    });
+    await pumpSheet(tester, container);
+
+    await tester.ensureVisible(find.text('Reset to defaults'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset to defaults'));
+    await tester.pumpAndSettle();
+
+    expect(
+      container.read(routeControllerProvider).walking,
+      WalkingOptions.defaults,
+    );
+  });
 }

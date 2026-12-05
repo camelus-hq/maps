@@ -92,6 +92,20 @@ class CycleOptionsPanel extends ConsumerWidget {
           onChanged: (bool value) =>
               commit(options.copyWith(avoidEdges: value)),
         ),
+        const SizedBox(height: AppSpacing.sm),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: PlayButton(
+            label: 'Reset to defaults',
+            icon: PlayIcons.refresh,
+            variant: PlayButtonVariant.ghost,
+            size: PlayButtonSize.sm,
+            // Dimmed once nothing is left to reset.
+            onPressed: options == CyclingOptions.defaults
+                ? null
+                : () => commit(CyclingOptions.defaults),
+          ),
+        ),
       ],
     );
   }
