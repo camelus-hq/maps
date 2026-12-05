@@ -1,3 +1,5 @@
+import '../../../core/utils/json_value.dart';
+
 /// Which kind of pedestrian is being routed — Valhalla's `pedestrian.type`.
 ///
 /// The choice changes the cost model and some defaults: a wheelchair route
@@ -56,6 +58,28 @@ class WalkingOptions {
 
   /// The provider's own defaults (foot, 5.1 km/h, hiking difficulty 5).
   static const WalkingOptions defaults = WalkingOptions();
+
+  /// Rebuilds options from a persisted [toJson] map (or a hostile value), so a
+  /// stored preference survives a restart. Anything unreadable falls back to
+  /// the default, and every weight/grade is bounded.
+  factory WalkingOptions.fromJson(Object? raw) {
+    if (raw is! Map) {
+      return WalkingOptions.defaults;
+    }
+    return WalkingOptions(
+      pedestrianType: PedestrianType.parse(raw['pedestrian_type']),
+      useHills: (doubleFromJson(raw['use_hills']) ?? neutralUseHills).clamp(
+        0,
+        1,
+      ),
+      useLit: (doubleFromJson(raw['use_lit']) ?? neutralUseLit).clamp(0, 1),
+      walkingSpeed: doubleFromJson(raw['walking_speed']),
+      maxHikingDifficulty:
+          (intFromJson(raw['max_hiking_difficulty']) ??
+                  defaultMaxHikingDifficulty)
+              .clamp(minHikingDifficulty, maxHikingDifficultyLimit),
+    );
+  }
 
   /// Valhalla's default `use_hills` (0.5) and `use_lit` (0).
   static const double neutralUseHills = 0.5;

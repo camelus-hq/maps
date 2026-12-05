@@ -81,4 +81,26 @@ void main() {
       'avoid_edges': false,
     });
   });
+
+  test('fromJson round-trips toJson and tolerates hostile input', () {
+    const CyclingOptions options = CyclingOptions(
+      bicycleType: BicycleType.cross,
+      useHills: 0.6,
+      avoidBadSurfaces: 0.4,
+      cyclingSpeed: 19,
+      useRoads: 0.8,
+      avoidEdges: true,
+    );
+    expect(CyclingOptions.fromJson(options.toJson()), options);
+
+    expect(CyclingOptions.fromJson(null), CyclingOptions.defaults);
+    expect(CyclingOptions.fromJson('not a map'), CyclingOptions.defaults);
+    // Weights are clamped, an unknown bike falls back to hybrid.
+    final CyclingOptions sanitized = CyclingOptions.fromJson(<String, Object?>{
+      'bicycle_type': 'cargo',
+      'use_hills': 9,
+    });
+    expect(sanitized.bicycleType, BicycleType.hybrid);
+    expect(sanitized.useHills, 1);
+  });
 }

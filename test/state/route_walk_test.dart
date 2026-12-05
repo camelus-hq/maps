@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:openmaps/data/fakes/fake_map_service.dart';
 import 'package:openmaps/domain/entities/cycling_options.dart';
 import 'package:openmaps/domain/entities/lat_lon.dart';
 import 'package:openmaps/domain/entities/place.dart';
@@ -34,6 +37,45 @@ class _RecordingRoutingService implements RoutingService {
   }
 }
 
+/// A routing service whose next request can be held open, so a test can observe
+/// the state while a re-plan is in flight.
+class _HoldableRoutingService implements RoutingService {
+  bool _hold = false;
+  Completer<List<Route>>? _pending;
+
+  void holdNext() => _hold = true;
+
+  void release() {
+    _hold = false;
+    _pending?.complete(_route);
+    _pending = null;
+  }
+
+  static const List<Route> _route = <Route>[
+    Route(
+      legs: <Leg>[],
+      distanceMeters: 1000,
+      duration: Duration(minutes: 12),
+      geometry: <LatLon>[LatLon(52.5, 13.4), LatLon(52.51, 13.41)],
+    ),
+  ];
+
+  @override
+  Future<List<Route>> route({
+    required List<LatLon> waypoints,
+    required TravelMode mode,
+    CyclingOptions? cycling,
+    WalkingOptions? walking,
+  }) {
+    if (_hold) {
+      final Completer<List<Route>> completer = Completer<List<Route>>();
+      _pending = completer;
+      return completer.future;
+    }
+    return Future<List<Route>>.value(_route);
+  }
+}
+
 void main() {
   const Place destination = Place(
     id: 'walk-destination',
@@ -41,7 +83,7 @@ void main() {
     position: LatLon(52.5145, 13.35),
   );
 
-  ProviderContainer containerWith(_RecordingRoutingService service) {
+  ProviderContainer containerWith(RoutingService service) {
     final ProviderContainer container = ProviderContainer(
       overrides: <Override>[routingServiceProvider.overrideWithValue(service)],
     );
@@ -140,5 +182,31 @@ void main() {
 
     await controller.setMode(TravelMode.drive);
     expect(service.received.last, isNull);
+  });
+
+  test('changing an option keeps the route on screen (no loading refresh)', () async {
+    final _HoldableRoutingService service = _HoldableRoutingService();
+    final ProviderContainer container = containerWith(service);
+    final RouteController controller = container.read(
+      routeControllerProvider.notifier,
+    );
+    await controller.plan(destination);
+    await controller.setMode(TravelMode.walk);
+
+    service.holdNext();
+    final FakeMapService map =
+        container.read(mapServiceProvider) as FakeMapService;
+    final int fitsBefore = map.fitCount;
+    final Future<void> pending = controller.setWalkingOptions(
+      const WalkingOptions(useHills: 0.9),
+    );
+    // While the new route is requested the sheet must keep showing the old one,
+    // and the camera must not re-fit ("no refresh").
+    expect(container.read(routeControllerProvider).status, RouteStatus.data);
+
+    service.release();
+    await pending;
+    expect(container.read(routeControllerProvider).status, RouteStatus.data);
+    expect(map.fitCount, fitsBefore);
   });
 }

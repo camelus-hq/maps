@@ -91,4 +91,24 @@ void main() {
       'max_hiking_difficulty': 2,
     });
   });
+
+  test('fromJson round-trips toJson and tolerates hostile input', () {
+    const WalkingOptions options = WalkingOptions(
+      pedestrianType: PedestrianType.wheelchair,
+      useHills: 0.7,
+      useLit: 1,
+      walkingSpeed: 3.5,
+      maxHikingDifficulty: 3,
+    );
+    expect(WalkingOptions.fromJson(options.toJson()), options);
+
+    expect(WalkingOptions.fromJson(null), WalkingOptions.defaults);
+    expect(WalkingOptions.fromJson(42), WalkingOptions.defaults);
+    final WalkingOptions sanitized = WalkingOptions.fromJson(<String, Object?>{
+      'pedestrian_type': 'scooter',
+      'max_hiking_difficulty': 99,
+    });
+    expect(sanitized.pedestrianType, PedestrianType.foot);
+    expect(sanitized.maxHikingDifficulty, 6);
+  });
 }

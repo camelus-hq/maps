@@ -14,6 +14,7 @@ import '../core/config/app_config.dart';
 import '../data/http/api_key_client.dart';
 import '../data/local/database/database_live_share_preferences.dart';
 import '../data/local/database/database_places_repository.dart';
+import '../data/local/database/database_route_preferences.dart';
 import '../data/local/database/database_trips_repository.dart';
 import '../data/local/local_settings_repository.dart';
 import '../data/local/prefs_live_share_store.dart';
@@ -103,6 +104,12 @@ List<Override> buildAppOverrides(
       (Ref ref) => DatabaseLiveSharePreferences(
         database: ref.watch(appDatabaseProvider),
       ),
+    ),
+    // The last-used bike/walk routing options live in the app database so the
+    // panels reopen where the user left them after a restart.
+    routePreferencesProvider.overrideWith(
+      (Ref ref) =>
+          DatabaseRoutePreferences(database: ref.watch(appDatabaseProvider)),
     ),
     liveShareNotificationsProvider.overrideWith(
       (Ref ref) => LocalLiveShareNotifications(),

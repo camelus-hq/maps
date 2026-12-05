@@ -86,7 +86,8 @@ void main() {
     await tester.longPress(find.byIcon(PlayIcons.help).first);
     await tester.pump();
 
-    expect(find.textContaining('Who is walking'), findsOneWidget);
+    // The first control is Walking Speed.
+    expect(find.textContaining('Sets the ETA'), findsOneWidget);
   });
 
   testWidgets('the walk options are hidden for other travel modes', (

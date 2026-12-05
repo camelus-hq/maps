@@ -9,10 +9,10 @@ import '../../../state/route.dart';
 import '../../design/play.dart';
 import 'route_options_common.dart';
 
-/// The pedestrian cost options shown under the Walk travel mode: who is
-/// walking, the Hills / lit-street weights Valhalla's pedestrian costing
-/// exposes, the walking speed the ETA is based on, and the roughest hiking
-/// trail grade allowed. Every change re-plans the route; each control carries a
+/// The pedestrian cost options shown under the Walk travel mode: the walking
+/// speed the ETA is based on, the lit-street and hills weights Valhalla's
+/// pedestrian costing exposes, the roughest hiking trail grade allowed, and
+/// who is walking. Every change re-plans the route; each control carries a
 /// long-press tooltip explaining it.
 class WalkOptionsPanel extends ConsumerWidget {
   const WalkOptionsPanel({super.key});
@@ -43,34 +43,6 @@ class WalkOptionsPanel extends ConsumerWidget {
             style: PlayType.bodyStrong.copyWith(color: colors.primary),
           ),
         ),
-        PlayOptionChooser<PedestrianType>(
-          label: 'Pedestrian Type',
-          value: options.pedestrianType,
-          options: PedestrianType.values,
-          labelOf: (PedestrianType type) => type.label,
-          tooltip: _typeTooltip,
-          // Follow the new type's default walking speed (Valhalla does the
-          // same); the walker can still override it afterwards.
-          onChanged: (PedestrianType type) => commit(
-            options.copyWith(pedestrianType: type, clearWalkingSpeed: true),
-          ),
-        ),
-        PlayOptionSlider(
-          label: 'Use Hills',
-          hint: '${_weight(options.useHills)} willingness',
-          value: options.useHills,
-          tooltip: _hillsTooltip,
-          onChanged: (double v) => preview(options.copyWith(useHills: v)),
-          onChangeEnd: (double v) => commit(options.copyWith(useHills: v)),
-        ),
-        PlayOptionSlider(
-          label: 'Use Lit Streets',
-          hint: '${_weight(options.useLit)} willingness',
-          value: options.useLit,
-          tooltip: _litTooltip,
-          onChanged: (double v) => preview(options.copyWith(useLit: v)),
-          onChangeEnd: (double v) => commit(options.copyWith(useLit: v)),
-        ),
         PlayOptionSlider(
           label: 'Walking Speed',
           hint: '${options.effectiveWalkingSpeed.toStringAsFixed(1)} km/h',
@@ -91,6 +63,22 @@ class WalkOptionsPanel extends ConsumerWidget {
           onChangeEnd: (double v) => commit(options.copyWith(walkingSpeed: v)),
         ),
         PlayOptionSlider(
+          label: 'Use Lit Streets',
+          hint: '${_weight(options.useLit)} willingness',
+          value: options.useLit,
+          tooltip: _litTooltip,
+          onChanged: (double v) => preview(options.copyWith(useLit: v)),
+          onChangeEnd: (double v) => commit(options.copyWith(useLit: v)),
+        ),
+        PlayOptionSlider(
+          label: 'Use Hills',
+          hint: '${_weight(options.useHills)} willingness',
+          value: options.useHills,
+          tooltip: _hillsTooltip,
+          onChanged: (double v) => preview(options.copyWith(useHills: v)),
+          onChangeEnd: (double v) => commit(options.copyWith(useHills: v)),
+        ),
+        PlayOptionSlider(
           label: 'Maximum Hiking Difficulty',
           hint: '${options.maxHikingDifficulty} difficulty',
           value: options.maxHikingDifficulty.toDouble(),
@@ -105,6 +93,18 @@ class WalkOptionsPanel extends ConsumerWidget {
           onChangeEnd: (double v) =>
               commit(options.copyWith(maxHikingDifficulty: v.round())),
         ),
+        PlayOptionChooser<PedestrianType>(
+          label: 'Pedestrian Type',
+          value: options.pedestrianType,
+          options: PedestrianType.values,
+          labelOf: (PedestrianType type) => type.label,
+          tooltip: _typeTooltip,
+          // Follow the new type's default walking speed (Valhalla does the
+          // same); the walker can still override it afterwards.
+          onChanged: (PedestrianType type) => commit(
+            options.copyWith(pedestrianType: type, clearWalkingSpeed: true),
+          ),
+        ),
       ],
     );
   }
@@ -114,25 +114,20 @@ class WalkOptionsPanel extends ConsumerWidget {
       ? value.toStringAsFixed(0)
       : value.toStringAsFixed(1);
 
-  static const String _typeTooltip =
-      'Who is walking. Foot is normal walking; Wheelchair prefers step-free '
-      'ways and walks slower; Blind adds extra crossing and obstacle '
-      'announcements.';
-
-  static const String _hillsTooltip =
-      'How willing you are to climb hills. 0 avoids hills even when that makes '
-      'the route longer; 1 takes hills when they are more direct.';
+  static const String _speedTooltip =
+      'Sets the ETA, not the route. Default 5.1 km/h; wheelchair 4.0.';
 
   static const String _litTooltip =
-      'How much to prefer streets with lighting — handy after dark. 0 ignores '
-      'lighting; 1 avoids unlit streets where a lit alternative exists.';
+      'After-dark preference. 0 ignores lighting; 1 avoids unlit streets.';
 
-  static const String _speedTooltip =
-      'Your average walking speed in km/h. It changes the estimated time, not '
-      'the route. Valhalla assumes 5.1 km/h (4.0 km/h for a wheelchair).';
+  static const String _hillsTooltip =
+      'Climb preference. 0 avoids hills; 1 takes the shorter hilly path.';
 
   static const String _hikingTooltip =
-      'The roughest OSM hiking trail grade allowed (sac_scale 0–6). Higher '
-      'values permit steeper, rougher mountain paths; 5 allows demanding '
+      'Roughest OSM trail grade allowed (sac_scale 0–6); 5 = demanding '
       'hiking.';
+
+  static const String _typeTooltip =
+      'Routing profile: Foot, Wheelchair (step-free, slower) or Blind (extra '
+      'crossing cues).';
 }
