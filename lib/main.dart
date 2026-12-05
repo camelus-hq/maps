@@ -30,9 +30,13 @@ import 'app/push_bootstrap.dart';
 import 'control/control_args.dart';
 import 'control/control_server.dart';
 import 'core/config/app_config.dart';
+import 'data/location/geolocator_location_service.dart';
 import 'data/nostr/nostr_bootstrap.dart';
+import 'domain/entities/camera.dart';
 import 'domain/ports/app_database.dart';
+import 'domain/ports/location_service.dart';
 import 'state/commands/commands_provider.dart';
+import 'state/map_startup.dart';
 import 'state/ports.dart';
 
 Future<void> main(List<String> args) async {
@@ -54,12 +58,21 @@ Future<void> main(List<String> args) async {
   // store rather than blocking the app.
   final AppDatabase database = await openAppDatabaseSafely();
 
+  // The map opens on the device when it may already be located: read the OS's
+  // cached fix (no permission prompt) and use it as the opening camera, so a
+  // permitted start lands on the user instead of flashing the country fallback.
+  // The one GNSS adapter instance is shared with the provider scope below.
+  final LocationService locationService = GeolocatorLocationService();
+  final Camera initialCamera = await resolveOpeningCamera(locationService);
+
   final ProviderContainer container = ProviderContainer(
     overrides: buildAppOverrides(
       config,
       ndk: ndk,
       ndkFlutter: ndkFlutter,
       database: database,
+      locationService: locationService,
+      initialCamera: initialCamera,
     ),
   );
 

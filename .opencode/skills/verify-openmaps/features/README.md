@@ -16,8 +16,9 @@ matching feature file as the recipe.
   place, no markers, no route, no guidance, camera at `52.52,13.405` zoom 12,
   Explore tab.
 - Opening camera: a cold start **locks onto the device** when it can be located
-  (permission granted + location services on) — camera at the fix, zoom 17,
-  `followingLocation: true`. When it cannot be located the map opens on **Germany**
+  (permission granted + location services on) — the OS's cached last fix is read at
+  bootstrap (no prompt) so the map opens there at zoom 17 with `followingLocation:
+  true`, no country flash. When it cannot be located the map opens on **Germany**
   `51.1657,10.4515` zoom 5.6 with `followingLocation: false`. `reset.sh` still
   forces the Berlin `52.52,13.405` zoom-12 baseline for recipes that assume it.
 - A deterministic mock fix (`adb emu geo fix 13.4132 52.5219`) so location

@@ -17,17 +17,23 @@ import '../../domain/ports/location_service.dart';
 /// The optional [positionEvents] / [compassEvents] / [permissionCheck] /
 /// [serviceStatusEvents] seams exist so tests can drive the stream lifecycle
 /// without platform channels.
-class GeolocatorLocationService implements LocationService {
+class GeolocatorLocationService
+    implements LocationService, CachedLocationService {
   GeolocatorLocationService({
     Stream<Position> Function()? positionEvents,
     Stream<CompassEvent>? compassEvents,
     Future<bool> Function()? permissionCheck,
     Stream<ServiceStatus> Function()? serviceStatusEvents,
+    Future<LocationPermission> Function()? permissionStatus,
+    Future<Position?> Function()? lastKnownPosition,
   }) : _positionEvents = positionEvents ?? _defaultPositionEvents,
        _compassEvents = compassEvents ?? FlutterCompass.events,
        _permissionCheck = permissionCheck ?? _defaultPermissionCheck,
        _serviceStatusEvents =
-           serviceStatusEvents ?? Geolocator.getServiceStatusStream;
+           serviceStatusEvents ?? Geolocator.getServiceStatusStream,
+       _permissionStatus = permissionStatus ?? Geolocator.checkPermission,
+       _lastKnownPosition =
+           lastKnownPosition ?? Geolocator.getLastKnownPosition;
 
   // A plain `LocationSettings` sends no `timeInterval`, so the Android
   // FusedLocationProvider falls back to its 5000 ms default — the position (and
@@ -79,6 +85,8 @@ class GeolocatorLocationService implements LocationService {
   final Stream<CompassEvent>? _compassEvents;
   final Future<bool> Function() _permissionCheck;
   final Stream<ServiceStatus> Function() _serviceStatusEvents;
+  final Future<LocationPermission> Function() _permissionStatus;
+  final Future<Position?> Function() _lastKnownPosition;
 
   static Stream<Position> _defaultPositionEvents() =>
       Geolocator.getPositionStream(locationSettings: _settings);
@@ -134,6 +142,25 @@ class GeolocatorLocationService implements LocationService {
       } catch (_) {
         position = await Geolocator.getLastKnownPosition();
       }
+      return position == null ? null : _toSample(position, null);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The OS's cached last position, read **without** prompting for permission
+  /// (only [Geolocator.checkPermission]) so it is safe to call at bootstrap,
+  /// before the user has made any choice. Returns `null` when permission is not
+  /// already granted, there is no cached fix, or the platform errors.
+  @override
+  Future<LocationSample?> cachedPosition() async {
+    try {
+      final LocationPermission permission = await _permissionStatus();
+      if (permission != LocationPermission.always &&
+          permission != LocationPermission.whileInUse) {
+        return null;
+      }
+      final Position? position = await _lastKnownPosition();
       return position == null ? null : _toSample(position, null);
     } catch (_) {
       return null;

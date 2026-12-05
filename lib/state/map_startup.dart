@@ -4,10 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/entities/camera.dart';
 import '../domain/entities/lat_lon.dart';
+import '../domain/entities/location_sample.dart';
+import '../domain/ports/location_service.dart';
 import 'follow.dart';
 import 'location.dart';
 import 'navigation.dart';
-import 'ports.dart';
 import 'route.dart';
 
 /// The camera the map falls back to when the device cannot be located (the
@@ -21,15 +22,42 @@ const Camera germanyCamera = Camera(
   zoom: 5.6,
 );
 
+/// The camera the map should open on, given what the OS already knows.
+///
+/// When [service] can read a cached fix and permission is already granted, the
+/// map opens **on the device** at the follow zoom — no Germany flash, and no
+/// permission prompt (see [CachedLocationService]). Otherwise it opens on
+/// [germanyCamera]. Bounded so a slow platform call can never stall startup.
+Future<Camera> resolveOpeningCamera(LocationService service) async {
+  if (service case final CachedLocationService cachedService) {
+    try {
+      final LocationSample? cached = await cachedService
+          .cachedPosition()
+          .timeout(const Duration(seconds: 2));
+      if (cached != null) {
+        return Camera(
+          target: cached.position,
+          zoom: FollowController.locationZoom,
+        );
+      }
+    } catch (_) {
+      // Fall through to the country fallback.
+    }
+  }
+  return germanyCamera;
+}
+
 /// Chooses the map's opening camera once the map home is first shown.
 ///
 /// The default is to lock onto the device: as soon as the location tracker
 /// reports we can be located — a fix, or permission granted with the service on
-/// — follow is enabled, so the map opens on the user. If the tracker reports we
-/// cannot be located, the map is left on [germanyCamera].
+/// — follow is enabled, so the map opens on the user. The fallback when we
+/// cannot be located is the *initial* camera ([resolveOpeningCamera] →
+/// [germanyCamera]), so this routine never moves the camera itself: it only
+/// locks on. Deciding "cannot locate" once, it does not later take over a camera
+/// the user has moved; the locate button is the way back.
 ///
-/// Watched once by the map-home screen and applies at most once per session, so
-/// a later "show my location" tap or a camera move is never overridden.
+/// Watched once by the map-home screen and applies at most once per session.
 class MapStartupController extends Notifier<bool> {
   ProviderSubscription<LocationState>? _locationSub;
   bool _decided = false;
@@ -74,9 +102,10 @@ class MapStartupController extends Notifier<bool> {
       return;
     }
     if (location.available == false) {
+      // Cannot locate: keep the initial camera (Germany, or the OS's cached fix
+      // when permission exists but the service is off). Do not follow.
       _decided = true;
       _closeLocationSub();
-      unawaited(ref.read(mapServiceProvider).moveCamera(germanyCamera));
     }
   }
 

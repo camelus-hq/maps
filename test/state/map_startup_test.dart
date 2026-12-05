@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openmaps/data/fakes/fake_map_service.dart';
 import 'package:openmaps/data/fakes/sample_data.dart';
+import 'package:openmaps/domain/entities/camera.dart';
 import 'package:openmaps/domain/entities/lat_lon.dart';
 import 'package:openmaps/domain/entities/location_sample.dart';
 import 'package:openmaps/domain/ports/location_service.dart';
@@ -44,6 +45,45 @@ class _ControllableLocationService implements LocationService {
   }
 }
 
+/// A [LocationService] that also carries a cached fix, for [resolveOpeningCamera].
+class _CachedLocationService implements LocationService, CachedLocationService {
+  _CachedLocationService(this.cached, {this.fails = false});
+
+  final LocationSample? cached;
+  final bool fails;
+
+  @override
+  Future<LocationSample?> cachedPosition() async {
+    if (fails) {
+      throw StateError('cache unavailable');
+    }
+    return cached;
+  }
+
+  @override
+  Future<LocationSample?> lastKnown() async => cached;
+
+  @override
+  Stream<LocationSample> positionStream() =>
+      const Stream<LocationSample>.empty();
+
+  @override
+  Stream<bool> availabilityStream() => const Stream<bool>.empty();
+}
+
+/// A [LocationService] that cannot read a cached fix.
+class _PlainLocationService implements LocationService {
+  @override
+  Future<LocationSample?> lastKnown() async => null;
+
+  @override
+  Stream<LocationSample> positionStream() =>
+      const Stream<LocationSample>.empty();
+
+  @override
+  Stream<bool> availabilityStream() => const Stream<bool>.empty();
+}
+
 /// Runs the pending microtasks so the tracker's seed and the startup decision
 /// settle.
 Future<void> _settle() async {
@@ -53,6 +93,43 @@ Future<void> _settle() async {
 }
 
 void main() {
+  group('resolveOpeningCamera', () {
+    test('opens on the cached fix at the follow zoom', () async {
+      final Camera camera = await resolveOpeningCamera(
+        _CachedLocationService(
+          const LocationSample(position: LatLon(48.1, 11.6)),
+        ),
+      );
+      expect(camera.target, const LatLon(48.1, 11.6));
+      expect(camera.zoom, FollowController.locationZoom);
+    });
+
+    test('falls back to Germany with no cached fix', () async {
+      final Camera camera = await resolveOpeningCamera(
+        _CachedLocationService(null),
+      );
+      expect(camera.target, germanyCamera.target);
+      expect(camera.zoom, germanyCamera.zoom);
+    });
+
+    test(
+      'falls back to Germany when the service cannot read a cache',
+      () async {
+        final Camera camera = await resolveOpeningCamera(
+          _PlainLocationService(),
+        );
+        expect(camera.target, germanyCamera.target);
+      },
+    );
+
+    test('falls back to Germany when the cache read fails', () async {
+      final Camera camera = await resolveOpeningCamera(
+        _CachedLocationService(null, fails: true),
+      );
+      expect(camera.target, germanyCamera.target);
+    });
+  });
+
   test('locks onto the device when a fix can be located', () async {
     final ProviderContainer container = ProviderContainer();
     addTearDown(container.dispose);
@@ -67,7 +144,7 @@ void main() {
     expect(map.camera.zoom, FollowController.locationZoom);
   });
 
-  test('falls back to Germany when the device cannot be located', () async {
+  test('does not follow when the device cannot be located', () async {
     final _ControllableLocationService location = _ControllableLocationService(
       last: null,
     );
@@ -84,11 +161,13 @@ void main() {
     location.setAvailability(false);
     await _settle();
 
+    // The Germany fallback is the resolved *initial* camera; the routine must
+    // not move the camera away from the OS's cached fix when permission exists
+    // but the service is off.
     expect(container.read(followModeProvider), isFalse);
     final FakeMapService map =
         container.read(mapServiceProvider) as FakeMapService;
-    expect(map.camera.target, germanyCamera.target);
-    expect(map.camera.zoom, germanyCamera.zoom);
+    expect(map.camera.target, SampleData.origin);
   });
 
   test('locks on when permission is granted before the first fix', () async {
@@ -144,6 +223,10 @@ void main() {
     expect(container.read(followModeProvider), isFalse);
     final FakeMapService map =
         container.read(mapServiceProvider) as FakeMapService;
-    expect(map.camera.target, germanyCamera.target);
+    expect(
+      map.camera.target,
+      SampleData.origin,
+      reason: 'the startup routine must leave the camera where it opened',
+    );
   });
 }

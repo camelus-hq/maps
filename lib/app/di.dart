@@ -40,7 +40,9 @@ import '../data/update/http_release_source.dart';
 import '../data/update/package_info_app_version_source.dart';
 import '../data/valhalla/valhalla_routing_service.dart';
 import '../domain/entities/app_settings.dart';
+import '../domain/entities/camera.dart';
 import '../domain/ports/app_database.dart';
+import '../domain/ports/location_service.dart';
 import '../domain/ports/search_service.dart';
 import '../state/config.dart';
 import '../state/map_startup.dart';
@@ -63,6 +65,8 @@ List<Override> buildAppOverrides(
   Ndk? ndk,
   NdkFlutter? ndkFlutter,
   AppDatabase? database,
+  LocationService? locationService,
+  Camera initialCamera = germanyCamera,
 }) {
   final List<Override> overrides = <Override>[
     appConfigProvider.overrideWithValue(config),
@@ -137,7 +141,7 @@ List<Override> buildAppOverrides(
     // Device location (GNSS) behind the port; degrades gracefully without
     // permission, so keyless/test runs still use the fake default.
     locationServiceProvider.overrideWith(
-      (Ref ref) => GeolocatorLocationService(),
+      (Ref ref) => locationService ?? GeolocatorLocationService(),
     ),
     // OpenStreetMap element lookup (Overpass). Public HTTP with no key by
     // default; with the Camelus provider selected it points at
@@ -259,7 +263,7 @@ List<Override> buildAppOverrides(
     final MapboxMapService mapService = MapboxMapService(
       accessToken: config.mapboxAccessToken,
       styleUri: config.mapStyleUrl,
-      initialCamera: germanyCamera,
+      initialCamera: initialCamera,
     );
     unawaited(mapService.initialize());
     overrides
