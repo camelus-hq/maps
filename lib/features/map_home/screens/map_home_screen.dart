@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../domain/entities/place.dart';
 import '../../../state/config.dart';
 import '../../../state/home.dart';
+import '../../../state/map_startup.dart';
 import '../../../state/map_taps.dart';
 import '../../../state/navigation.dart';
 import '../../../state/place.dart';
@@ -57,6 +58,9 @@ class MapHomeScreen extends ConsumerWidget {
           ? const OnboardingScreen()
           : const _StartupCanvas();
     }
+    // Chooses the opening camera once: lock on the device when we can be
+    // located, otherwise fall back to the country view (Germany). Invisible.
+    ref.watch(mapStartupProvider);
     final Place? selected = ref.watch(selectedPlaceProvider);
     final RouteState routeState = ref.watch(routeControllerProvider);
     // Results pinned on the map as a selectable set: a category browse (its

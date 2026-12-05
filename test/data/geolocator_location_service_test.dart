@@ -5,6 +5,22 @@ import 'package:flutter_device_compass/flutter_device_compass.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:openmaps/data/location/geolocator_location_service.dart';
+import 'package:openmaps/domain/entities/lat_lon.dart';
+import 'package:openmaps/domain/entities/location_sample.dart';
+
+/// A geolocator [Position] with only the fields the adapter reads.
+Position _position({double lat = 48.1, double lon = 11.6}) => Position(
+  latitude: lat,
+  longitude: lon,
+  timestamp: DateTime.utc(2026),
+  accuracy: 5,
+  altitude: 0,
+  altitudeAccuracy: 0,
+  heading: 0,
+  headingAccuracy: 0,
+  speed: 0,
+  speedAccuracy: 0,
+);
 
 /// Guards the stream lifecycle: toggling follow/navigation must never leave the
 /// underlying geolocator or compass subscriptions running (a leak that grows
@@ -173,6 +189,51 @@ void main() {
 
     await positionSub.cancel();
     await availabilitySub.cancel();
+  });
+
+  group('cachedPosition', () {
+    test('never reads the cache without permission', () async {
+      int reads = 0;
+      final GeolocatorLocationService service = GeolocatorLocationService(
+        permissionStatus: () async => LocationPermission.denied,
+        lastKnownPosition: () async {
+          reads++;
+          return _position();
+        },
+      );
+
+      expect(await service.cachedPosition(), isNull);
+      expect(reads, 0, reason: 'the cache must not be read without permission');
+    });
+
+    test('returns the OS cached fix when permission is granted', () async {
+      final GeolocatorLocationService service = GeolocatorLocationService(
+        permissionStatus: () async => LocationPermission.whileInUse,
+        lastKnownPosition: () async => _position(),
+      );
+
+      final LocationSample? sample = await service.cachedPosition();
+      expect(sample, isNotNull);
+      expect(sample!.position, const LatLon(48.1, 11.6));
+    });
+
+    test('a missing cache reads as no position', () async {
+      final GeolocatorLocationService service = GeolocatorLocationService(
+        permissionStatus: () async => LocationPermission.always,
+        lastKnownPosition: () async => null,
+      );
+
+      expect(await service.cachedPosition(), isNull);
+    });
+
+    test('a platform error degrades to no position', () async {
+      final GeolocatorLocationService service = GeolocatorLocationService(
+        permissionStatus: () async => LocationPermission.always,
+        lastKnownPosition: () async => throw StateError('no cache'),
+      );
+
+      expect(await service.cachedPosition(), isNull);
+    });
   });
 
   group('buildLocationSettings', () {

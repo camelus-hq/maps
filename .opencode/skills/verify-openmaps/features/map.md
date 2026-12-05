@@ -7,8 +7,10 @@ toggles traffic, drops custom markers, and follows the device location.
 
 ## Sub-features
 
-- `map-view` shows the tile map at the current camera; the default home is Berlin
-  `52.52,13.405` at zoom 12.
+- `map-view` shows the tile map at the current camera; a cold start locks on the
+  device location when it can be located (else it opens on Germany
+  `51.1657,10.4515` zoom 5.6), and the `reset.sh` baseline is Berlin `52.52,13.405`
+  at zoom 12.
 - `map-camera` sets the camera lat/lon/zoom/bearing/tilt and reads it back.
 - `map-style` switches the base style between standard and satellite (and terrain).
 - `map-traffic` toggles the traffic overlay.

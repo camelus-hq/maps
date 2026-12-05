@@ -102,6 +102,7 @@ void main() {
       location.emit(const LocationSample(position: LatLon(52.52, 13.405)));
       await Future<void>.delayed(Duration.zero);
       expect(container.read(locationTrackerProvider).lost, isFalse);
+      expect(container.read(locationTrackerProvider).available, isTrue);
 
       // The OS reports location services unavailable → lost, fix kept.
       location.setAvailability(false);
@@ -110,6 +111,7 @@ void main() {
       expect(lost.lost, isTrue);
       expect(lost.streaming, isFalse);
       expect(lost.fix, isNotNull);
+      expect(lost.available, isFalse);
 
       // Services come back → the alert clears without waiting for a new fix.
       location.setAvailability(true);
@@ -117,6 +119,7 @@ void main() {
       final LocationState recovered = container.read(locationTrackerProvider);
       expect(recovered.lost, isFalse);
       expect(recovered.hasFix, isTrue);
+      expect(recovered.available, isTrue);
     },
   );
 
@@ -161,6 +164,7 @@ void main() {
     final LocationState state = container.read(locationTrackerProvider);
     expect(state.lost, isTrue);
     expect(state.hasFix, isFalse);
+    expect(state.available, isFalse);
   });
 
   test('map.myLocation immediately zooms in on the tracked fix', () async {

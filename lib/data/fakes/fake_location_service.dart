@@ -3,7 +3,7 @@ import '../../domain/ports/location_service.dart';
 import 'sample_data.dart';
 
 /// Fixed-position [LocationService] for keyless runs and tests.
-class FakeLocationService implements LocationService {
+class FakeLocationService implements LocationService, CachedLocationService {
   const FakeLocationService();
 
   static const LocationSample _sample = LocationSample(
@@ -15,6 +15,9 @@ class FakeLocationService implements LocationService {
 
   @override
   Future<LocationSample?> lastKnown() async => _sample;
+
+  @override
+  Future<LocationSample?> cachedPosition() async => _sample;
 
   @override
   Stream<LocationSample> positionStream() =>
