@@ -93,7 +93,9 @@ void main() {
     expect(await settings.skippedUpdateVersionCode(), 2002);
   });
 
-  testWidgets('Update runs the installer', (WidgetTester tester) async {
+  testWidgets('Update runs the installer and stays installing', (
+    WidgetTester tester,
+  ) async {
     final FakeAppInstaller installer = FakeAppInstaller();
     await pumpHost(tester, installer: installer);
 
@@ -101,6 +103,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(installer.installs, <AppRelease>[newer]);
+    // The installer port returns before the system UI covers the app; the
+    // button must not flip back to an enabled Update in that gap.
+    expect(find.text('Installing…'), findsOneWidget);
+    expect(find.text('Update'), findsNothing);
+  });
+
+  testWidgets('a resume after installing offers the update again', (
+    WidgetTester tester,
+  ) async {
+    final FakeAppInstaller installer = FakeAppInstaller();
+    await pumpHost(tester, installer: installer);
+
+    await tester.tap(find.text('Update'));
+    await tester.pumpAndSettle();
+    expect(find.text('Installing…'), findsOneWidget);
+
+    // The user cancelled the system installer: coming back re-enables Update.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Update'), findsOneWidget);
+    expect(find.text('Installing…'), findsNothing);
   });
 
   testWidgets('a mandatory update offers no Later', (

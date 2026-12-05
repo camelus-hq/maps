@@ -3868,6 +3868,7 @@ Map<String, Object?> _updateJson(UpdateState state) {
           },
     'skipped': state.skipped,
     'installing': state.installing,
+    'awaitingInstaller': state.awaitingInstaller,
     'progress': state.progress,
     'error': state.error,
   };

@@ -35,6 +35,7 @@ class UpdateState {
     this.release,
     this.skipped = false,
     this.installing = false,
+    this.awaitingInstaller = false,
     this.progress = 0,
     this.error,
   });
@@ -50,6 +51,15 @@ class UpdateState {
   final bool skipped;
 
   final bool installing;
+
+  /// Whether the download has completed and the OS installer has been opened.
+  ///
+  /// The app is now behind the system install UI and only returns (through
+  /// [UpdateController.installerResumed]) if the user cancels. Kept separate
+  /// from [installing] so a background/resume during the download does not
+  /// re-enable the action.
+  final bool awaitingInstaller;
+
   final double progress;
 
   /// The last failure's message, or `null`.
@@ -70,6 +80,7 @@ class UpdateState {
     bool clearRelease = false,
     bool? skipped,
     bool? installing,
+    bool? awaitingInstaller,
     double? progress,
     String? error,
     bool clearError = false,
@@ -79,6 +90,7 @@ class UpdateState {
     release: clearRelease ? null : (release ?? this.release),
     skipped: skipped ?? this.skipped,
     installing: installing ?? this.installing,
+    awaitingInstaller: awaitingInstaller ?? this.awaitingInstaller,
     progress: progress ?? this.progress,
     error: clearError ? null : (error ?? this.error),
   );
@@ -150,6 +162,7 @@ class UpdateController extends Notifier<UpdateState> {
     }
     state = state.copyWith(
       installing: true,
+      awaitingInstaller: false,
       progress: 0,
       clearError: true,
       skipped: false,
@@ -169,21 +182,41 @@ class UpdateController extends Notifier<UpdateState> {
       if (!ref.mounted) {
         return;
       }
-      state = state.copyWith(installing: false, progress: 1);
+      // The installer port returns as soon as the OS installer is launched, but
+      // the system UI can take a moment to cover the app. Stay in `installing`
+      // (and disable the action) until the app comes back, so the button never
+      // flashes to an enabled "Update" in that gap — see [installerResumed].
+      state = state.copyWith(progress: 1, awaitingInstaller: true);
     } on AppException catch (error) {
       if (!ref.mounted) {
         return;
       }
-      state = state.copyWith(installing: false, error: error.message);
+      state = state.copyWith(
+        installing: false,
+        awaitingInstaller: false,
+        error: error.message,
+      );
     } catch (_) {
       if (!ref.mounted) {
         return;
       }
       state = state.copyWith(
         installing: false,
+        awaitingInstaller: false,
         error: 'The update could not be installed',
       );
     }
+  }
+
+  void installerResumed() {
+    if (!state.awaitingInstaller) {
+      return;
+    }
+    state = state.copyWith(
+      installing: false,
+      awaitingInstaller: false,
+      progress: 0,
+    );
   }
 }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:openmaps/data/fakes/fake_app_version_source.dart';
 import 'package:openmaps/data/fakes/fake_release_source.dart';
 import 'package:openmaps/data/fakes/fake_settings_repository.dart';
 import 'package:openmaps/domain/entities/app_update.dart';
+import 'package:openmaps/domain/ports/app_installer.dart';
 import 'package:openmaps/state/ports.dart';
 import 'package:openmaps/state/update.dart';
 
@@ -28,7 +31,7 @@ void main() {
     AppRelease? release,
     AppException? releaseFailure,
     AppVersion version = installed,
-    FakeAppInstaller? installer,
+    AppInstaller? installer,
     FakeSettingsRepository? settings,
   }) {
     final ProviderContainer container = ProviderContainer(
@@ -127,7 +130,7 @@ void main() {
     expect(container.read(updateControllerProvider).shouldPrompt, isTrue);
   });
 
-  test('install runs the installer and reports progress', () async {
+  test('install runs the installer and waits for the system UI', () async {
     final FakeAppInstaller installer = FakeAppInstaller();
     final ProviderContainer container = build(
       release: newer,
@@ -138,9 +141,43 @@ void main() {
     await container.read(updateControllerProvider.notifier).install();
 
     expect(installer.installs, <AppRelease>[newer]);
+    // The port returns as soon as the OS installer is launched; the action must
+    // stay disabled (and show Installing) until the app comes back, so the
+    // button never flashes to an enabled Update behind the system UI.
+    final UpdateState installing = container.read(updateControllerProvider);
+    expect(installing.installing, isTrue);
+    expect(installing.awaitingInstaller, isTrue);
+    expect(installing.error, isNull);
+
+    // Returning to the app (the user cancelled the system installer) re-enables
+    // the action so they can try again.
+    container.read(updateControllerProvider.notifier).installerResumed();
     final UpdateState state = container.read(updateControllerProvider);
     expect(state.installing, isFalse);
-    expect(state.error, isNull);
+    expect(state.awaitingInstaller, isFalse);
+    expect(state.progress, 0);
+  });
+
+  test('a resume during the download does not re-enable the action', () async {
+    final _ControllableInstaller installer = _ControllableInstaller();
+    final ProviderContainer container = build(
+      release: newer,
+      installer: installer,
+    );
+    await container.read(updateControllerProvider.notifier).check();
+
+    final Future<void> installing = container
+        .read(updateControllerProvider.notifier)
+        .install();
+    await Future<void>.delayed(Duration.zero);
+
+    // Backgrounding/resuming mid-download must not clear `installing`.
+    container.read(updateControllerProvider.notifier).installerResumed();
+    expect(container.read(updateControllerProvider).installing, isTrue);
+
+    installer.complete();
+    await installing;
+    expect(container.read(updateControllerProvider).awaitingInstaller, isTrue);
   });
 
   test('a failed install surfaces the error', () async {
@@ -157,6 +194,21 @@ void main() {
 
     final UpdateState state = container.read(updateControllerProvider);
     expect(state.installing, isFalse);
+    expect(state.awaitingInstaller, isFalse);
     expect(state.error, 'No installer here');
   });
+}
+
+/// A [AppInstaller] that only finishes when the test says so, so the state
+/// during a slow download can be observed.
+class _ControllableInstaller implements AppInstaller {
+  final Completer<void> _done = Completer<void>();
+
+  void complete() => _done.complete();
+
+  @override
+  Future<void> install(
+    AppRelease release, {
+    void Function(double progress)? onProgress,
+  }) => _done.future;
 }

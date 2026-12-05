@@ -25,9 +25,18 @@ class UpdatePromptHost extends ConsumerStatefulWidget {
 }
 
 class _UpdatePromptHostState extends ConsumerState<UpdatePromptHost> {
+  AppLifecycleListener? _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (mounted) {
+          ref.read(updateControllerProvider.notifier).installerResumed();
+        }
+      },
+    );
     // Check once, after the first frame, so the app is up before we hit the
     // network and the sheet can be shown if a release is found.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -36,6 +45,12 @@ class _UpdatePromptHostState extends ConsumerState<UpdatePromptHost> {
       }
       unawaited(ref.read(updateControllerProvider.notifier).check());
     });
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    super.dispose();
   }
 
   @override
