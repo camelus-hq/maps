@@ -18,6 +18,7 @@ class LocationState {
     this.fixAt,
     this.streaming = false,
     this.lost = false,
+    this.available,
   });
 
   /// The most recent fix, kept even after the signal is lost so the map can
@@ -40,6 +41,14 @@ class LocationState {
   /// no updates, so an idle timer would wrongly report "lost".
   final bool lost;
 
+  /// Whether the device can be located at all — the OS location service is on
+  /// and permission is granted — or `null` until the service reports it.
+  ///
+  /// Unlike [lost] this is not optimistic: it stays `null` until a real
+  /// availability signal (or a fix) arrives, so the map's opening camera can
+  /// tell "not locatable" from "not answered yet".
+  final bool? available;
+
   bool get hasFix => fix != null;
 
   LocationState copyWith({
@@ -47,11 +56,13 @@ class LocationState {
     DateTime? fixAt,
     bool? streaming,
     bool? lost,
+    bool? available,
   }) => LocationState(
     fix: fix ?? this.fix,
     fixAt: fixAt ?? this.fixAt,
     streaming: streaming ?? this.streaming,
     lost: lost ?? this.lost,
+    available: available ?? this.available,
   );
 }
 
@@ -65,10 +76,6 @@ class LocationState {
 class LocationTracker extends Notifier<LocationState> {
   StreamSubscription<LocationSample>? _positionSub;
   StreamSubscription<bool>? _availabilitySub;
-
-  /// The last availability reported by the service. Optimistic until told
-  /// otherwise, so a missing availability signal never greys out a usable fix.
-  bool _available = true;
 
   @override
   LocationState build() {
@@ -108,31 +115,40 @@ class LocationTracker extends Notifier<LocationState> {
       fix: known,
       fixAt: DateTime.now(),
       streaming: true,
-      lost: !_available,
+      available: true,
     );
   }
 
   void _onSample(LocationSample sample) {
     // A fix is proof we can be located, so it clears any lost/errored state.
-    _available = true;
-    state = LocationState(fix: sample, fixAt: DateTime.now(), streaming: true);
+    state = LocationState(
+      fix: sample,
+      fixAt: DateTime.now(),
+      streaming: true,
+      available: true,
+    );
   }
 
   /// Reacts to the device's real location availability: disabled services or
   /// denied permission mean "lost" (the last fix stays, greyed out); recovery
   /// clears it so the alert does not outlive the outage.
   void _onAvailability(bool available) {
-    _available = available;
     if (!available) {
       _markLost();
     } else if (state.lost) {
-      state = state.copyWith(lost: false, streaming: state.hasFix);
+      state = state.copyWith(
+        lost: false,
+        streaming: state.hasFix,
+        available: true,
+      );
+    } else {
+      state = state.copyWith(available: true);
     }
   }
 
   void _markLost() {
     if (!state.lost) {
-      state = state.copyWith(streaming: false, lost: true);
+      state = state.copyWith(streaming: false, lost: true, available: false);
     }
   }
 }

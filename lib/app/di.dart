@@ -40,19 +40,15 @@ import '../data/update/http_release_source.dart';
 import '../data/update/package_info_app_version_source.dart';
 import '../data/valhalla/valhalla_routing_service.dart';
 import '../domain/entities/app_settings.dart';
-import '../domain/entities/camera.dart';
-import '../domain/entities/lat_lon.dart';
 import '../domain/ports/app_database.dart';
 import '../domain/ports/search_service.dart';
 import '../state/config.dart';
+import '../state/map_startup.dart';
 import '../state/map_view.dart';
 import '../state/ports.dart';
 import '../state/screenshot.dart';
 import '../state/settings.dart';
 import '../state/social.dart';
-
-/// Default map camera target (neutral area) until a real fix/style arrives.
-const Camera _defaultCamera = Camera(target: LatLon(52.52, 13.405));
 
 /// Builds the [ProviderScope] overrides that select real backends.
 ///
@@ -263,7 +259,7 @@ List<Override> buildAppOverrides(
     final MapboxMapService mapService = MapboxMapService(
       accessToken: config.mapboxAccessToken,
       styleUri: config.mapStyleUrl,
-      initialCamera: _defaultCamera,
+      initialCamera: germanyCamera,
     );
     unawaited(mapService.initialize());
     overrides
