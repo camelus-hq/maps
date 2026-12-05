@@ -48,6 +48,7 @@ import '../../domain/entities/travel_mode.dart';
 import '../../domain/entities/trip.dart';
 import '../../domain/entities/user_profile.dart';
 import '../../domain/entities/user_relay_lists.dart';
+import '../../domain/entities/walking_options.dart';
 import '../../domain/ports/app_database.dart';
 import '../../domain/ports/map_service.dart';
 import '../../domain/ports/settings_repository.dart';
@@ -974,6 +975,9 @@ List<Command> buildCommands(Ref ref) {
           cycling: mode == TravelMode.cycle
               ? ref.read(routeControllerProvider).cycling
               : null,
+          walking: mode == TravelMode.walk
+              ? ref.read(routeControllerProvider).walking
+              : null,
         );
         if (result.isErr) {
           throw result.errorOrNull ?? const UnknownException('Routing failed');
@@ -1052,6 +1056,39 @@ List<Command> buildCommands(Ref ref) {
         await ref
             .read(routeControllerProvider.notifier)
             .setCyclingOptions(next);
+        return next.toJson();
+      },
+    ),
+    Command(
+      id: 'route.walk',
+      description:
+          'Tune pedestrian routing options and re-plan (params: '
+          '{pedestrian_type?: foot|wheelchair|blind, use_hills?: 0..1, '
+          'use_lit?: 0..1, walking_speed?: km/h, max_hiking_difficulty?: 0..6}). '
+          'Omitted options keep their current value.',
+      handler: (CommandRequest request) async {
+        final WalkingOptions current = ref
+            .read(routeControllerProvider)
+            .walking;
+        final bool hasType = request.params.containsKey('pedestrian_type');
+        final double? speed = _finite(request.params['walking_speed']);
+        final WalkingOptions next = current.copyWith(
+          pedestrianType: hasType
+              ? PedestrianType.parse(request.params['pedestrian_type'])
+              : null,
+          useHills: _finite(request.params['use_hills']),
+          useLit: _finite(request.params['use_lit']),
+          walkingSpeed: speed,
+          // Changing the pedestrian type drops an explicit speed so the new
+          // type's default applies, unless a speed was given in the same call.
+          clearWalkingSpeed: hasType && speed == null,
+          maxHikingDifficulty: _intFrom(
+            request.params['max_hiking_difficulty'],
+          ),
+        );
+        await ref
+            .read(routeControllerProvider.notifier)
+            .setWalkingOptions(next);
         return next.toJson();
       },
     ),

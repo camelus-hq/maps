@@ -6,6 +6,7 @@ import 'package:openmaps/domain/entities/lat_lon.dart';
 import 'package:openmaps/domain/entities/place.dart';
 import 'package:openmaps/domain/entities/route.dart';
 import 'package:openmaps/domain/entities/travel_mode.dart';
+import 'package:openmaps/domain/entities/walking_options.dart';
 import 'package:openmaps/domain/ports/routing_service.dart';
 import 'package:openmaps/state/ports.dart';
 import 'package:openmaps/state/route.dart';
@@ -19,6 +20,7 @@ class _RecordingRoutingService implements RoutingService {
     required List<LatLon> waypoints,
     required TravelMode mode,
     CyclingOptions? cycling,
+    WalkingOptions? walking,
   }) async {
     received.add(cycling);
     return const <Route>[

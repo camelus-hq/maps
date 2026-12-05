@@ -9,6 +9,7 @@ import '../../domain/entities/elevation.dart';
 import '../../domain/entities/lat_lon.dart';
 import '../../domain/entities/route.dart';
 import '../../domain/entities/travel_mode.dart';
+import '../../domain/entities/walking_options.dart';
 import '../../domain/ports/routing_service.dart';
 import '../dto/valhalla_route_dto.dart';
 import 'polyline_codec.dart';
@@ -29,6 +30,7 @@ class ValhallaRoutingService implements RoutingService {
     required List<LatLon> waypoints,
     required TravelMode mode,
     CyclingOptions? cycling,
+    WalkingOptions? walking,
   }) async {
     if (waypoints.length < 2) {
       throw const ValidationException('A route needs at least two waypoints');
@@ -47,14 +49,25 @@ class ValhallaRoutingService implements RoutingService {
       'turn_lanes': true,
       'alternates': _alternates,
     };
-    // Bicycle cost tuning (bicycle_type, hills/surface/road weighting, speed).
-    // Only options that differ from Valhalla's defaults are sent, so an
-    // untouched panel never changes the route. Never sent for drive/walk.
+    // Bicycle cost tuning (bicycle_type, hills/surface/road weighting, speed)
+    // and pedestrian cost tuning (type, hills/lit weighting, speed, hiking
+    // grade). Only options that differ from Valhalla's defaults are sent, so an
+    // untouched panel never changes the route. Never sent for the other modes.
+    final Map<String, Object?> costingOptions = <String, Object?>{};
     if (mode == TravelMode.cycle && cycling != null) {
       final Map<String, Object?> overrides = cycling.changedOptions();
       if (overrides.isNotEmpty) {
-        body['costing_options'] = <String, Object?>{'bicycle': overrides};
+        costingOptions['bicycle'] = overrides;
       }
+    }
+    if (mode == TravelMode.walk && walking != null) {
+      final Map<String, Object?> overrides = walking.changedOptions();
+      if (overrides.isNotEmpty) {
+        costingOptions['pedestrian'] = overrides;
+      }
+    }
+    if (costingOptions.isNotEmpty) {
+      body['costing_options'] = costingOptions;
     }
 
     final http.Response response;

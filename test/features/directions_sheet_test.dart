@@ -10,6 +10,7 @@ import 'package:openmaps/domain/entities/lat_lon.dart';
 import 'package:openmaps/domain/entities/place.dart';
 import 'package:openmaps/domain/entities/route.dart';
 import 'package:openmaps/domain/entities/travel_mode.dart';
+import 'package:openmaps/domain/entities/walking_options.dart';
 import 'package:openmaps/domain/ports/routing_service.dart';
 import 'package:openmaps/features/common/shimmer.dart';
 import 'package:openmaps/features/design/atoms/play_chip.dart';
@@ -29,6 +30,7 @@ class _PendingRoutingService implements RoutingService {
     required List<LatLon> waypoints,
     required TravelMode mode,
     CyclingOptions? cycling,
+    WalkingOptions? walking,
   }) => completer.future;
 }
 
@@ -40,6 +42,7 @@ class _ThreeRouteService implements RoutingService {
     required List<LatLon> waypoints,
     required TravelMode mode,
     CyclingOptions? cycling,
+    WalkingOptions? walking,
   }) async => const <Route>[
     Route(
       legs: <Leg>[],

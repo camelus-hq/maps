@@ -15,6 +15,7 @@ import '../domain/entities/route_line.dart';
 import '../domain/entities/transit.dart';
 import '../domain/entities/transit_stop_marker.dart';
 import '../domain/entities/travel_mode.dart';
+import '../domain/entities/walking_options.dart';
 import '../domain/ports/map_service.dart';
 import 'follow.dart';
 import 'location.dart';
@@ -89,6 +90,7 @@ class RouteState {
     this.lessWalking = false,
     this.transitDetailOpen = false,
     this.cycling = CyclingOptions.defaults,
+    this.walking = WalkingOptions.defaults,
   });
 
   final RouteStatus status;
@@ -127,6 +129,10 @@ class RouteState {
   /// surface, road and speed weighting).
   final CyclingOptions cycling;
 
+  /// Pedestrian cost tuning for a [TravelMode.walk] route (pedestrian type,
+  /// hills/lit weighting, walking speed and hiking grade).
+  final WalkingOptions walking;
+
   Route? get selectedRoute =>
       selectedIndex >= 0 && selectedIndex < routes.length
       ? routes[selectedIndex]
@@ -160,6 +166,7 @@ class RouteState {
     bool? lessWalking,
     bool? transitDetailOpen,
     CyclingOptions? cycling,
+    WalkingOptions? walking,
     bool clearError = false,
     bool clearDestination = false,
     bool clearPickTarget = false,
@@ -188,6 +195,7 @@ class RouteState {
     lessWalking: lessWalking ?? this.lessWalking,
     transitDetailOpen: transitDetailOpen ?? this.transitDetailOpen,
     cycling: cycling ?? this.cycling,
+    walking: walking ?? this.walking,
   );
 }
 
@@ -203,6 +211,9 @@ class RouteController extends Notifier<RouteState> {
   /// (a slider preview); the next committed change re-plans even if the value
   /// is unchanged from the last preview.
   bool _cyclingDirty = false;
+
+  /// The same for the pedestrian options.
+  bool _walkingDirty = false;
 
   @override
   RouteState build() {
@@ -518,6 +529,26 @@ class RouteController extends Notifier<RouteState> {
     }
   }
 
+  /// Applies pedestrian cost options and re-plans; the options only affect a
+  /// walk route (they are forwarded to the router for `TravelMode.walk`).
+  ///
+  /// Pass `replan: false` while a slider is being dragged so the thumb updates
+  /// without firing a request per pixel. The drag's `onChangeEnd` call then
+  /// re-plans once even though the value is unchanged from the last preview.
+  Future<void> setWalkingOptions(
+    WalkingOptions options, {
+    bool replan = true,
+  }) async {
+    if (options != state.walking) {
+      state = state.copyWith(walking: options, clearError: true);
+      _walkingDirty = true;
+    }
+    if (replan && _walkingDirty) {
+      _walkingDirty = false;
+      await _replan();
+    }
+  }
+
   /// Selects a public-transport journey and draws it on the map.
   void selectItinerary(int index) {
     if (index < 0 || index >= state.itineraries.length) {
@@ -678,6 +709,7 @@ class RouteController extends Notifier<RouteState> {
   void clear() {
     state = const RouteState();
     _cyclingDirty = false;
+    _walkingDirty = false;
     final MapService map = ref.read(mapServiceProvider);
     unawaited(map.setRouteLines(const <RouteLine>[]));
     unawaited(map.setTransitStopMarkers(const <TransitStopMarker>[]));
@@ -811,6 +843,7 @@ class RouteController extends Notifier<RouteState> {
       ],
       mode: state.mode,
       cycling: state.mode == TravelMode.cycle ? state.cycling : null,
+      walking: state.mode == TravelMode.walk ? state.walking : null,
     );
     result.fold(
       ok: (List<Route> routes) {
