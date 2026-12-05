@@ -77,7 +77,10 @@ void main() {
       final Map<String, Object?> installed = await dispatch(
         'app.update.install',
       );
-      expect(installed['installing'], isFalse);
+      // The install keeps the action disabled while the OS installer is up; a
+      // resume (the user cancelling) would clear it.
+      expect(installed['installing'], isTrue);
+      expect(installed['awaitingInstaller'], isTrue);
       expect(installer.installs, <AppRelease>[newer]);
     },
   );
