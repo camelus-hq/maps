@@ -17,6 +17,7 @@ abstract final class PlayIcons {
   static const IconData more = PhosphorIconsRegular.dotsThree;
   static const IconData back = PhosphorIconsRegular.caretLeft;
   static const IconData next = PhosphorIconsRegular.caretRight;
+  static const IconData expandMore = PhosphorIconsRegular.caretDown;
 
   // Bottom navigation (line + filled halves) ------------------------------
   static const IconData explore = PhosphorIconsRegular.compass;
@@ -66,6 +67,7 @@ abstract final class PlayIcons {
   static const IconData refresh = PhosphorIconsRegular.arrowClockwise;
   static const IconData check = PhosphorIconsRegular.checkCircle;
   static const IconData info = PhosphorIconsRegular.info;
+  static const IconData help = PhosphorIconsRegular.question;
   static const IconData notifications = PhosphorIconsRegular.bell;
   static const IconData signOut = PhosphorIconsRegular.signOut;
   static const IconData code = PhosphorIconsRegular.code;

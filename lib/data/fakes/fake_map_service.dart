@@ -78,6 +78,9 @@ class FakeMapService implements MapService {
   /// Whether the last [fitCoordinates] was asked to animate (for tests).
   bool lastFitAnimated = false;
 
+  /// How many times [fitCoordinates] has been called (for tests).
+  int fitCount = 0;
+
   @override
   Stream<LatLon> get tapStream => _tapController.stream;
 
@@ -181,6 +184,7 @@ class FakeMapService implements MapService {
       return;
     }
     lastFitAnimated = animated;
+    fitCount++;
     double minLat = points.first.latitude;
     double maxLat = minLat;
     double minLon = points.first.longitude;

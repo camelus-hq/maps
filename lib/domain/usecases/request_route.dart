@@ -4,6 +4,7 @@ import '../entities/cycling_options.dart';
 import '../entities/lat_lon.dart';
 import '../entities/route.dart';
 import '../entities/travel_mode.dart';
+import '../entities/walking_options.dart';
 import '../ports/routing_service.dart';
 
 /// Runs a routing request through [RoutingService], validating inputs.
@@ -16,6 +17,7 @@ class RequestRoute {
     required List<LatLon> waypoints,
     required TravelMode mode,
     CyclingOptions? cycling,
+    WalkingOptions? walking,
   }) async {
     if (waypoints.length < 2) {
       return const Err(
@@ -27,6 +29,7 @@ class RequestRoute {
         waypoints: waypoints,
         mode: mode,
         cycling: cycling,
+        walking: walking,
       );
       if (routes.isEmpty) {
         return const Err(NotFoundException('No route found'));

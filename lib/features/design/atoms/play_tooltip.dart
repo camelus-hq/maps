@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
@@ -45,6 +46,10 @@ class _PlayTooltipState extends State<PlayTooltip> {
   OverlayEntry? _entry;
   Timer? _timer;
 
+  /// Horizontal nudge applied to the bubble so it never spills past the screen
+  /// edge (the "?" usually sits near the left of a label row).
+  double _shift = 0;
+
   @override
   void dispose() {
     _timer?.cancel();
@@ -65,9 +70,33 @@ class _PlayTooltipState extends State<PlayTooltip> {
 
   void _show() {
     final PlayColors colors = PlayColors.of(context);
+    _shift = _clampShift();
     _entry = OverlayEntry(builder: (BuildContext context) => _bubble(colors));
     Overlay.of(context).insert(_entry!);
     _timer = Timer(widget.duration, _hide);
+  }
+
+  /// The bubble stays [maxWidth] wide unless the screen is narrower.
+  double get _bubbleWidth => math.max(
+    80,
+    math.min(widget.maxWidth, MediaQuery.sizeOf(context).width - 24),
+  );
+
+  /// How far to nudge the centred bubble so both its edges stay on screen.
+  double _clampShift() {
+    final RenderObject? object = context.findRenderObject();
+    if (object is! RenderBox || !object.attached) {
+      return 0;
+    }
+    final Size screen = MediaQuery.sizeOf(context);
+    final double center = object
+        .localToGlobal(object.size.center(Offset.zero))
+        .dx;
+    const double margin = 12;
+    final double width = _bubbleWidth;
+    final double maxLeft = math.max(margin, screen.width - width - margin);
+    final double left = (center - width / 2).clamp(margin, maxLeft);
+    return left + width / 2 - center;
   }
 
   void _hide() {
@@ -86,11 +115,11 @@ class _PlayTooltipState extends State<PlayTooltip> {
           showWhenUnlinked: false,
           targetAnchor: Alignment.bottomCenter,
           followerAnchor: Alignment.topCenter,
-          offset: const Offset(0, 6),
+          offset: Offset(_shift, 6),
           child: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: widget.maxWidth),
+              constraints: BoxConstraints(maxWidth: _bubbleWidth),
               child: PlaySurface(
                 backgroundColor: colors.strong,
                 radius: PlayRadii.md,

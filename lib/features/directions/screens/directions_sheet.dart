@@ -20,6 +20,7 @@ import '../../design/play.dart';
 import '../widgets/cycle_options.dart';
 import '../widgets/maneuver_glyph.dart';
 import '../widgets/transit_itineraries.dart';
+import '../widgets/walk_options.dart';
 
 /// Draggable route-preview sheet: travel modes, alternatives, ETA and steps,
 /// with the start action row pinned at the bottom.
@@ -257,6 +258,11 @@ class DirectionsSheet extends ConsumerWidget {
             if (state.mode == TravelMode.cycle) ...<Widget>[
               const SizedBox(height: AppSpacing.sm),
               const CycleOptionsPanel(),
+            ],
+            // Pedestrian cost options, likewise.
+            if (state.mode == TravelMode.walk) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              const WalkOptionsPanel(),
             ],
             const Padding(
               padding: EdgeInsets.symmetric(vertical: AppSpacing.md),

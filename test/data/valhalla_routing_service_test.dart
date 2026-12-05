@@ -9,6 +9,7 @@ import 'package:openmaps/domain/entities/cycling_options.dart';
 import 'package:openmaps/domain/entities/lat_lon.dart';
 import 'package:openmaps/domain/entities/route.dart';
 import 'package:openmaps/domain/entities/travel_mode.dart';
+import 'package:openmaps/domain/entities/walking_options.dart';
 
 import 'offline_client.dart';
 
@@ -113,6 +114,96 @@ void main() {
 
     final Map<String, Object?> body =
         jsonDecode(captured.body) as Map<String, Object?>;
+    expect(body.containsKey('costing_options'), isFalse);
+  });
+
+  test('only changed pedestrian options are posted as costing_options', () async {
+    late http.Request captured;
+    final http.Client client = MockClient((http.Request request) async {
+      captured = request;
+      return http.Response(_routeBody(), 200);
+    });
+    final ValhallaRoutingService service = ValhallaRoutingService(
+      client: client,
+      baseUrl: 'https://valhalla.example.com/',
+    );
+
+    await service.route(
+      waypoints: <LatLon>[const LatLon(1, 2), const LatLon(3, 4)],
+      mode: TravelMode.walk,
+      walking: const WalkingOptions(
+        pedestrianType: PedestrianType.wheelchair,
+        useLit: 1,
+        maxHikingDifficulty: 3,
+      ),
+    );
+
+    final Map<String, Object?> body =
+        jsonDecode(captured.body) as Map<String, Object?>;
+    expect(body['costing'], 'pedestrian');
+    final Map<String, Object?> options =
+        body['costing_options'] as Map<String, Object?>;
+    final Map<String, Object?> pedestrian =
+        options['pedestrian'] as Map<String, Object?>;
+    expect(pedestrian['type'], 'wheelchair');
+    expect(pedestrian['use_lit'], 1);
+    expect(pedestrian['max_hiking_difficulty'], 3);
+    // Untouched weights and the type default speed are not forced on Valhalla.
+    expect(pedestrian.containsKey('use_hills'), isFalse);
+    expect(pedestrian.containsKey('walking_speed'), isFalse);
+  });
+
+  test(
+    'an untouched walking panel posts only the raised hiking grade',
+    () async {
+      late http.Request captured;
+      final http.Client client = MockClient((http.Request request) async {
+        captured = request;
+        return http.Response(_routeBody(), 200);
+      });
+      final ValhallaRoutingService service = ValhallaRoutingService(
+        client: client,
+        baseUrl: 'https://x',
+      );
+
+      await service.route(
+        waypoints: <LatLon>[const LatLon(1, 2), const LatLon(3, 4)],
+        mode: TravelMode.walk,
+        walking: WalkingOptions.defaults,
+      );
+
+      final Map<String, Object?> body =
+          jsonDecode(captured.body) as Map<String, Object?>;
+      final Map<String, Object?> options =
+          body['costing_options'] as Map<String, Object?>;
+      expect(options['pedestrian'], <String, Object?>{
+        'max_hiking_difficulty': 5,
+      });
+    },
+  );
+
+  test('walking options are never forwarded to a bicycle route', () async {
+    late http.Request captured;
+    final http.Client client = MockClient((http.Request request) async {
+      if (!request.url.path.endsWith('/height')) {
+        captured = request;
+      }
+      return http.Response(_routeBody(), 200);
+    });
+    final ValhallaRoutingService service = ValhallaRoutingService(
+      client: client,
+      baseUrl: 'https://x',
+    );
+
+    await service.route(
+      waypoints: <LatLon>[const LatLon(1, 2), const LatLon(3, 4)],
+      mode: TravelMode.cycle,
+      walking: const WalkingOptions(pedestrianType: PedestrianType.blind),
+    );
+
+    final Map<String, Object?> body =
+        jsonDecode(captured.body) as Map<String, Object?>;
+    expect(body['costing'], 'bicycle');
     expect(body.containsKey('costing_options'), isFalse);
   });
 

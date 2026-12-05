@@ -5,6 +5,7 @@ import '../../domain/entities/elevation.dart';
 import '../../domain/entities/lat_lon.dart';
 import '../../domain/entities/route.dart';
 import '../../domain/entities/travel_mode.dart';
+import '../../domain/entities/walking_options.dart';
 import '../../domain/ports/routing_service.dart';
 
 /// Keyless [RoutingService] that lays a straight line between waypoints; the
@@ -19,6 +20,7 @@ class FakeRoutingService implements RoutingService {
     required List<LatLon> waypoints,
     required TravelMode mode,
     CyclingOptions? cycling,
+    WalkingOptions? walking,
   }) async {
     final List<Leg> legs = <Leg>[];
     final List<LatLon> geometry = <LatLon>[];
@@ -44,6 +46,7 @@ class FakeRoutingService implements RoutingService {
         segmentMeters,
         mode,
         cycling,
+        walking,
       );
       legs.add(
         Leg(
@@ -108,13 +111,15 @@ class FakeRoutingService implements RoutingService {
     double meters,
     TravelMode mode,
     CyclingOptions? cycling,
+    WalkingOptions? walking,
   ) {
     final double metersPerSecond = switch (mode) {
       TravelMode.drive => 13.9, // ~50 km/h
       // Honour a chosen cruising speed (km/h → m/s), so the cycle options are
       // observable without a keyed provider.
       TravelMode.cycle => (cycling?.effectiveCyclingSpeed ?? 18) / 3.6,
-      TravelMode.walk => 1.4, // ~5 km/h
+      // Likewise honour the walker's speed (km/h → m/s).
+      TravelMode.walk => (walking?.effectiveWalkingSpeed ?? 5.1) / 3.6,
       TravelMode.transit => 7.0, // ~25 km/h average with stops
     };
     final int seconds = (meters / metersPerSecond)

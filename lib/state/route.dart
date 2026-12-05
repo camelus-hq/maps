@@ -15,6 +15,7 @@ import '../domain/entities/route_line.dart';
 import '../domain/entities/transit.dart';
 import '../domain/entities/transit_stop_marker.dart';
 import '../domain/entities/travel_mode.dart';
+import '../domain/entities/walking_options.dart';
 import '../domain/ports/map_service.dart';
 import 'follow.dart';
 import 'location.dart';
@@ -89,6 +90,7 @@ class RouteState {
     this.lessWalking = false,
     this.transitDetailOpen = false,
     this.cycling = CyclingOptions.defaults,
+    this.walking = WalkingOptions.defaults,
   });
 
   final RouteStatus status;
@@ -127,6 +129,10 @@ class RouteState {
   /// surface, road and speed weighting).
   final CyclingOptions cycling;
 
+  /// Pedestrian cost tuning for a [TravelMode.walk] route (pedestrian type,
+  /// hills/lit weighting, walking speed and hiking grade).
+  final WalkingOptions walking;
+
   Route? get selectedRoute =>
       selectedIndex >= 0 && selectedIndex < routes.length
       ? routes[selectedIndex]
@@ -160,6 +166,7 @@ class RouteState {
     bool? lessWalking,
     bool? transitDetailOpen,
     CyclingOptions? cycling,
+    WalkingOptions? walking,
     bool clearError = false,
     bool clearDestination = false,
     bool clearPickTarget = false,
@@ -188,6 +195,7 @@ class RouteState {
     lessWalking: lessWalking ?? this.lessWalking,
     transitDetailOpen: transitDetailOpen ?? this.transitDetailOpen,
     cycling: cycling ?? this.cycling,
+    walking: walking ?? this.walking,
   );
 }
 
@@ -204,6 +212,13 @@ class RouteController extends Notifier<RouteState> {
   /// is unchanged from the last preview.
   bool _cyclingDirty = false;
 
+  /// The same for the pedestrian options.
+  bool _walkingDirty = false;
+
+  /// True once the user changed a cost option; the one-shot load of the
+  /// remembered options is then ignored so it never clobbers the edit.
+  bool _optionsModified = false;
+
   @override
   RouteState build() {
     final MapService map = ref.read(mapServiceProvider);
@@ -213,11 +228,32 @@ class RouteController extends Notifier<RouteState> {
     // Tapping a drawn route alternative on the map switches to it (without
     // yanking the camera, which the user has positioned themselves).
     _tapSub = map.tapStream.listen(_selectRouteAt);
+    // Restore the remembered bike/walk options in the background; the defaults
+    // are on screen until they arrive.
+    unawaited(_loadRouteOptions());
     ref.onDispose(() {
       unawaited(_longPressSub?.cancel());
       unawaited(_tapSub?.cancel());
     });
     return const RouteState();
+  }
+
+  /// Loads the remembered bike/walk cost options. A change made before the
+  /// initial load resolves wins (see [_optionsModified]); [force] is used after
+  /// [clear] so the panels keep the remembered options within a session too.
+  Future<void> _loadRouteOptions({bool force = false}) async {
+    final prefs = ref.read(routePreferencesProvider);
+    final CyclingOptions cycling = await prefs.loadCycling();
+    final WalkingOptions walking = await prefs.loadWalking();
+    // The provider may have been disposed during the await (a test teardown, or
+    // a hot restart); never touch its state after that.
+    if (!ref.mounted) {
+      return;
+    }
+    if (!force && _optionsModified) {
+      return;
+    }
+    state = state.copyWith(cycling: cycling, walking: walking);
   }
 
   /// Plans from the current location to [destination].
@@ -511,10 +547,34 @@ class RouteController extends Notifier<RouteState> {
     if (options != state.cycling) {
       state = state.copyWith(cycling: options, clearError: true);
       _cyclingDirty = true;
+      _optionsModified = true;
+      unawaited(ref.read(routePreferencesProvider).saveCycling(options));
     }
     if (replan && _cyclingDirty) {
       _cyclingDirty = false;
-      await _replan();
+      await _replan(silent: true);
+    }
+  }
+
+  /// Applies pedestrian cost options and re-plans; the options only affect a
+  /// walk route (they are forwarded to the router for `TravelMode.walk`).
+  ///
+  /// Pass `replan: false` while a slider is being dragged so the thumb updates
+  /// without firing a request per pixel. The drag's `onChangeEnd` call then
+  /// re-plans once even though the value is unchanged from the last preview.
+  Future<void> setWalkingOptions(
+    WalkingOptions options, {
+    bool replan = true,
+  }) async {
+    if (options != state.walking) {
+      state = state.copyWith(walking: options, clearError: true);
+      _walkingDirty = true;
+      _optionsModified = true;
+      unawaited(ref.read(routePreferencesProvider).saveWalking(options));
+    }
+    if (replan && _walkingDirty) {
+      _walkingDirty = false;
+      await _replan(silent: true);
     }
   }
 
@@ -678,6 +738,9 @@ class RouteController extends Notifier<RouteState> {
   void clear() {
     state = const RouteState();
     _cyclingDirty = false;
+    _walkingDirty = false;
+    // Keep the remembered cost options after the sheet closes.
+    unawaited(_loadRouteOptions(force: true));
     final MapService map = ref.read(mapServiceProvider);
     unawaited(map.setRouteLines(const <RouteLine>[]));
     unawaited(map.setTransitStopMarkers(const <TransitStopMarker>[]));
@@ -785,19 +848,28 @@ class RouteController extends Notifier<RouteState> {
     unawaited(applyEndpoint(target, picked));
   }
 
-  Future<void> _replan() async {
+  /// Re-plans after an endpoint or option change.
+  ///
+  /// Pass `silent: true` for a cost-option tweak so the current route stays on
+  /// screen while the new one is requested (no full-sheet loading refresh); a
+  /// failure still surfaces as the error state.
+  Future<void> _replan({bool silent = false}) async {
     if (state.origin == null || state.destination == null) {
       return;
     }
-    state = state.copyWith(status: RouteStatus.loading);
+    if (!silent || state.status != RouteStatus.data) {
+      state = state.copyWith(status: RouteStatus.loading);
+    }
     if (state.mode.isTransit) {
       await _requestTransit();
       return;
     }
-    await _request();
+    // A silent re-plan (a cost-option tweak) keeps the camera where the user
+    // put it; a real change re-fits so the new route is framed.
+    await _request(fit: !silent);
   }
 
-  Future<void> _request() async {
+  Future<void> _request({bool fit = true}) async {
     final Place? origin = state.origin;
     final Place? destination = state.destination;
     if (origin == null || destination == null) {
@@ -811,6 +883,7 @@ class RouteController extends Notifier<RouteState> {
       ],
       mode: state.mode,
       cycling: state.mode == TravelMode.cycle ? state.cycling : null,
+      walking: state.mode == TravelMode.walk ? state.walking : null,
     );
     result.fold(
       ok: (List<Route> routes) {
@@ -820,7 +893,7 @@ class RouteController extends Notifier<RouteState> {
           selectedIndex: 0,
           clearError: true,
         );
-        _draw(routes, 0);
+        _draw(routes, 0, fit: fit);
       },
       err: (AppException error) => state = state.copyWith(
         status: RouteStatus.error,

@@ -1,3 +1,5 @@
+import '../../../core/utils/json_value.dart';
+
 /// Which kind of bicycle is being ridden — Valhalla's `bicycle_type`.
 ///
 /// The choice changes the whole cost model: a road bike prefers smooth, fast
@@ -60,6 +62,27 @@ class CyclingOptions {
 
   /// The provider's own defaults (hybrid bicycle).
   static const CyclingOptions defaults = CyclingOptions();
+
+  /// Rebuilds options from a persisted [toJson] map (or a hostile value), so a
+  /// stored preference survives a restart. Anything unreadable falls back to
+  /// the default, and every weight is clamped.
+  factory CyclingOptions.fromJson(Object? raw) {
+    if (raw is! Map) {
+      return CyclingOptions.defaults;
+    }
+    return CyclingOptions(
+      bicycleType: BicycleType.parse(raw['bicycle_type']),
+      useHills: (doubleFromJson(raw['use_hills']) ?? neutralWeight).clamp(0, 1),
+      avoidBadSurfaces:
+          (doubleFromJson(raw['avoid_bad_surfaces']) ?? neutralWeight).clamp(
+            0,
+            1,
+          ),
+      cyclingSpeed: doubleFromJson(raw['cycling_speed']),
+      useRoads: (doubleFromJson(raw['use_roads']) ?? neutralWeight).clamp(0, 1),
+      avoidEdges: raw['avoid_edges'] == true,
+    );
+  }
 
   /// Valhalla's default `use_hills`, `use_roads` and `avoid_bad_surfaces`.
   static const double neutralWeight = 0.25;

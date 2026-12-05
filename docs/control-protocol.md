@@ -215,6 +215,7 @@ sync test fails if it drifts from the registry.
 | `route.setStop` | Replace the route stop at an index (params: {index, id}). |
 | `route.swap` | Swap the route start and destination. |
 | `route.useCurrentLocation` | Set a route endpoint to the current location (params: {field: origin\|destination\|stop, index?}; default origin). |
+| `route.walk` | Tune pedestrian routing options and re-plan (params: {pedestrian_type?: foot\|wheelchair\|blind, use_hills?: 0..1, use_lit?: 0..1, walking_speed?: km/h, max_hiking_difficulty?: 0..6}). Omitted options keep their current value. |
 | `search.categories` | List the browse categories grouped for the picker, marking the pinned ones (params: {}). |
 | `search.category` | Browse a category near the user, keeping the map visible with the places pinned and a results sheet (params: {name: <label or id>}). Passing no {name} clears the browse. Returns the results. |
 | `search.pin` | Pin a category chip to the row under the search bar (params: {name: <label or id>}). Up to 10 pins; returns {"pinned": <ids>, "added": <bool>}. |

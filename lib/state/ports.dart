@@ -18,6 +18,7 @@ import '../data/fakes/fake_push_notifications.dart';
 import '../data/fakes/fake_push_registration_api.dart';
 import '../data/fakes/fake_release_source.dart';
 import '../data/fakes/fake_review_service.dart';
+import '../data/fakes/fake_route_preferences.dart';
 import '../data/fakes/fake_routing_service.dart';
 import '../data/fakes/fake_search_service.dart';
 import '../data/fakes/fake_settings_repository.dart';
@@ -44,6 +45,7 @@ import '../domain/ports/push_messaging.dart';
 import '../domain/ports/push_notifications.dart';
 import '../domain/ports/release_source.dart';
 import '../domain/ports/review_service.dart';
+import '../domain/ports/route_preferences.dart';
 import '../domain/ports/routing_service.dart';
 import '../domain/ports/search_service.dart';
 import '../domain/ports/settings_repository.dart';
@@ -70,6 +72,12 @@ final Provider<MapService> mapServiceProvider = Provider<MapService>((Ref ref) {
 
 final Provider<RoutingService> routingServiceProvider =
     Provider<RoutingService>((Ref ref) => const FakeRoutingService());
+
+/// The last-used bike/walk cost options, so they survive an app restart. The
+/// keyless/test default keeps them in memory; `lib/app/di.dart` swaps in the
+/// database-backed adapter once the app database is open.
+final Provider<RoutePreferences> routePreferencesProvider =
+    Provider<RoutePreferences>((Ref ref) => FakeRoutePreferences());
 
 /// Public-transport journeys (Transitous/MOTIS behind the port). The keyless
 /// default is a deterministic in-memory fake; `lib/app/di.dart` swaps in the

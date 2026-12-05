@@ -21,6 +21,7 @@ class PlayRow extends StatelessWidget {
     this.leading,
     this.subtitle,
     this.trailing,
+    this.labelTrailing,
     this.onTap,
     this.enabled = true,
     this.showChevron = true,
@@ -35,6 +36,9 @@ class PlayRow extends StatelessWidget {
   final Widget? leading;
   final String? subtitle;
   final Widget? trailing;
+
+  /// A small widget shown just after the [label] (e.g. a tooltip "?" affordance).
+  final Widget? labelTrailing;
   final VoidCallback? onTap;
   final bool enabled;
 
@@ -53,6 +57,7 @@ class PlayRow extends StatelessWidget {
     final String? iconCap = iconCaption;
     final Widget? trailingWidget = trailing;
     final Widget? leadingWidget = leading;
+    final Widget? labelTrailingWidget = labelTrailing;
     final bool tappable = enabled && onTap != null;
     final Widget? end =
         trailingWidget ??
@@ -105,12 +110,33 @@ class PlayRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: PlayType.bodyStrong.copyWith(color: colors.ink),
-                    ),
+                    // Without a trailing widget the label stays a bare Text so
+                    // existing layouts (and goldens) are byte-for-byte unchanged;
+                    // a tooltip affordance wraps it in a Row.
+                    if (labelTrailingWidget == null)
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: PlayType.bodyStrong.copyWith(color: colors.ink),
+                      )
+                    else
+                      Row(
+                        children: <Widget>[
+                          Flexible(
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: PlayType.bodyStrong.copyWith(
+                                color: colors.ink,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          labelTrailingWidget,
+                        ],
+                      ),
                     if (sub != null) ...<Widget>[
                       const SizedBox(height: 2),
                       Text(
