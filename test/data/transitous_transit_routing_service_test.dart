@@ -76,6 +76,101 @@ void main() {
     expect(modes, <String>{'BUS', 'SUBWAY'});
   });
 
+  test(
+    'sends bike pre/post-transit modes when the traveller opts in',
+    () async {
+      late http.Request captured;
+      final TransitousTransitRoutingService service =
+          TransitousTransitRoutingService(
+            client: MockClient((http.Request request) async {
+              captured = request;
+              return http.Response(jsonEncode(sampleResponse()), 200);
+            }),
+            baseUrl: 'https://api.example.org/api',
+          );
+
+      await service.plan(
+        const TransitQuery(
+          origin: origin,
+          destination: destination,
+          preTransitMode: TransitAccessMode.bike,
+          postTransitMode: TransitAccessMode.bike,
+        ),
+      );
+
+      final Map<String, String> params = captured.url.queryParameters;
+      expect(params['preTransitModes'], 'BIKE');
+      expect(params['postTransitModes'], 'BIKE');
+    },
+  );
+
+  test('omits pre/post-transit modes when walking (the default)', () async {
+    late http.Request captured;
+    final TransitousTransitRoutingService service =
+        TransitousTransitRoutingService(
+          client: MockClient((http.Request request) async {
+            captured = request;
+            return http.Response(jsonEncode(sampleResponse()), 200);
+          }),
+          baseUrl: 'https://api.example.org/api',
+        );
+
+    await service.plan(
+      const TransitQuery(origin: origin, destination: destination),
+    );
+
+    final Map<String, String> params = captured.url.queryParameters;
+    expect(params.containsKey('preTransitModes'), isFalse);
+    expect(params.containsKey('postTransitModes'), isFalse);
+  });
+
+  test('sends the max bike leg as a bounded pre/post-transit time', () async {
+    late http.Request captured;
+    final TransitousTransitRoutingService service =
+        TransitousTransitRoutingService(
+          client: MockClient((http.Request request) async {
+            captured = request;
+            return http.Response(jsonEncode(sampleResponse()), 200);
+          }),
+          baseUrl: 'https://api.example.org/api',
+        );
+
+    await service.plan(
+      const TransitQuery(
+        origin: origin,
+        destination: destination,
+        preTransitMode: TransitAccessMode.bike,
+        postTransitMode: TransitAccessMode.bike,
+        maxPreTransitTime: Duration(minutes: 30),
+        maxPostTransitTime: Duration(minutes: 30),
+      ),
+    );
+
+    final Map<String, String> params = captured.url.queryParameters;
+    expect(params['maxPreTransitTime'], '1800');
+    expect(params['maxPostTransitTime'], '1800');
+  });
+
+  test('omits the pre/post-transit time budget when unset', () async {
+    late http.Request captured;
+    final TransitousTransitRoutingService service =
+        TransitousTransitRoutingService(
+          client: MockClient((http.Request request) async {
+            captured = request;
+            return http.Response(jsonEncode(sampleResponse()), 200);
+          }),
+          baseUrl: 'https://api.example.org/api',
+        );
+
+    await service.plan(
+      const TransitQuery(origin: origin, destination: destination),
+    );
+
+    final Map<String, String> params = captured.url.queryParameters;
+    expect(params.containsKey('maxPreTransitTime'), isFalse);
+    expect(params.containsKey('maxPostTransitTime'), isFalse);
+  });
+
   test('chains multi-stop journeys segment by segment', () async {
     final List<Uri> requests = <Uri>[];
     final http.Client client = MockClient((http.Request request) async {

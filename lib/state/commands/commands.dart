@@ -1295,7 +1295,8 @@ List<Command> buildCommands(Ref ref) {
           'Plan a public-transport journey and show it in Transit mode '
           '(params: {origin:{lat,lon}, destination:{lat,lon}, stops?:[{lat,lon}], '
           'time? (ISO-8601), arriveBy?, modes?:[bus,tram,subway,train,ferry], '
-          'fewerTransfers?, lessWalking?}). Returns the itineraries.',
+          'fewerTransfers?, lessWalking?, preTransit?:walk|bike, '
+          'postTransit?:walk|bike, maxBikeMinutes?}). Returns the itineraries.',
       handler: (CommandRequest request) async {
         final LatLon? origin = _pointFrom(request.params['origin']);
         final LatLon? destination = _pointFrom(request.params['destination']);
@@ -1331,6 +1332,15 @@ List<Command> buildCommands(Ref ref) {
               preferredModes: modes,
               fewerTransfers: request.params['fewerTransfers'] == true,
               lessWalking: request.params['lessWalking'] == true,
+              preTransitMode: TransitAccessMode.fromToken(
+                request.params['preTransit'],
+              ),
+              postTransitMode: TransitAccessMode.fromToken(
+                request.params['postTransit'],
+              ),
+              transitBikeMinutes:
+                  _intFrom(request.params['maxBikeMinutes']) ??
+                  defaultTransitBikeMinutes,
             );
         return _transitResult(ref);
       },
@@ -1397,15 +1407,26 @@ List<Command> buildCommands(Ref ref) {
       id: 'transit.pref',
       description:
           'Set transit preferences (params: {modes?:[bus,tram,subway,train,ferry], '
-          'fewerTransfers?, lessWalking?}); re-plans. Returns the itineraries.',
+          'fewerTransfers?, lessWalking?, preTransit?:walk|bike, '
+          'postTransit?:walk|bike, maxBikeMinutes?}); re-plans. Returns the '
+          'itineraries.',
       handler: (CommandRequest request) async {
         final Object? rawModes = request.params['modes'];
         final Object? rawFewer = request.params['fewerTransfers'];
         final Object? rawLess = request.params['lessWalking'];
-        if (rawModes == null && rawFewer == null && rawLess == null) {
+        final Object? rawPre = request.params['preTransit'];
+        final Object? rawPost = request.params['postTransit'];
+        final Object? rawBikeMinutes = request.params['maxBikeMinutes'];
+        if (rawModes == null &&
+            rawFewer == null &&
+            rawLess == null &&
+            rawPre == null &&
+            rawPost == null &&
+            rawBikeMinutes == null) {
           throw const CommandException(
             'bad_params',
-            'pass "modes", "fewerTransfers" or "lessWalking"',
+            'pass "modes", "fewerTransfers", "lessWalking", "preTransit", '
+                '"postTransit" or "maxBikeMinutes"',
           );
         }
         await ref
@@ -1414,6 +1435,13 @@ List<Command> buildCommands(Ref ref) {
               modes: rawModes == null ? null : _transitModesFrom(rawModes),
               fewerTransfers: rawFewer is bool ? rawFewer : null,
               lessWalking: rawLess is bool ? rawLess : null,
+              preTransitMode: rawPre == null
+                  ? null
+                  : TransitAccessMode.fromToken(rawPre),
+              postTransitMode: rawPost == null
+                  ? null
+                  : TransitAccessMode.fromToken(rawPost),
+              transitBikeMinutes: _intFrom(rawBikeMinutes),
             );
         return _transitResult(ref);
       },

@@ -253,8 +253,8 @@ sync test fails if it drifts from the registry.
 | `transit.detail.close` | Return from the journey detail to the journey list. |
 | `transit.itineraries` | List the public-transport journeys currently planned. |
 | `transit.navigate` | Start guidance along the selected public-transport journey (the detail view's Start button). Returns the navigation state. |
-| `transit.plan` | Plan a public-transport journey and show it in Transit mode (params: {origin:{lat,lon}, destination:{lat,lon}, stops?:[{lat,lon}], time? (ISO-8601), arriveBy?, modes?:[bus,tram,subway,train,ferry], fewerTransfers?, lessWalking?}). Returns the itineraries. |
-| `transit.pref` | Set transit preferences (params: {modes?:[bus,tram,subway,train,ferry], fewerTransfers?, lessWalking?}); re-plans. Returns the itineraries. |
+| `transit.plan` | Plan a public-transport journey and show it in Transit mode (params: {origin:{lat,lon}, destination:{lat,lon}, stops?:[{lat,lon}], time? (ISO-8601), arriveBy?, modes?:[bus,tram,subway,train,ferry], fewerTransfers?, lessWalking?, preTransit?:walk\|bike, postTransit?:walk\|bike, maxBikeMinutes?}). Returns the itineraries. |
+| `transit.pref` | Set transit preferences (params: {modes?:[bus,tram,subway,train,ferry], fewerTransfers?, lessWalking?, preTransit?:walk\|bike, postTransit?:walk\|bike, maxBikeMinutes?}); re-plans. Returns the itineraries. |
 | `transit.select` | Select a public-transport journey by index (params: {index}). |
 | `transit.stop.close` | Close the stop Departures tab and clear its map lines. |
 | `transit.stop.earlier` | Load the departures before the earliest one shown for the open stop. |

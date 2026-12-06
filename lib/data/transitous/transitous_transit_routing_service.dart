@@ -281,10 +281,27 @@ class TransitousTransitRoutingService implements TransitRoutingService {
         'transitModes': <String>[
           for (final TransitMode mode in query.preferredModes) mode.motisName,
         ].join(','),
+      // Walking is the provider default, so the modes are only sent when the
+      // traveller opted into biking an access or egress leg.
+      if (query.preTransitMode != TransitAccessMode.walk)
+        'preTransitModes': query.preTransitMode.motisName,
+      if (query.postTransitMode != TransitAccessMode.walk)
+        'postTransitModes': query.postTransitMode.motisName,
+      // A bike range is a time budget: MOTIS has no pre/post-transit distance
+      // parameter, only a maximum street-leg duration (seconds).
+      if (query.maxPreTransitTime != null)
+        'maxPreTransitTime': _boundedSeconds(query.maxPreTransitTime!),
+      if (query.maxPostTransitTime != null)
+        'maxPostTransitTime': _boundedSeconds(query.maxPostTransitTime!),
       if (query.maxTransfers != null)
         'maxTransfers': query.maxTransfers!.clamp(0, 10).toString(),
     };
   }
+
+  /// A non-negative street-leg budget in whole seconds, clamped to a sane
+  /// ceiling (four hours) so a hostile value can never be sent.
+  static String _boundedSeconds(Duration duration) =>
+      duration.inSeconds.clamp(0, 4 * 60 * 60).toString();
 
   static String _place(LatLon point) =>
       '${point.latitude.toStringAsFixed(6)},${point.longitude.toStringAsFixed(6)}';
