@@ -68,6 +68,11 @@ class RouteEndpointTarget {
       : field.name;
 }
 
+/// The default maximum bike access/egress leg (minutes). Matches MOTIS's own
+/// 15-minute default for `maxPreTransitTime` / `maxPostTransitTime`, so the
+/// default selection sends nothing and lets the provider decide.
+const int defaultTransitBikeMinutes = 15;
+
 /// Immutable directions state for the route-preview sheet.
 class RouteState {
   const RouteState({
@@ -88,6 +93,9 @@ class RouteState {
     this.transitModes = const <TransitMode>{},
     this.fewerTransfers = false,
     this.lessWalking = false,
+    this.transitPreMode = TransitAccessMode.walk,
+    this.transitPostMode = TransitAccessMode.walk,
+    this.transitBikeMinutes = defaultTransitBikeMinutes,
     this.transitDetailOpen = false,
     this.cycling = CyclingOptions.defaults,
     this.walking = WalkingOptions.defaults,
@@ -120,6 +128,15 @@ class RouteState {
   final Set<TransitMode> transitModes;
   final bool fewerTransfers;
   final bool lessWalking;
+
+  /// The street mode for the access (start) and egress (end) legs of a transit
+  /// journey: walk (the default) or bike.
+  final TransitAccessMode transitPreMode;
+  final TransitAccessMode transitPostMode;
+
+  /// The maximum bike access/egress leg, in minutes, applied to whichever side
+  /// is set to bike (MOTIS `maxPreTransitTime` / `maxPostTransitTime`).
+  final int transitBikeMinutes;
 
   /// True while the transit journey detail (step 2) is shown instead of the
   /// journey list (step 1).
@@ -164,6 +181,9 @@ class RouteState {
     Set<TransitMode>? transitModes,
     bool? fewerTransfers,
     bool? lessWalking,
+    TransitAccessMode? transitPreMode,
+    TransitAccessMode? transitPostMode,
+    int? transitBikeMinutes,
     bool? transitDetailOpen,
     CyclingOptions? cycling,
     WalkingOptions? walking,
@@ -193,6 +213,9 @@ class RouteState {
     transitModes: transitModes ?? this.transitModes,
     fewerTransfers: fewerTransfers ?? this.fewerTransfers,
     lessWalking: lessWalking ?? this.lessWalking,
+    transitPreMode: transitPreMode ?? this.transitPreMode,
+    transitPostMode: transitPostMode ?? this.transitPostMode,
+    transitBikeMinutes: transitBikeMinutes ?? this.transitBikeMinutes,
     transitDetailOpen: transitDetailOpen ?? this.transitDetailOpen,
     cycling: cycling ?? this.cycling,
     walking: walking ?? this.walking,
@@ -679,19 +702,54 @@ class RouteController extends Notifier<RouteState> {
     await _replan();
   }
 
+  /// Sets the street mode used to reach (access) and/or leave (egress) the
+  /// transit system — walking or biking — and re-plans. A null argument leaves
+  /// that side unchanged. Bike access/egress is the MOTIS `preTransitModes` /
+  /// `postTransitModes`.
+  ///
+  /// Pass [minutes] to set the max bike leg in the same re-plan (used when the
+  /// time sheet confirms a side, so enabling bike and its budget happen once).
+  Future<void> setTransitAccessModes({
+    TransitAccessMode? pre,
+    TransitAccessMode? post,
+    int? minutes,
+  }) async {
+    if (pre == null && post == null && minutes == null) {
+      return;
+    }
+    state = state.copyWith(
+      transitPreMode: pre,
+      transitPostMode: post,
+      transitBikeMinutes: minutes?.clamp(1, 240),
+      clearError: true,
+    );
+    await _replan();
+  }
+
   /// Applies several transit preferences at once (one re-plan, not three).
   Future<void> setTransitPreferences({
     Set<TransitMode>? modes,
     bool? fewerTransfers,
     bool? lessWalking,
+    TransitAccessMode? preTransitMode,
+    TransitAccessMode? postTransitMode,
+    int? transitBikeMinutes,
   }) async {
-    if (modes == null && fewerTransfers == null && lessWalking == null) {
+    if (modes == null &&
+        fewerTransfers == null &&
+        lessWalking == null &&
+        preTransitMode == null &&
+        postTransitMode == null &&
+        transitBikeMinutes == null) {
       return;
     }
     state = state.copyWith(
       transitModes: modes,
       fewerTransfers: fewerTransfers,
       lessWalking: lessWalking,
+      transitPreMode: preTransitMode,
+      transitPostMode: postTransitMode,
+      transitBikeMinutes: transitBikeMinutes?.clamp(1, 240),
       clearError: true,
     );
     await _replan();
@@ -708,6 +766,9 @@ class RouteController extends Notifier<RouteState> {
     Set<TransitMode> preferredModes = const <TransitMode>{},
     bool fewerTransfers = false,
     bool lessWalking = false,
+    TransitAccessMode preTransitMode = TransitAccessMode.walk,
+    TransitAccessMode postTransitMode = TransitAccessMode.walk,
+    int transitBikeMinutes = defaultTransitBikeMinutes,
   }) async {
     unawaited(
       ref.read(recentSearchesProvider.notifier).recordPlace(destination),
@@ -726,6 +787,9 @@ class RouteController extends Notifier<RouteState> {
       transitModes: preferredModes,
       fewerTransfers: fewerTransfers,
       lessWalking: lessWalking,
+      transitPreMode: preTransitMode,
+      transitPostMode: postTransitMode,
+      transitBikeMinutes: transitBikeMinutes.clamp(1, 240),
       transitDetailOpen: false,
       clearError: true,
       clearPickTarget: true,
@@ -923,6 +987,16 @@ class RouteController extends Notifier<RouteState> {
             preferredModes: state.transitModes,
             fewerTransfers: state.fewerTransfers,
             lessWalking: state.lessWalking,
+            preTransitMode: state.transitPreMode,
+            postTransitMode: state.transitPostMode,
+            // The time budget only bounds a side the traveller actually bikes;
+            // a walking side keeps the provider's own default.
+            maxPreTransitTime: state.transitPreMode == TransitAccessMode.bike
+                ? Duration(minutes: state.transitBikeMinutes)
+                : null,
+            maxPostTransitTime: state.transitPostMode == TransitAccessMode.bike
+                ? Duration(minutes: state.transitBikeMinutes)
+                : null,
           ),
         );
     result.fold(

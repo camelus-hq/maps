@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openmaps/data/fakes/fake_map_service.dart';
+import 'package:openmaps/data/fakes/fake_transit_routing_service.dart';
 import 'package:openmaps/domain/entities/lat_lon.dart';
 import 'package:openmaps/domain/entities/place.dart';
 import 'package:openmaps/domain/entities/transit.dart';
@@ -37,6 +38,30 @@ class _AlwaysFailingTransit implements TransitRoutingService {
 
 class TransitFailure implements Exception {
   const TransitFailure();
+}
+
+/// Wraps the fake planner, remembering the last [TransitQuery] so a test can
+/// assert what the controller forwarded to the port.
+class _RecordingTransit implements TransitRoutingService {
+  final FakeTransitRoutingService _inner = FakeTransitRoutingService();
+  TransitQuery? last;
+
+  @override
+  Future<List<TransitItinerary>> plan(TransitQuery query) {
+    last = query;
+    return _inner.plan(query);
+  }
+
+  @override
+  Future<List<TransitStopDeparture>> departures(TransitDeparturesQuery query) =>
+      _inner.departures(query);
+
+  @override
+  Future<TransitStopInfo> stopInfo(TransitStopQuery query) =>
+      _inner.stopInfo(query);
+
+  @override
+  Future<TransitItinerary> trip(String tripId) => _inner.trip(tripId);
 }
 
 void main() {
@@ -215,6 +240,53 @@ void main() {
     expect(state.fewerTransfers, isTrue);
     expect(state.itineraries, isNotEmpty);
   });
+
+  test(
+    'transit access/egress modes default to walk and forward bikes',
+    () async {
+      final _RecordingTransit recording = _RecordingTransit();
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          transitRoutingServiceProvider.overrideWithValue(recording),
+        ],
+      );
+      addTearDown(container.dispose);
+      final RouteController controller = container.read(
+        routeControllerProvider.notifier,
+      );
+      await controller.planTransit(origin: origin, destination: destination);
+      expect(recording.last?.preTransitMode, TransitAccessMode.walk);
+      expect(recording.last?.postTransitMode, TransitAccessMode.walk);
+
+      await controller.setTransitAccessModes(
+        pre: TransitAccessMode.bike,
+        post: TransitAccessMode.bike,
+      );
+
+      RouteState state = container.read(routeControllerProvider);
+      expect(state.transitPreMode, TransitAccessMode.bike);
+      expect(state.transitPostMode, TransitAccessMode.bike);
+      // The re-plan carried the choice to the port, with the default 15-minute
+      // bike budget on each side.
+      expect(recording.last?.preTransitMode, TransitAccessMode.bike);
+      expect(recording.last?.postTransitMode, TransitAccessMode.bike);
+      expect(recording.last?.maxPreTransitTime, const Duration(minutes: 15));
+      expect(recording.last?.maxPostTransitTime, const Duration(minutes: 15));
+      expect(state.itineraries, isNotEmpty);
+
+      // A longer bike leg is forwarded as a time budget.
+      await controller.setTransitAccessModes(minutes: 45);
+      state = container.read(routeControllerProvider);
+      expect(state.transitBikeMinutes, 45);
+      expect(recording.last?.maxPreTransitTime, const Duration(minutes: 45));
+      expect(recording.last?.maxPostTransitTime, const Duration(minutes: 45));
+
+      // A walking side keeps the provider default (no budget sent).
+      await controller.setTransitAccessModes(post: TransitAccessMode.walk);
+      expect(recording.last?.maxPreTransitTime, const Duration(minutes: 45));
+      expect(recording.last?.maxPostTransitTime, isNull);
+    },
+  );
 
   test('toggling a preference group adds then removes its modes', () async {
     final ProviderContainer container = ProviderContainer();

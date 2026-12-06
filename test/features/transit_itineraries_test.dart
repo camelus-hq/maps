@@ -169,7 +169,39 @@ void main() {
     expect(find.text('Transit'), findsWidgets);
     expect(find.text('Leave now'), findsOneWidget);
     expect(find.text('Fewer transfers'), findsOneWidget);
+    expect(find.text('Bike to stop'), findsOneWidget);
+    expect(find.text('Bike from stop'), findsOneWidget);
     expect(find.byType(TransitItineraryCard), findsWidgets);
+
+    // The bike access/egress chips toggle the transit query modes on tap.
+    await tester.ensureVisible(find.text('Bike to stop'));
+    await tester.tap(find.text('Bike to stop'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(routeControllerProvider).transitPreMode,
+      TransitAccessMode.bike,
+    );
+    expect(
+      container.read(routeControllerProvider).transitPostMode,
+      TransitAccessMode.walk,
+    );
+
+    // A long press opens the max-bike-time sheet; "Set" enables that side and
+    // stores the chosen budget.
+    await tester.longPress(find.text('Bike to stop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Max bike time to stop'), findsOneWidget);
+    expect(find.text('15 min'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('More time'));
+    await tester.pumpAndSettle();
+    expect(find.text('20 min'), findsOneWidget);
+    await tester.tap(find.text('Set'));
+    await tester.pumpAndSettle();
+    expect(container.read(routeControllerProvider).transitBikeMinutes, 20);
+    expect(
+      container.read(routeControllerProvider).transitPreMode,
+      TransitAccessMode.bike,
+    );
 
     // Step 2: tapping a journey opens the detail with the Start button.
     await tester.tap(find.byType(TransitItineraryCard).first);

@@ -338,15 +338,25 @@ class _PlayDateTimePickerState extends State<_PlayDateTimePicker> {
   }
 }
 
-/// The hour/minute stepper row inside [_PlayDateTimePicker].
+/// The stepper row shared by the date/time picker and the max-bike-time sheet.
 class _TimeRow extends StatelessWidget {
   const _TimeRow({
     required this.label,
     required this.onEarlier,
     required this.onLater,
+    this.title = 'Time',
+    this.earlierSemanticLabel = 'Earlier',
+    this.laterSemanticLabel = 'Later',
   });
 
+  /// The centre value shown between the steppers.
   final String label;
+
+  /// The left-hand label naming what is being stepped.
+  final String title;
+
+  final String earlierSemanticLabel;
+  final String laterSemanticLabel;
   final VoidCallback onEarlier;
   final VoidCallback onLater;
 
@@ -356,7 +366,7 @@ class _TimeRow extends StatelessWidget {
     return Row(
       children: <Widget>[
         Expanded(
-          child: Text('Time', style: PlayType.body.copyWith(color: colors.ink)),
+          child: Text(title, style: PlayType.body.copyWith(color: colors.ink)),
         ),
         PlayIconButton(
           icon: PhosphorIconsRegular.minus,
@@ -364,7 +374,7 @@ class _TimeRow extends StatelessWidget {
           tone: PlayTone.soft,
           size: 36,
           iconSize: 16,
-          semanticLabel: 'Earlier',
+          semanticLabel: earlierSemanticLabel,
           onPressed: onEarlier,
         ),
         SizedBox(
@@ -381,7 +391,7 @@ class _TimeRow extends StatelessWidget {
           tone: PlayTone.soft,
           size: 36,
           iconSize: 16,
-          semanticLabel: 'Later',
+          semanticLabel: laterSemanticLabel,
           onPressed: onLater,
         ),
       ],
@@ -455,6 +465,159 @@ class _RoutePreferenceRow extends ConsumerWidget {
             onTap: () =>
                 unawaited(controller.setLessWalking(!state.lessWalking)),
           ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(right: AppSpacing.sm),
+          child: PlayChip(
+            label: 'Bike to stop',
+            selected: state.transitPreMode == TransitAccessMode.bike,
+            onTap: () => unawaited(
+              controller.setTransitAccessModes(
+                pre: state.transitPreMode == TransitAccessMode.bike
+                    ? TransitAccessMode.walk
+                    : TransitAccessMode.bike,
+              ),
+            ),
+            // Long-press opens the max bike time sheet (like the date picker on
+            // "Depart at"); confirming also enables this side.
+            onLongPress: () => unawaited(
+              _editBikeTime(
+                context,
+                controller,
+                pre: true,
+                initial: state.transitBikeMinutes,
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(right: AppSpacing.sm),
+          child: PlayChip(
+            label: 'Bike from stop',
+            selected: state.transitPostMode == TransitAccessMode.bike,
+            onTap: () => unawaited(
+              controller.setTransitAccessModes(
+                post: state.transitPostMode == TransitAccessMode.bike
+                    ? TransitAccessMode.walk
+                    : TransitAccessMode.bike,
+              ),
+            ),
+            onLongPress: () => unawaited(
+              _editBikeTime(
+                context,
+                controller,
+                pre: false,
+                initial: state.transitBikeMinutes,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Long-press on a bike chip: a sheet to set the longest bike leg (minutes).
+  /// Confirming enables that side and applies the budget in one re-plan.
+  Future<void> _editBikeTime(
+    BuildContext context,
+    RouteController controller, {
+    required bool pre,
+    required int initial,
+  }) async {
+    final int? picked = await showPlaySheet<int>(
+      context,
+      builder: (BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          PlaySpace.lg,
+          0,
+          PlaySpace.lg,
+          PlaySpace.lg,
+        ),
+        child: _PlayBikeTimeSheet(
+          initial: initial,
+          title: pre ? 'Max bike time to stop' : 'Max bike time from stop',
+        ),
+      ),
+    );
+    if (picked == null) {
+      return;
+    }
+    await controller.setTransitAccessModes(
+      pre: pre ? TransitAccessMode.bike : null,
+      post: pre ? null : TransitAccessMode.bike,
+      minutes: picked,
+    );
+  }
+}
+
+/// The max bike leg sheet opened by a long press on a bike chip: a single
+/// minute stepper. Confirming returns the chosen minutes (the caller enables the
+/// side and re-plans); dismissing returns `null`.
+class _PlayBikeTimeSheet extends StatefulWidget {
+  const _PlayBikeTimeSheet({required this.initial, required this.title});
+
+  final int initial;
+  final String title;
+
+  @override
+  State<_PlayBikeTimeSheet> createState() => _PlayBikeTimeSheetState();
+}
+
+class _PlayBikeTimeSheetState extends State<_PlayBikeTimeSheet> {
+  /// The stepper's granularity and the sensible bounds for a bike leg.
+  static const int _step = 5;
+  static const int _minMinutes = 5;
+  static const int _maxMinutes = 240;
+
+  late int _minutes = widget.initial.clamp(_minMinutes, _maxMinutes);
+
+  void _shift(int delta) {
+    setState(
+      () => _minutes = (_minutes + delta).clamp(_minMinutes, _maxMinutes),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final PlayColors colors = PlayColors.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(widget.title, style: PlayType.title.copyWith(color: colors.ink)),
+        const SizedBox(height: PlaySpace.xs),
+        Text(
+          'The longest you will bike to or from a transit stop. Longer lets '
+          'the planner pick a farther stop.',
+          style: PlayType.caption.copyWith(color: colors.inkMuted),
+        ),
+        const SizedBox(height: PlaySpace.md),
+        _TimeRow(
+          title: 'Up to',
+          label: '$_minutes min',
+          earlierSemanticLabel: 'Less time',
+          laterSemanticLabel: 'More time',
+          onEarlier: () => _shift(-_step),
+          onLater: () => _shift(_step),
+        ),
+        const SizedBox(height: PlaySpace.lg),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: PlayButton(
+                label: 'Cancel',
+                variant: PlayButtonVariant.ghost,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            const SizedBox(width: PlaySpace.sm),
+            Expanded(
+              child: PlayButton(
+                label: 'Set',
+                onPressed: () => Navigator.of(context).pop(_minutes),
+              ),
+            ),
+          ],
         ),
       ],
     );

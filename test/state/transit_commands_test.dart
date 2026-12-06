@@ -95,6 +95,35 @@ void main() {
     expect(state.lessWalking, isTrue);
   });
 
+  test('transit.pref and transit.plan accept bike access/egress', () async {
+    await registry.dispatch('transit.plan', <String, Object?>{
+      'origin': point(52.52, 13.4),
+      'destination': point(52.5, 13.3),
+      'preTransit': 'bike',
+      'maxBikeMinutes': 45,
+    });
+
+    expect(
+      container.read(routeControllerProvider).transitPreMode,
+      TransitAccessMode.bike,
+    );
+    expect(
+      container.read(routeControllerProvider).transitPostMode,
+      TransitAccessMode.walk,
+    );
+    expect(container.read(routeControllerProvider).transitBikeMinutes, 45);
+
+    await registry.dispatch('transit.pref', <String, Object?>{
+      'postTransit': 'bike',
+      'maxBikeMinutes': 30,
+    });
+
+    final RouteState state = container.read(routeControllerProvider);
+    expect(state.transitPreMode, TransitAccessMode.bike);
+    expect(state.transitPostMode, TransitAccessMode.bike);
+    expect(state.transitBikeMinutes, 30);
+  });
+
   test('route.mode switches to transit', () async {
     await registry.dispatch('transit.plan', <String, Object?>{
       'origin': point(52.52, 13.4),

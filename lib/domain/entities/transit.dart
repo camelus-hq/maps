@@ -176,6 +176,37 @@ TransitMode transitModeFromMotis(Object? raw) {
 /// When a transit journey should depart or arrive.
 enum TransitTimeMode { leaveNow, departAt, arriveBy }
 
+/// The street mode used for the first (access) or last (egress) mile of a
+/// public-transport journey. MOTIS calls these `preTransitModes` /
+/// `postTransitModes`: a traveller may bike to the boarding stop and/or from
+/// the alighting stop instead of walking.
+enum TransitAccessMode {
+  walk,
+  bike;
+
+  /// The MOTIS mode name sent in `preTransitModes` / `postTransitModes`.
+  String get motisName => switch (this) {
+    TransitAccessMode.walk => 'WALK',
+    TransitAccessMode.bike => 'BIKE',
+  };
+
+  /// A short human label ("Walk", "Bike").
+  String get label => switch (this) {
+    TransitAccessMode.walk => 'Walk',
+    TransitAccessMode.bike => 'Bike',
+  };
+
+  /// Parses a bare token (`walk`/`bike`, case-insensitively) from a control
+  /// payload; anything unrecognised degrades to [TransitAccessMode.walk].
+  static TransitAccessMode fromToken(Object? raw) {
+    return switch (raw) {
+      String value when value.trim().toLowerCase() == 'bike' =>
+        TransitAccessMode.bike,
+      _ => TransitAccessMode.walk,
+    };
+  }
+}
+
 /// A stop, station or coordinate where a leg begins or ends.
 class TransitStop {
   const TransitStop({
@@ -693,6 +724,10 @@ class TransitQuery {
     this.preferredModes = const <TransitMode>{},
     this.fewerTransfers = false,
     this.lessWalking = false,
+    this.preTransitMode = TransitAccessMode.walk,
+    this.postTransitMode = TransitAccessMode.walk,
+    this.maxPreTransitTime,
+    this.maxPostTransitTime,
     this.maxTransfers,
     this.numItineraries = 5,
   });
@@ -714,6 +749,21 @@ class TransitQuery {
   /// Ask the provider to prioritise fewer changes / less walking.
   final bool fewerTransfers;
   final bool lessWalking;
+
+  /// The street mode for the first / last mile between a coordinate and the
+  /// nearest stop (`preTransitModes` / `postTransitModes` on MOTIS). Walking is
+  /// the provider default; biking lets the traveller cover a longer access or
+  /// egress leg.
+  final TransitAccessMode preTransitMode;
+  final TransitAccessMode postTransitMode;
+
+  /// The longest the first / last street leg may take (`maxPreTransitTime` /
+  /// `maxPostTransitTime` on MOTIS, in seconds). `null` keeps the provider
+  /// default (15 minutes). This is the API's only way to bound how far the
+  /// traveller bikes to or from a stop: there is no distance parameter, so a
+  /// bike range is expressed as a time budget.
+  final Duration? maxPreTransitTime;
+  final Duration? maxPostTransitTime;
 
   /// An upper bound on changes, when the provider supports it.
   final int? maxTransfers;
