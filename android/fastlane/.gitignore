@@ -3,3 +3,7 @@ Preview.html
 screenshots/**/*.png
 screenshots/screenshots.html
 test_output/
+.env
+.env.*
+!.env.default
+
