@@ -4,6 +4,7 @@ import '../domain/usecases/browse_category.dart';
 import '../domain/usecases/check_for_update.dart';
 import '../domain/usecases/load_reviews.dart';
 import '../domain/usecases/publish_review.dart';
+import '../domain/usecases/record_place_visit.dart';
 import '../domain/usecases/request_route.dart';
 import '../domain/usecases/request_stop_departures.dart';
 import '../domain/usecases/request_stop_info.dart';
@@ -68,6 +69,12 @@ final Provider<ToggleBookmark> toggleBookmarkProvider =
 final Provider<PublishReview> publishReviewProvider = Provider<PublishReview>(
   (Ref ref) => PublishReview(ref.watch(reviewServiceProvider)),
 );
+
+/// Records a place the user arrived at (so a review can be offered later).
+final Provider<RecordPlaceVisit> recordPlaceVisitProvider =
+    Provider<RecordPlaceVisit>(
+      (Ref ref) => RecordPlaceVisit(ref.watch(placeVisitsRepositoryProvider)),
+    );
 
 /// Validates and sends an in-app feedback report (private Nostr message with an
 /// encrypted screenshot).

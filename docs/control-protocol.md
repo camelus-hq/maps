@@ -68,6 +68,10 @@ adb forward tcp:7981 tcp:7981
 | `map.reviews.friendOnly` | `{on?}` | the new state (boolean) |
 | `review.helpful` | `{id, helpful?}` | the new helpful state (boolean) |
 | `review.copy` | `{text}` | the copied text |
+| `visits.list` | — | `{pending, reviewed}` — places navigated to (so a review can be offered) and the locally remembered reviewed place keys |
+| `visits.record` | `{id?}` (defaults to the selected place) | `true`/`false` — records a place as visited (a house/address, dropped pin, current location or already-reviewed place is not) |
+| `visits.prompt` | — | `true`/`false` — opens the "Write a review" sheet for the newest pending visit now |
+| `visits.clear` | — | `true` — forgets every pending visit and reviewed place key |
 | `route.request` | `{origin:{lat,lon}, destination:{lat,lon}, mode?}` | array of routes |
 | `route.plan` | `{id}` | the selected route |
 | `route.mode` | `{mode: drive\|walk\|cycle}` | the mode name |
@@ -275,4 +279,8 @@ sync test fails if it drifts from the registry.
 | `ui.scroll` | Synthesise a scroll gesture by (dx, dy) from (x, y) (params: {x, y, dx, dy}). |
 | `ui.swipe` | Synthesise a drag (params: {fromX, fromY, toX, toY}). |
 | `ui.tap` | Synthesise a tap at logical coordinates (params: {x, y}). |
+| `visits.clear` | Forget every pending review visit and every locally remembered reviewed place key. Returns true. |
+| `visits.list` | List the pending review visits (places navigated to, so a review can be offered) and the locally remembered reviewed place keys. |
+| `visits.prompt` | Offer the newest pending review visit now (opens the "Write a review" sheet), ignoring the launch snapshot. Returns whether the composer opened. |
+| `visits.record` | Record a place as visited, as if the user had navigated there and arrived (params: {id?}; defaults to the selected place). Returns whether it was recorded — a house/address, a dropped pin, the current location or an already-reviewed place is not. |
 <!-- END GENERATED COMMANDS -->

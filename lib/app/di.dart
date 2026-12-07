@@ -13,6 +13,7 @@ import 'package:ndk_flutter/ndk_flutter.dart';
 import '../core/config/app_config.dart';
 import '../data/http/api_key_client.dart';
 import '../data/local/database/database_live_share_preferences.dart';
+import '../data/local/database/database_place_visits_repository.dart';
 import '../data/local/database/database_places_repository.dart';
 import '../data/local/database/database_route_preferences.dart';
 import '../data/local/database/database_trips_repository.dart';
@@ -89,6 +90,14 @@ List<Override> buildAppOverrides(
     tripsRepositoryProvider.overrideWith(
       (Ref ref) =>
           DatabaseTripsRepository(database: ref.watch(appDatabaseProvider)),
+    ),
+    // Pending place visits (for a next-launch review prompt) and the locally
+    // remembered reviewed place keys share the same database, under the
+    // `visits.*` keys.
+    placeVisitsRepositoryProvider.overrideWith(
+      (Ref ref) => DatabasePlaceVisitsRepository(
+        database: ref.watch(appDatabaseProvider),
+      ),
     ),
     settingsRepositoryProvider.overrideWith(
       (Ref ref) =>
