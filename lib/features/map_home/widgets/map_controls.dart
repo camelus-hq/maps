@@ -35,11 +35,16 @@ class MapControls extends ConsumerWidget {
     // The last known location (if any) stays on the map, greyed out.
     final bool gpsLost = location.lost;
     final MapOrientation orientation = ref.watch(mapOrientationProvider);
-    // In north mode the needle is upright even if a stale bearing lingers; in
-    // heading mode it rotates so it keeps pointing north.
-    final bool northLocked = orientation == MapOrientation.north;
-    final double needle = northLocked ? 0 : -bearing * math.pi / 180;
-    final bool showCompass = following || bearing.abs() > 0.5;
+
+    final bool northLocked = following && orientation == MapOrientation.north;
+    final double effectiveBearing = northLocked ? 0 : bearing;
+
+    final double needle = math.pi / 4 - effectiveBearing * math.pi / 180;
+    final double wrappedBearing = (bearing % 360 + 360) % 360;
+    final double fromNorth = wrappedBearing <= 180
+        ? wrappedBearing
+        : 360 - wrappedBearing;
+    final bool showCompass = fromNorth > 0.5;
     final SheetAnchor? anchor = ref.watch(sheetAnchorProvider);
     final bool hidden = anchor == null || anchor.hidesChrome;
     return Positioned(
