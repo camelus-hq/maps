@@ -10,6 +10,7 @@ import '../../../state/map_startup.dart';
 import '../../../state/map_taps.dart';
 import '../../../state/navigation.dart';
 import '../../../state/place.dart';
+import '../../../state/place_visits.dart';
 import '../../../state/reviews.dart';
 import '../../../state/route.dart';
 import '../../../state/search.dart';
@@ -61,6 +62,9 @@ class MapHomeScreen extends ConsumerWidget {
     // Chooses the opening camera once: lock on the device when we can be
     // located, otherwise fall back to the country view (Germany). Invisible.
     ref.watch(mapStartupProvider);
+    // Offers a review for a place the user navigated to before this launch.
+    // Invisible; it opens the composer itself once the map is calm.
+    ref.watch(reviewReminderProvider);
     final Place? selected = ref.watch(selectedPlaceProvider);
     final RouteState routeState = ref.watch(routeControllerProvider);
     // Results pinned on the map as a selectable set: a category browse (its

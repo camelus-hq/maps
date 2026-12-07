@@ -369,6 +369,7 @@ class NavigationController extends Notifier<NavState> {
       );
       _timer?.cancel();
       _recordTrip();
+      _recordVisit();
       return;
     }
     _apply(
@@ -523,6 +524,7 @@ class NavigationController extends Notifier<NavState> {
         transitProgress: state.transit == null ? null : TransitProgress.arrived,
       );
       _recordTrip();
+      _recordVisit();
       return;
     }
     final (LatLon, double?) at = _positionAndBearing(routedTraveled);
@@ -841,6 +843,21 @@ class NavigationController extends Notifier<NavState> {
       track: List<LatLon>.unmodifiable(_trail),
     );
     unawaited(ref.read(recentTripsProvider.notifier).record(trip));
+  }
+
+  /// Remembers the place the user arrived at, so a review can be offered on the
+  /// next launch.
+  ///
+  /// Called only on arrival (never on an early stop), and routed through
+  /// `RecordPlaceVisit`, which drops anything a review makes no sense for (the
+  /// device's own position, a dropped pin, a house/address). A best-effort side
+  /// effect: a storage failure is swallowed so ending guidance can never crash.
+  void _recordVisit() {
+    final destination = ref.read(routeControllerProvider).destination;
+    if (destination == null) {
+      return;
+    }
+    unawaited(ref.read(recordPlaceVisitProvider)(destination));
   }
 
   /// The straight-line length of the recorded trail, used only as a fallback

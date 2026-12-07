@@ -733,6 +733,11 @@ class ReviewComposerController extends Notifier<ReviewComposerState> {
       state = state.copyWith(status: ReviewComposerStatus.published);
       ref.invalidate(placeReviewsProvider(draft.placeKey));
       unawaited(ref.read(reviewMarkersProvider.notifier).refresh());
+      // A reviewed place is never offered as a visit to review again, and any
+      // pending visit for it is dropped.
+      unawaited(
+        ref.read(placeVisitsRepositoryProvider).markReviewed(draft.placeKey),
+      );
     } on AppException catch (error) {
       if (!ref.mounted) {
         return;

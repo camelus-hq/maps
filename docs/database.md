@@ -66,6 +66,16 @@ setting (`AppSettings.recentTripsLimit`, one of 10/20/50, default 20), so the
 oldest trips are deleted automatically. Trips are local-only and can be exported
 as GPX (`trips.export`).
 
+The **place visits** (`DatabasePlaceVisitsRepository`) live in the database too:
+when guidance reaches its destination, `NavigationController` asks
+`RecordPlaceVisit` to remember a reviewable place (not a house/address, a
+dropped pin or the device's own position) under the `visits.pending` key — id,
+name, position, category and when. On the next launch `ReviewReminderController`
+offers the newest pending visit the user has not reviewed, then drops it; the
+place keys the user has already reviewed are remembered under `visits.reviewed`
+(written when a review is published), so a reviewed place is never offered
+again. Both lists are bounded and local-only.
+
 The **last live-location share** (`DatabaseLiveSharePreferences`) is remembered
 under the `liveShare.lastRecipients` and `liveShare.lastDurationMinutes` keys, so
 the share sheet can pre-select who the location went to and for how long the next

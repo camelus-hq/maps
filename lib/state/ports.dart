@@ -12,6 +12,7 @@ import '../data/fakes/fake_location_service.dart';
 import '../data/fakes/fake_map_service.dart';
 import '../data/fakes/fake_navigation_notifications.dart';
 import '../data/fakes/fake_osm_place_source.dart';
+import '../data/fakes/fake_place_visits_repository.dart';
 import '../data/fakes/fake_places_repository.dart';
 import '../data/fakes/fake_push_messaging.dart';
 import '../data/fakes/fake_push_notifications.dart';
@@ -40,6 +41,7 @@ import '../domain/ports/location_service.dart';
 import '../domain/ports/map_service.dart';
 import '../domain/ports/navigation_notifications.dart';
 import '../domain/ports/osm_place_source.dart';
+import '../domain/ports/place_visits_repository.dart';
 import '../domain/ports/places_repository.dart';
 import '../domain/ports/push_messaging.dart';
 import '../domain/ports/push_notifications.dart';
@@ -100,6 +102,13 @@ final Provider<PlacesRepository> placesRepositoryProvider =
 /// adapter once the app database is open.
 final Provider<TripsRepository> tripsRepositoryProvider =
     Provider<TripsRepository>((Ref ref) => FakeTripsRepository());
+
+/// Pending place visits (so a review can be offered on the next launch) and the
+/// place keys the user has reviewed. The keyless default keeps them in memory;
+/// `lib/app/di.dart` swaps in the database-backed adapter once the app database
+/// is open.
+final Provider<PlaceVisitsRepository> placeVisitsRepositoryProvider =
+    Provider<PlaceVisitsRepository>((Ref ref) => FakePlaceVisitsRepository());
 
 final Provider<SettingsRepository> settingsRepositoryProvider =
     Provider<SettingsRepository>((Ref ref) => FakeSettingsRepository());

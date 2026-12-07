@@ -32,6 +32,7 @@ import '../../domain/entities/marker.dart';
 import '../../domain/entities/metric_event.dart';
 import '../../domain/entities/place.dart';
 import '../../domain/entities/place_category.dart';
+import '../../domain/entities/place_visit.dart';
 import '../../domain/entities/price_range.dart';
 import '../../domain/entities/push.dart';
 import '../../domain/entities/recent_search.dart';
@@ -51,6 +52,7 @@ import '../../domain/entities/user_relay_lists.dart';
 import '../../domain/entities/walking_options.dart';
 import '../../domain/ports/app_database.dart';
 import '../../domain/ports/map_service.dart';
+import '../../domain/ports/place_visits_repository.dart';
 import '../../domain/ports/settings_repository.dart';
 import '../../domain/usecases/trip_gpx.dart';
 import '../config.dart';
@@ -64,6 +66,7 @@ import '../navigation.dart';
 import '../navigation_keys.dart';
 import '../navigation_notifications.dart';
 import '../place.dart';
+import '../place_visits.dart';
 import '../ports.dart';
 import '../push_notifications.dart';
 import '../reviews.dart';
@@ -2508,6 +2511,69 @@ List<Command> buildCommands(Ref ref) {
       },
     ),
     Command(
+      id: 'visits.list',
+      description:
+          'List the pending review visits (places navigated to, so a review '
+          'can be offered) and the locally remembered reviewed place keys.',
+      handler: (CommandRequest request) async {
+        final PlaceVisitsRepository repository = ref.read(
+          placeVisitsRepositoryProvider,
+        );
+        final List<PlaceVisit> visits = await repository.pendingVisits();
+        final List<String> reviewed = await repository.reviewedPlaceKeys();
+        return <String, Object?>{
+          'pending': visits.map(_placeVisitJson).toList(growable: false),
+          'reviewed': reviewed,
+        };
+      },
+    ),
+    Command(
+      id: 'visits.record',
+      description:
+          'Record a place as visited, as if the user had navigated there and '
+          'arrived (params: {id?}; defaults to the selected place). Returns '
+          'whether it was recorded — a house/address, a dropped pin, the '
+          'current location or an already-reviewed place is not.',
+      handler: (CommandRequest request) async {
+        final Object? rawId = request.params['id'];
+        Place? place;
+        if (rawId is String && rawId.isNotEmpty) {
+          place = await _findPlace(ref, rawId);
+        }
+        place ??= ref.read(selectedPlaceProvider);
+        if (place == null) {
+          throw const CommandException(
+            'bad_params',
+            'pass an "id" or select a place first',
+          );
+        }
+        return ref.read(recordPlaceVisitProvider)(place);
+      },
+    ),
+    Command(
+      id: 'visits.prompt',
+      description:
+          'Offer the newest pending review visit now (opens the "Write a '
+          'review" sheet), ignoring the launch snapshot. Returns whether the '
+          'composer opened.',
+      handler: (CommandRequest request) async =>
+          ref.read(reviewReminderProvider.notifier).promptNow(),
+    ),
+    Command(
+      id: 'visits.clear',
+      description:
+          'Forget every pending review visit and every locally remembered '
+          'reviewed place key. Returns true.',
+      handler: (CommandRequest request) async {
+        final PlaceVisitsRepository repository = ref.read(
+          placeVisitsRepositoryProvider,
+        );
+        await repository.clearPendingVisits();
+        await repository.clearReviewedPlaceKeys();
+        return true;
+      },
+    ),
+    Command(
       id: 'review.draft.set',
       description:
           'Update the review draft (params: {rating?: 0..1, stars?: 1..5, '
@@ -3599,6 +3665,17 @@ Map<String, Object?> _reviewJson(Review review) => <String, Object?>{
   'lat': review.position.latitude,
   'lon': review.position.longitude,
   'createdAt': review.createdAt.toIso8601String(),
+};
+
+Map<String, Object?> _placeVisitJson(PlaceVisit visit) => <String, Object?>{
+  'id': visit.placeId,
+  'placeKey': visit.placeKey,
+  'name': visit.name,
+  'lat': visit.position.latitude,
+  'lon': visit.position.longitude,
+  if (visit.category != null) 'category': visit.category,
+  if (visit.address != null) 'address': visit.address,
+  'visitedAt': visit.visitedAt.toIso8601String(),
 };
 
 Map<String, Object?> _reviewSummaryJson(ReviewSummary summary) =>

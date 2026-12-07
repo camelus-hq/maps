@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openmaps/app/app.dart';
 import 'package:openmaps/data/fakes/fake_map_service.dart';
+import 'package:openmaps/data/fakes/fake_place_visits_repository.dart';
 import 'package:openmaps/domain/entities/lat_lon.dart';
 import 'package:openmaps/domain/entities/lat_lon_bounds.dart';
 import 'package:openmaps/domain/entities/marker.dart';
 import 'package:openmaps/domain/entities/place.dart';
+import 'package:openmaps/domain/entities/place_visit.dart';
 import 'package:openmaps/domain/ports/search_service.dart';
 import 'package:openmaps/features/common/place_result_icon.dart';
 import 'package:openmaps/features/design/play.dart';
@@ -15,6 +17,7 @@ import 'package:openmaps/features/map_home/widgets/category_results_sheet.dart';
 import 'package:openmaps/features/map_home/widgets/map_surface_placeholder.dart';
 import 'package:openmaps/features/map_home/widgets/search_bar_pill.dart';
 import 'package:openmaps/features/place_details/widgets/place_details_sheet.dart';
+import 'package:openmaps/features/reviews/widgets/write_review_sheet.dart';
 import 'package:openmaps/state/home.dart';
 import 'package:openmaps/state/place.dart';
 import 'package:openmaps/state/ports.dart';
@@ -275,5 +278,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No places found within 250 km'), findsOneWidget);
+  });
+
+  testWidgets('a pending visit opens the write-review sheet on startup', (
+    WidgetTester tester,
+  ) async {
+    final FakePlaceVisitsRepository visits = FakePlaceVisitsRepository();
+    await visits.recordVisit(
+      PlaceVisit(
+        placeId: 'node/424242',
+        name: 'Blue Bottle',
+        position: const LatLon(52.52, 13.405),
+        category: 'cafe',
+        visitedAt: DateTime.utc(2026, 5, 1),
+      ),
+    );
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        placeVisitsRepositoryProvider.overrideWithValue(visits),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const OpenMapsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WriteReviewSheet), findsOneWidget);
+    expect(find.text('Blue Bottle'), findsOneWidget);
+    // The visit is consumed, so it will not be offered again.
+    expect(await visits.pendingVisits(), isEmpty);
   });
 }
