@@ -53,12 +53,30 @@ require "yaml"
 # so the app it ships knows it may self-update; the `play` AAB is built for
 # Google Play without that define and never checks this manifest.
 #
+# Zapstore lanes (`zapstore`, `zapstore_check`) publish the signed `direct`
+# APK to the Zapstore catalog with the `zsp` CLI. The listing lives in
+# `zapstore.yaml` at the repository root; `zsp` is run from there so relative
+# paths and the local APK resolve. Signing is remote and never committed — zsp
+# reads it from the environment or a gitignored `.env` in the repository root:
+#   SIGN_WITH   a `bunker://` NIP-46 connection from your signer app (or an
+#               `nsec1…` key). The signer must own the app or be the proof's
+#               named CI delegate.
+#   ZSP_BIN     path to the zsp binary (default: `zsp` from $PATH)
+# Optional overrides zsp itself understands: BLOSSOM_URL, RELAYS.
+#
+# The C1 proof (which links the Android signing certificate to the Nostr key)
+# is created once, by hand, with the interactive wizard — it needs the
+# keystore, so it is deliberately not part of this pipeline:
+#   zsp
+#
 # Lanes:
 #   release     direct APK + version.json, uploaded over SSH (the self-updater)
 #   manifest    write version.json only, no build/upload (for previewing)
 #   beta        play-flavor AAB → Google Play open-testing track
 #   production  play-flavor AAB → Google Play production track
 #   ship        release + production (self-hosted everywhere, in one command)
+#   zapstore    direct APK → Zapstore (build + zsp publish, remote signer)
+#   zapstore_check  report what Zapstore knows about the direct APK (read-only)
 
 # fastlane runs with the working directory set to this file's directory.
 FASTLANE_DIR = Dir.pwd
@@ -158,6 +176,32 @@ platform :android do
     release(options)
     production
   end
+
+  desc "Build the direct release APK and publish it to Zapstore (remote signer)"
+  lane :zapstore do |options|
+    # Fail before the (slow) build when there is no remote signer configured.
+    ensure_signer_available!
+
+    # The `direct` flavor is the one zapstore.yaml lists: it is signed with the
+    # app's own key, which is the certificate the C1 proof covers.
+    build_apk
+
+    apk_path = File.join(APK_DIR, APK_NAME)
+    unless File.exist?(apk_path)
+      UI.user_error!("Expected APK not found after the build: #{apk_path}")
+    end
+
+    publish_to_zapstore(options)
+  end
+
+  desc "Report what Zapstore knows about the direct APK (read-only, no build)"
+  lane :zapstore_check do |options|
+    config = zapstore_config(options)
+    Dir.chdir(PROJECT_ROOT) do
+      UI.user_error!("Zapstore config not found: #{File.join(PROJECT_ROOT, config)}") unless File.exist?(config)
+      sh(zsp_bin, "check", config)
+    end
+  end
 end
 
 def read_pubspec_version
@@ -217,6 +261,67 @@ def app_package_name
     UI.user_error!("Could not read applicationId from android/app/build.gradle.kts")
   end
   match[1]
+end
+
+# --- Zapstore (zsp) ---------------------------------------------------------
+
+# The zsp executable, overridable with ZSP_BIN.
+def zsp_bin
+  (ENV["ZSP_BIN"] || "zsp").to_s
+end
+
+# The zapstore.yaml to publish from, relative to the repository root.
+def zapstore_config(options)
+  (options[:zapstore_config] || ENV["OPENMAPS_ZAPSTORE_CONFIG"] || "zapstore.yaml").to_s
+end
+
+# Publishes the APK named by zapstore.yaml to Zapstore. zsp does the APK
+# upload (a local release_source goes to BLOSSOM_URL) and signs the events
+# with SIGN_WITH, read from the environment or a gitignored .env. `-q` keeps
+# it non-interactive: no progress output and no browser preview.
+def publish_to_zapstore(options)
+  config = zapstore_config(options)
+  Dir.chdir(PROJECT_ROOT) do
+    unless File.exist?(config)
+      UI.user_error!("Zapstore config not found: #{File.join(PROJECT_ROOT, config)}")
+    end
+    UI.message("Publishing #{APK_NAME} to Zapstore…")
+    sh(zsp_bin, "publish", "-q", config)
+  end
+end
+
+# Fails early with a clear message when no remote signer is configured, so a
+# missing SIGN_WITH does not only surface after a long release build. zsp reads
+# SIGN_WITH from the environment or from .env in its working directory (the
+# repository root); fastlane also loads android/fastlane/.env. The value is
+# never read into a variable here, so it stays out of argv and the logs.
+def ensure_signer_available!
+  return if signer_configured?
+
+  UI.user_error!(
+    "SIGN_WITH is not set, so zsp has no signer. Export SIGN_WITH=bunker://… " \
+    "(a remote signer) or put it in a gitignored .env at #{PROJECT_ROOT}/.env. " \
+    "Never commit it."
+  )
+end
+
+def signer_configured?
+  return true unless ENV["SIGN_WITH"].to_s.strip.empty?
+
+  [File.join(PROJECT_ROOT, ".env"), File.join(FASTLANE_DIR, ".env")].any? do |path|
+    env_file_declares?(path, "SIGN_WITH")
+  end
+end
+
+# True when path declares name, in either dotenv (`SIGN_WITH=…`) or fish
+# (`set -x SIGN_WITH …`) form. Only the name is matched; the value is never read.
+def env_file_declares?(path, name)
+  return false unless File.exist?(path)
+
+  line = /\A\s*(?:export\s+|set\s+-x\s+)?#{Regexp.escape(name)}(?:=|\s)/
+  File.foreach(path).any? { |content| content.match?(line) }
+rescue SystemCallError
+  false
 end
 
 

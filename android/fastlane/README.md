@@ -55,6 +55,22 @@ Build the play-flavor AAB and upload it to Google Play (production track)
 
 Release everywhere: self-hosted direct APK + manifest, then Google Play production
 
+### android zapstore
+
+```sh
+[bundle exec] fastlane android zapstore
+```
+
+Build the direct release APK and publish it to Zapstore (remote signer)
+
+### android zapstore_check
+
+```sh
+[bundle exec] fastlane android zapstore_check
+```
+
+Report what Zapstore knows about the direct APK (read-only, no build)
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.

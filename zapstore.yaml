@@ -1,0 +1,40 @@
+repository: https://github.com/camelus-hq/maps
+release_source: ./build/app/outputs/flutter-apk/app-arm64-v8a-direct-release.apk
+
+name: Camelus Maps
+summary: Your city curated by your friends
+description: |
+  - **See who's out right now**
+    Share your live location with the friends you choose - for an hour, an
+    evening, or as long as you like. No check-ins, no broadcasting to the whole
+    world.
+
+  - **Discover hidden gems**
+    Reviews come from friends and people you trust - never anonymous star
+    ratings or bots. The good stuff, recommended by people who actually go
+    there.
+
+  - **Saved by real people**
+    Coffee, benches, viewpoints, the good kebab place. Spots land on the map
+    because someone you know put them there.
+
+  Open map data with social features, built for exploring. Reviews travel over
+  Nostr, live location is end-to-end encrypted, and routing is tuned for
+  pedestrians, bikes and public transport in European-style mixed-traffic
+  cities.
+license: GPL-3.0
+website: https://about.map.camelus.app
+tags: [maps, navigation, social, nostr]
+
+# Reuse the assets the Android fastlane metadata already maintains.
+icon: ./android/fastlane/metadata/android/en-US/images/icon.png
+images:
+  - ./android/fastlane/metadata/android/en-US/images/phoneScreenshots/1_en-US.png
+  - ./android/fastlane/metadata/android/en-US/images/phoneScreenshots/2_en-US.png
+  - ./android/fastlane/metadata/android/en-US/images/phoneScreenshots/3_en-US.png
+  - ./android/fastlane/metadata/android/en-US/images/phoneScreenshots/4_en-US.png
+
+# Everything above is explicit; do not gather metadata from external sources.
+metadata_sources: 
+  - fastlane
+
