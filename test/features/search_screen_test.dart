@@ -1,12 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openmaps/app/app.dart';
 import 'package:openmaps/core/utils/format.dart';
 import 'package:openmaps/data/fakes/fake_map_service.dart';
+import 'package:openmaps/data/fakes/fake_search_service.dart';
 import 'package:openmaps/data/fakes/sample_data.dart';
+import 'package:openmaps/domain/entities/lat_lon.dart';
+import 'package:openmaps/domain/entities/lat_lon_bounds.dart';
 import 'package:openmaps/domain/entities/marker.dart';
 import 'package:openmaps/domain/entities/place.dart';
+import 'package:openmaps/domain/ports/search_service.dart';
+import 'package:openmaps/features/common/result_row_skeleton.dart';
+import 'package:openmaps/features/common/shimmer.dart';
 import 'package:openmaps/features/design/play.dart';
 import 'package:openmaps/state/home.dart';
 import 'package:openmaps/state/place.dart';
@@ -14,6 +23,43 @@ import 'package:openmaps/state/ports.dart';
 import 'package:openmaps/state/saved_places.dart';
 import 'package:openmaps/state/search.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
+
+/// A [SearchService] whose text search can be held open, so a query can be kept
+/// in its loading state on demand.
+class _GatedSearchService implements SearchService {
+  final Completer<void> _gate = Completer<void>();
+  final SearchService _inner = const FakeSearchService();
+
+  /// When true, [search] waits for [release].
+  bool gate = false;
+
+  void release() => _gate.complete();
+
+  @override
+  Future<List<Place>> search(
+    String query, {
+    LatLon? proximity,
+    LatLonBounds? bounds,
+  }) async {
+    if (gate) {
+      await _gate.future;
+    }
+    return _inner.search(query, proximity: proximity, bounds: bounds);
+  }
+
+  @override
+  Future<List<Place>> nearbyCategory(
+    String categoryId, {
+    required LatLon proximity,
+    LatLonBounds? bounds,
+    int limit = 10,
+  }) => _inner.nearbyCategory(
+    categoryId,
+    proximity: proximity,
+    bounds: bounds,
+    limit: limit,
+  );
+}
 
 void main() {
   testWidgets('typing in search shows fake results', (
@@ -386,5 +432,124 @@ void main() {
     await container.read(recentSearchesProvider.notifier).clear();
     await tester.pumpAndSettle();
     expect(container.read(recentSearchesProvider), isEmpty);
+  });
+
+  testWidgets('an empty search shows skeletons, not a spinner, while loading', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        searchServiceProvider.overrideWithValue(
+          _GatedSearchService()..gate = true,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const OpenMapsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Search here'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(PlayTextField), 'coffee');
+    // Nothing is on screen yet, so the skeleton shows at once; pump past the
+    // debounce so the (gated) request is actually in flight.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(find.byType(ResultRowSkeleton), findsWidgets);
+    expect(find.byType(Shimmer), findsWidgets);
+    expect(find.byType(PlaySpinner), findsNothing);
+  });
+
+  testWidgets('a slow search keeps the old results, then shows skeletons', (
+    WidgetTester tester,
+  ) async {
+    final _GatedSearchService service = _GatedSearchService();
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[searchServiceProvider.overrideWithValue(service)],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const OpenMapsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Search here'));
+    await tester.pumpAndSettle();
+
+    // A first search answers at once, putting results on screen.
+    await tester.enterText(find.byType(PlayTextField), 'coffee');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(find.text('Harbour Coffee'), findsOneWidget);
+    expect(find.text('Show on map'), findsOneWidget);
+
+    // The next update is gated, so it hangs once the debounce elapses.
+    service.gate = true;
+    await tester.enterText(find.byType(PlayTextField), 'green');
+    // During the debounce the old results stay, with no skeleton in sight.
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Harbour Coffee'), findsOneWidget);
+    expect(find.byType(ResultRowSkeleton), findsNothing);
+    // The request is in flight but still within its grace, so the results hold.
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(find.text('Harbour Coffee'), findsOneWidget);
+    expect(find.byType(ResultRowSkeleton), findsNothing);
+    // The list keeps its shape throughout: "Show on map" does not pop out.
+    expect(find.text('Show on map'), findsOneWidget);
+    // Once the grace runs out, the skeleton takes over.
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(ResultRowSkeleton), findsWidgets);
+    expect(find.byType(PlaySpinner), findsNothing);
+    expect(find.text('Harbour Coffee'), findsNothing);
+    expect(find.text('Show on map'), findsNothing);
+  });
+
+  testWidgets('a search that answers within the grace swaps results silently', (
+    WidgetTester tester,
+  ) async {
+    final _GatedSearchService service = _GatedSearchService();
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[searchServiceProvider.overrideWithValue(service)],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const OpenMapsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Search here'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(PlayTextField), 'coffee');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(find.text('Harbour Coffee'), findsOneWidget);
+
+    // A direct submit skips the debounce, so it is in flight immediately; hold
+    // it just inside the grace.
+    service.gate = true;
+    unawaited(
+      container.read(searchControllerProvider.notifier).submitText('green'),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Harbour Coffee'), findsOneWidget);
+    expect(find.byType(ResultRowSkeleton), findsNothing);
+
+    // Answering before the grace elapses swaps the results with no skeleton.
+    service.release();
+    await tester.pumpAndSettle();
+    expect(find.byType(ResultRowSkeleton), findsNothing);
+    expect(find.text('Green Market'), findsOneWidget);
   });
 }

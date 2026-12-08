@@ -15,6 +15,8 @@ import '../../common/error_text.dart';
 import '../../common/map_sheet.dart';
 import '../../common/navigation.dart';
 import '../../common/place_result_icon.dart';
+import '../../common/result_row_skeleton.dart';
+import '../../common/shimmer.dart';
 import '../../design/play.dart';
 
 /// The draggable results sheet shown while browsing a category: the map stays
@@ -95,7 +97,7 @@ class CategoryResultsSheet extends ConsumerWidget {
     final PlayColors colors = PlayColors.of(context);
     switch (search.status) {
       case SearchStatus.loading:
-        return _message(scrollController, const PlaySpinner());
+        return _loading(scrollController);
       case SearchStatus.error:
         final ({IconData icon, String text}) presentation = errorPresentation(
           search.error,
@@ -163,6 +165,22 @@ class CategoryResultsSheet extends ConsumerWidget {
       slivers: <Widget>[
         SliverFillRemaining(hasScrollBody: false, child: Center(child: child)),
       ],
+    );
+  }
+
+  /// The loading state: row-shaped skeletons that shimmer in place of the
+  /// results list, so the sheet keeps its shape while the browse is in flight.
+  Widget _loading(ScrollController scrollController) {
+    return Shimmer(
+      child: ListView.separated(
+        controller: scrollController,
+        padding: const EdgeInsets.symmetric(horizontal: PlaySpace.lg),
+        itemCount: 6,
+        separatorBuilder: (BuildContext context, int index) =>
+            const PlayDivider(),
+        itemBuilder: (BuildContext context, int index) =>
+            const ResultRowSkeleton(),
+      ),
     );
   }
 
