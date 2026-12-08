@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +14,7 @@ import 'package:openmaps/domain/entities/place.dart';
 import 'package:openmaps/domain/entities/place_visit.dart';
 import 'package:openmaps/domain/ports/search_service.dart';
 import 'package:openmaps/features/common/place_result_icon.dart';
+import 'package:openmaps/features/common/shimmer.dart';
 import 'package:openmaps/features/design/play.dart';
 import 'package:openmaps/features/map_home/widgets/category_results_sheet.dart';
 import 'package:openmaps/features/map_home/widgets/map_surface_placeholder.dart';
@@ -41,6 +44,25 @@ class _EmptySearchService implements SearchService {
     LatLonBounds? bounds,
     int limit = 10,
   }) async => const <Place>[];
+}
+
+/// A [SearchService] whose category browse never settles, so the results sheet
+/// stays in its loading state.
+class _PendingSearchService implements SearchService {
+  @override
+  Future<List<Place>> search(
+    String query, {
+    LatLon? proximity,
+    LatLonBounds? bounds,
+  }) async => const <Place>[];
+
+  @override
+  Future<List<Place>> nearbyCategory(
+    String categoryId, {
+    required LatLon proximity,
+    LatLonBounds? bounds,
+    int limit = 10,
+  }) => Completer<List<Place>>().future;
 }
 
 void main() {
@@ -278,6 +300,35 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No places found within 250 km'), findsOneWidget);
+  });
+
+  testWidgets('a category browse shows shimmering skeletons while loading', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        searchServiceProvider.overrideWithValue(_PendingSearchService()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const OpenMapsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(PlayChip, 'Cafes'));
+    // The browse future never completes, so pump frames rather than settle —
+    // the skeleton shimmer animates forever.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(CategoryResultsSheet), findsOneWidget);
+    expect(find.byType(Shimmer), findsWidgets);
+    expect(find.byType(ShimmerBox), findsWidgets);
+    expect(find.byType(PlaySpinner), findsNothing);
   });
 
   testWidgets('a pending visit opens the write-review sheet on startup', (
