@@ -32,6 +32,7 @@ class SearchState {
     this.lastQuery,
     this.resultsCamera,
     this.onMap = false,
+    this.showSkeleton = false,
   });
 
   final String query;
@@ -53,6 +54,8 @@ class SearchState {
   /// list (`onMap` false) focuses the single chosen place instead.
   final bool onMap;
 
+  final bool showSkeleton;
+
   SearchState copyWith({
     String? query,
     SearchStatus? status,
@@ -63,6 +66,7 @@ class SearchState {
     bool clearResults = false,
     Camera? resultsCamera,
     bool? onMap,
+    bool? showSkeleton,
   }) => SearchState(
     query: query ?? this.query,
     status: status ?? this.status,
@@ -71,6 +75,7 @@ class SearchState {
     lastQuery: clearResults ? null : (lastQuery ?? this.lastQuery),
     resultsCamera: clearResults ? null : (resultsCamera ?? this.resultsCamera),
     onMap: clearResults ? false : (onMap ?? this.onMap),
+    showSkeleton: showSkeleton ?? this.showSkeleton,
   );
 }
 
@@ -82,30 +87,55 @@ class SearchController extends Notifier<SearchState> {
   static const Duration _debounceDelay = Duration(milliseconds: 300);
 
   Timer? _debounce;
+  Timer? _skeleton;
 
   @override
   SearchState build() {
-    ref.onDispose(() => _debounce?.cancel());
+    ref.onDispose(() {
+      _debounce?.cancel();
+      _skeleton?.cancel();
+    });
     return const SearchState();
+  }
+
+  void _beginLoading({required String query, bool clearResults = false}) {
+    _skeleton?.cancel();
+    state = state.copyWith(
+      query: query,
+      status: SearchStatus.loading,
+      clearResults: clearResults,
+      clearError: true,
+      showSkeleton: clearResults || state.results.isEmpty,
+    );
+  }
+
+  void _awaitSkeleton() {
+    if (state.status != SearchStatus.loading || state.showSkeleton) {
+      return;
+    }
+    _skeleton?.cancel();
+    _skeleton = Timer(_debounceDelay, () {
+      if (state.status == SearchStatus.loading) {
+        state = state.copyWith(showSkeleton: true);
+      }
+    });
   }
 
   void queryChanged(String query) {
     _debounce?.cancel();
     final String trimmed = query.trim();
     if (trimmed.isEmpty) {
+      _skeleton?.cancel();
       state = state.copyWith(
         query: query,
         status: SearchStatus.idle,
         clearResults: true,
         clearError: true,
+        showSkeleton: false,
       );
       return;
     }
-    state = state.copyWith(
-      query: query,
-      status: SearchStatus.loading,
-      clearError: true,
-    );
+    _beginLoading(query: query);
     _debounce = Timer(
       _debounceDelay,
       () => unawaited(_run(trimmed, expectedQuery: trimmed)),
@@ -119,11 +149,7 @@ class SearchController extends Notifier<SearchState> {
       return;
     }
     await ref.read(recentSearchesProvider.notifier).recordQuery(trimmed);
-    state = state.copyWith(
-      query: query,
-      status: SearchStatus.loading,
-      clearError: true,
-    );
+    _beginLoading(query: query);
     // A query that *names* a browse category ("cafes", "coffee", "water
     // fountain") browses the category where the *user* is, so every matching
     // place in the area is listed rather than only the name matches. The map
@@ -149,11 +175,7 @@ class SearchController extends Notifier<SearchState> {
       return;
     }
     await ref.read(recentSearchesProvider.notifier).recordQuery(trimmed);
-    state = state.copyWith(
-      query: query,
-      status: SearchStatus.loading,
-      clearError: true,
-    );
+    _beginLoading(query: query);
     await _run(trimmed, expectedQuery: trimmed);
   }
 
@@ -189,12 +211,7 @@ class SearchController extends Notifier<SearchState> {
     bool useViewport = true,
   }) async {
     _debounce?.cancel();
-    state = state.copyWith(
-      query: displayQuery,
-      status: SearchStatus.loading,
-      clearResults: true,
-      clearError: true,
-    );
+    _beginLoading(query: displayQuery, clearResults: true);
     final LatLon? location = await _currentProximity();
     final LatLonBounds? viewport = _viewportBounds();
     // Where to centre the browse: the user's location when we have a fix, else
@@ -236,12 +253,18 @@ class SearchController extends Notifier<SearchState> {
   /// Surfaces a failed browse as an error state — never a silent substitute —
   /// and drops the previous category's pins so stale places do not linger.
   void _fail(AppException error) {
+    _showError(error);
+    unawaited(ref.read(mapServiceProvider).setMarkers(const <Marker>[]));
+  }
+
+  void _showError(AppException error) {
+    _skeleton?.cancel();
     state = state.copyWith(
       status: SearchStatus.error,
       clearResults: true,
       error: error,
+      showSkeleton: false,
     );
-    unawaited(ref.read(mapServiceProvider).setMarkers(const <Marker>[]));
   }
 
   Future<void> _run(
@@ -249,6 +272,7 @@ class SearchController extends Notifier<SearchState> {
     required String expectedQuery,
     LatLonBounds? bounds,
   }) async {
+    _awaitSkeleton();
     final LatLon? proximity = await _currentProximity();
     final Result<List<Place>> result = await ref.read(searchPlacesProvider)(
       text,
@@ -261,11 +285,7 @@ class SearchController extends Notifier<SearchState> {
     result.fold(
       ok: (List<Place> places) =>
           _applyResults(places, expectedQuery: expectedQuery),
-      err: (AppException error) => state = state.copyWith(
-        status: SearchStatus.error,
-        clearResults: true,
-        error: error,
-      ),
+      err: _showError,
     );
   }
 
@@ -275,6 +295,7 @@ class SearchController extends Notifier<SearchState> {
     bool keepCenter = false,
     bool onMap = false,
   }) {
+    _skeleton?.cancel();
     final MapService map = ref.read(mapServiceProvider);
     ref.read(followModeProvider.notifier).disable();
     state = state.copyWith(
@@ -283,6 +304,7 @@ class SearchController extends Notifier<SearchState> {
       lastQuery: expectedQuery,
       clearError: true,
       onMap: onMap,
+      showSkeleton: false,
     );
     unawaited(
       map.setMarkers(<Marker>[
@@ -365,12 +387,7 @@ class SearchController extends Notifier<SearchState> {
     String? text,
   }) async {
     _debounce?.cancel();
-    state = state.copyWith(
-      query: label,
-      status: SearchStatus.loading,
-      clearResults: true,
-      clearError: true,
-    );
+    _beginLoading(query: label, clearResults: true);
     Result<List<Place>> result;
     if (category != null) {
       result = await ref.read(browseCategoryProvider)(
@@ -389,16 +406,13 @@ class SearchController extends Notifier<SearchState> {
     result.fold(
       ok: (List<Place> places) =>
           _applyResults(places, expectedQuery: label, onMap: true),
-      err: (AppException error) => state = state.copyWith(
-        status: SearchStatus.error,
-        clearResults: true,
-        error: error,
-      ),
+      err: _showError,
     );
   }
 
   void reset() {
     _debounce?.cancel();
+    _skeleton?.cancel();
     state = const SearchState();
     // The result pins are drawn by the map, not the state tree, so clearing the
     // state alone would leave them on the map (deselecting a category chip or

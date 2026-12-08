@@ -16,6 +16,8 @@ import '../../../state/settings.dart';
 import '../../common/error_text.dart';
 import '../../common/navigation.dart';
 import '../../common/place_result_icon.dart';
+import '../../common/result_row_skeleton.dart';
+import '../../common/shimmer.dart';
 import '../../design/play.dart';
 
 /// Search screen: saved Home/Work and recent searches when empty, debounced
@@ -212,7 +214,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget _body(BuildContext context, SearchState state, SavedPlaceSlot? pick) {
     switch (state.status) {
       case SearchStatus.loading:
-        return const Center(child: PlaySpinner());
+        // Nothing to keep on screen: show the row skeletons at once. With
+        // results already up, hold them until the controller decides the update
+        // is taking long enough to warrant a skeleton — and keep the same rows
+        // ("Show on map", any category suggestion) so the list does not pop
+        // when the refreshed results land.
+        if (state.showSkeleton) {
+          return _loadingSkeleton();
+        }
+        return _currentResults(state, pick);
       case SearchStatus.error:
         final ({IconData icon, String text}) presentation = errorPresentation(
           state.error,
@@ -226,22 +236,26 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       case SearchStatus.idle:
         return _recentList();
       case SearchStatus.data:
-        final PlaceCategory? category = pick == null
-            ? placeCategoryForSearch(state.query)
-            : null;
-        if (state.results.isEmpty && category == null) {
+        if (state.results.isEmpty && _suggestedCategory(state, pick) == null) {
           return const _Message(
             icon: PlayIcons.unsupported,
             text: 'No results',
           );
         }
-        return _resultsList(
-          state.results,
-          category,
-          showOnMap: state.results.isNotEmpty && pick == null,
-        );
+        return _currentResults(state, pick);
     }
   }
+
+  Widget _currentResults(SearchState state, SavedPlaceSlot? pick) {
+    return _resultsList(
+      state.results,
+      _suggestedCategory(state, pick),
+      showOnMap: state.results.isNotEmpty && pick == null,
+    );
+  }
+
+  PlaceCategory? _suggestedCategory(SearchState state, SavedPlaceSlot? pick) =>
+      pick == null ? placeCategoryForSearch(state.query) : null;
 
   /// Pins the whole result set on the map, like a chip browse.
   Widget _showOnMapRow() {
@@ -348,6 +362,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         _text.text = text;
         _submit(text);
     }
+  }
+
+  Widget _loadingSkeleton() {
+    return Shimmer(
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: PlaySpace.lg),
+        itemCount: 6,
+        separatorBuilder: (BuildContext context, int index) =>
+            const PlayDivider(),
+        itemBuilder: (BuildContext context, int index) =>
+            const ResultRowSkeleton(),
+      ),
+    );
   }
 
   Widget _resultsList(

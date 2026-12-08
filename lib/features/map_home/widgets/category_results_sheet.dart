@@ -15,6 +15,7 @@ import '../../common/error_text.dart';
 import '../../common/map_sheet.dart';
 import '../../common/navigation.dart';
 import '../../common/place_result_icon.dart';
+import '../../common/result_row_skeleton.dart';
 import '../../common/shimmer.dart';
 import '../../design/play.dart';
 
@@ -178,7 +179,7 @@ class CategoryResultsSheet extends ConsumerWidget {
         separatorBuilder: (BuildContext context, int index) =>
             const PlayDivider(),
         itemBuilder: (BuildContext context, int index) =>
-            const _ResultRowSkeleton(),
+            const ResultRowSkeleton(),
       ),
     );
   }
@@ -221,41 +222,6 @@ class CategoryResultsSheet extends ConsumerWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// One row of the loading skeleton, matching a [PlayRow]: a round icon slot, a
-/// title line, an optional subtitle line and the trailing chevron.
-class _ResultRowSkeleton extends StatelessWidget {
-  const _ResultRowSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: PlaySpace.xs,
-        vertical: PlaySpace.md,
-      ),
-      child: Row(
-        children: <Widget>[
-          ShimmerBox(height: 22, circle: true),
-          SizedBox(width: PlaySpace.lg),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                ShimmerBox(width: 160, height: 14),
-                SizedBox(height: PlaySpace.sm),
-                ShimmerBox(width: 90, height: 12),
-              ],
-            ),
-          ),
-          SizedBox(width: PlaySpace.sm),
-          ShimmerBox(width: 16, height: 16, radius: PlayRadii.xs),
-        ],
-      ),
     );
   }
 }
