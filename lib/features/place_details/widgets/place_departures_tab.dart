@@ -8,6 +8,7 @@ import '../../../domain/entities/transit.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/transit_stop_board.dart';
+import '../../common/entity_labels.dart';
 import '../../common/error_text.dart';
 import '../../common/shimmer.dart';
 import '../../design/play.dart';
@@ -287,7 +288,7 @@ class _TripHeader extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             <String>[
-              line.route.mode.label,
+              transitModeLabel(context.l10n, line.route.mode),
               if (line.route.agencyName != null) line.route.agencyName!,
             ].join(' · '),
             style: PlayType.caption.copyWith(color: colors.inkMuted),

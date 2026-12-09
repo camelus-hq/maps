@@ -7,6 +7,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../domain/entities/walking_options.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/route.dart';
+import '../../common/entity_labels.dart';
 import '../../design/play.dart';
 import 'route_options_common.dart';
 
@@ -98,7 +99,8 @@ class WalkOptionsPanel extends ConsumerWidget {
           label: context.l10n.walkOptionPedestrianType,
           value: options.pedestrianType,
           options: PedestrianType.values,
-          labelOf: (PedestrianType type) => type.label,
+          labelOf: (PedestrianType type) =>
+              pedestrianTypeLabel(context.l10n, type),
           tooltip: context.l10n.walkTooltipType,
           // Follow the new type's default walking speed (Valhalla does the
           // same); the walker can still override it afterwards.

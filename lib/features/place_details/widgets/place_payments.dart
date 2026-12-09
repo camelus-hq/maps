@@ -4,6 +4,7 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/osm_payments.dart';
 import '../../../l10n/l10n.dart';
+import '../../common/entity_labels.dart';
 import '../../design/play.dart';
 import 'osm_payment_icons.dart';
 
@@ -12,14 +13,15 @@ import 'osm_payment_icons.dart';
 String osmPaymentTooltip(OsmPaymentMethod method, {AppLocalizations? l10n}) {
   final AppLocalizations strings =
       l10n ?? lookupAppLocalizations(const Locale('en'));
+  final String label = paymentMethodLabel(strings, method);
   final String value = method.value.toLowerCase();
   if (value == 'yes' || value.isEmpty) {
-    return method.label;
+    return label;
   }
   if (value == 'only') {
-    return strings.paymentOnly(method.label);
+    return strings.paymentOnly(label);
   }
-  return '${method.label} · ${method.value}';
+  return '$label · ${method.value}';
 }
 
 /// The Overview "Payment" section: accepted `payment:*` methods as icons, or a
@@ -232,7 +234,7 @@ class OsmCryptoBadges extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.xs + 2),
                     Text(
-                      method.label,
+                      paymentMethodLabel(context.l10n, method),
                       style: TextStyle(
                         color: colors.onPrimarySoft,
                         fontWeight: FontWeight.w600,

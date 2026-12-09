@@ -2099,4 +2099,571 @@ class AppLocalizationsPl extends AppLocalizations {
   String paymentOnly(String name) {
     return '$name (tylko)';
   }
+
+  @override
+  String get catBar => 'Bary';
+
+  @override
+  String get catBiergarten => 'Ogródek piwny';
+
+  @override
+  String get catCafe => 'Kawiarnie';
+
+  @override
+  String get catFastFood => 'Fast food';
+
+  @override
+  String get catFoodCourt => 'Food court';
+
+  @override
+  String get catIceCream => 'Lody';
+
+  @override
+  String get catPub => 'Puby';
+
+  @override
+  String get catRestaurant => 'Restauracje';
+
+  @override
+  String get catBicycleParking => 'Parkingi rowerowe';
+
+  @override
+  String get catBicycleRepairStation => 'Stacje naprawy rowerów';
+
+  @override
+  String get catBicycleRental => 'Wypożyczalnie rowerów';
+
+  @override
+  String get catBicycleWash => 'Myjnie rowerowe';
+
+  @override
+  String get catBoatRental => 'Wypożyczalnie łodzi';
+
+  @override
+  String get catBoatSharing => 'Współdzielenie łodzi';
+
+  @override
+  String get catBoatStorage => 'Przechowalnie łodzi';
+
+  @override
+  String get catBusStation => 'Dworce autobusowe';
+
+  @override
+  String get catCarRental => 'Wypożyczalnie samochodów';
+
+  @override
+  String get catCarSharing => 'Współdzielenie samochodów';
+
+  @override
+  String get catCarWash => 'Myjnie samochodowe';
+
+  @override
+  String get catChargingStation => 'Stacje ładowania';
+
+  @override
+  String get catCompressedAir => 'Sprężone powietrze';
+
+  @override
+  String get catDriverTraining => 'Nauka jazdy';
+
+  @override
+  String get catFerryTerminal => 'Terminale promowe';
+
+  @override
+  String get catFuel => 'Stacje paliw';
+
+  @override
+  String get catGritBin => 'Pojemniki na piasek';
+
+  @override
+  String get catMotorcycleParking => 'Parkingi motocyklowe';
+
+  @override
+  String get catParking => 'Parkingi';
+
+  @override
+  String get catParkingEntrance => 'Wjazdy na parking';
+
+  @override
+  String get catParkingSpace => 'Miejsca parkingowe';
+
+  @override
+  String get catTaxi => 'Taksówki';
+
+  @override
+  String get catVehicleInspection => 'Stacje kontroli pojazdów';
+
+  @override
+  String get catWeighbridge => 'Wagi samochodowe';
+
+  @override
+  String get catBbq => 'Miejsca na grilla';
+
+  @override
+  String get catBench => 'Ławki';
+
+  @override
+  String get catCheckIn => 'Odprawa';
+
+  @override
+  String get catDogToilet => 'Toalety dla psów';
+
+  @override
+  String get catDressingRoom => 'Przebieralnie';
+
+  @override
+  String get catDrinkingWater => 'Źródełka wody pitnej';
+
+  @override
+  String get catGiveBox => 'Skrzynki podarunkowe';
+
+  @override
+  String get catLounge => 'Poczekalnie';
+
+  @override
+  String get catMailroom => 'Rozdzielnie poczty';
+
+  @override
+  String get catParcelLocker => 'Paczkomaty';
+
+  @override
+  String get catShelter => 'Schronienia';
+
+  @override
+  String get catShower => 'Prysznice';
+
+  @override
+  String get catTelephone => 'Telefony';
+
+  @override
+  String get catToilets => 'Toalety';
+
+  @override
+  String get catWaterPoint => 'Punkty wody';
+
+  @override
+  String get catWateringPlace => 'Poidła';
+
+  @override
+  String get catGrocery => 'Sklepy spożywcze';
+
+  @override
+  String get catPark => 'Parki';
+
+  @override
+  String get catHotel => 'Hotele';
+
+  @override
+  String get catCollege => 'Kolegia';
+
+  @override
+  String get catDancingSchool => 'Szkoły tańca';
+
+  @override
+  String get catDrivingSchool => 'Szkoły jazdy';
+
+  @override
+  String get catFirstAidSchool => 'Szkoły pierwszej pomocy';
+
+  @override
+  String get catKindergarten => 'Przedszkola';
+
+  @override
+  String get catLanguageSchool => 'Szkoły językowe';
+
+  @override
+  String get catLibrary => 'Biblioteki';
+
+  @override
+  String get catMusicSchool => 'Szkoły muzyczne';
+
+  @override
+  String get catResearchInstitute => 'Instytuty badawcze';
+
+  @override
+  String get catSchool => 'Szkoły';
+
+  @override
+  String get catSurfSchool => 'Szkoły surfingu';
+
+  @override
+  String get catToyLibrary => 'Wypożyczalnie zabawek';
+
+  @override
+  String get catTrafficPark => 'Miasteczka ruchu drogowego';
+
+  @override
+  String get catTraining => 'Szkolenia';
+
+  @override
+  String get catUniversity => 'Uniwersytety';
+
+  @override
+  String get catClinic => 'Przychodnie';
+
+  @override
+  String get catDentist => 'Dentyści';
+
+  @override
+  String get catDoctors => 'Lekarze';
+
+  @override
+  String get catHospital => 'Szpitale';
+
+  @override
+  String get catNursingHome => 'Domy opieki';
+
+  @override
+  String get catPharmacy => 'Apteki';
+
+  @override
+  String get catSocialFacility => 'Placówki socjalne';
+
+  @override
+  String get catVeterinary => 'Weterynarze';
+
+  @override
+  String get catAtm => 'Bankomaty';
+
+  @override
+  String get catBank => 'Banki';
+
+  @override
+  String get catBureauDeChange => 'Kantory';
+
+  @override
+  String get catMoneyTransfer => 'Przelewy pieniężne';
+
+  @override
+  String get catPaymentCentre => 'Punkty płatności';
+
+  @override
+  String get catPaymentTerminal => 'Terminale płatnicze';
+
+  @override
+  String get catArtsCentre => 'Centra sztuki';
+
+  @override
+  String get catCasino => 'Kasyna';
+
+  @override
+  String get catCinema => 'Kina';
+
+  @override
+  String get catCommunityCentre => 'Centra społeczności';
+
+  @override
+  String get catConferenceCentre => 'Centra konferencyjne';
+
+  @override
+  String get catEventsVenue => 'Miejsca wydarzeń';
+
+  @override
+  String get catExhibitionCentre => 'Centra wystawowe';
+
+  @override
+  String get catFountain => 'Fontanny';
+
+  @override
+  String get catGambling => 'Hazard';
+
+  @override
+  String get catMusicVenue => 'Kluby muzyczne';
+
+  @override
+  String get catNightclub => 'Kluby nocne';
+
+  @override
+  String get catPlanetarium => 'Planetaria';
+
+  @override
+  String get catPublicBookcase => 'Publiczne regały z książkami';
+
+  @override
+  String get catSocialCentre => 'Centra socjalne';
+
+  @override
+  String get catStage => 'Sceny';
+
+  @override
+  String get catStudio => 'Studia';
+
+  @override
+  String get catTheatre => 'Teatry';
+
+  @override
+  String get catCourthouse => 'Sądy';
+
+  @override
+  String get catFireStation => 'Straże pożarne';
+
+  @override
+  String get catPolice => 'Policja';
+
+  @override
+  String get catPostBox => 'Skrzynki pocztowe';
+
+  @override
+  String get catPostDepot => 'Sortownie poczty';
+
+  @override
+  String get catPostOffice => 'Poczty';
+
+  @override
+  String get catPrison => 'Więzienia';
+
+  @override
+  String get catRangerStation => 'Posterunki straży';
+
+  @override
+  String get catTownhall => 'Ratusze';
+
+  @override
+  String get catRecycling => 'Recykling';
+
+  @override
+  String get catSanitaryDumpStation => 'Punkty zrzutu';
+
+  @override
+  String get catWasteBasket => 'Kosze na śmieci';
+
+  @override
+  String get catWasteDisposal => 'Utylizacja odpadów';
+
+  @override
+  String get catWasteTransferStation => 'Stacje przeładunku odpadów';
+
+  @override
+  String get catAnimalBoarding => 'Hotele dla zwierząt';
+
+  @override
+  String get catAnimalShelter => 'Schroniska dla zwierząt';
+
+  @override
+  String get catAnimalTraining => 'Szkolenie zwierząt';
+
+  @override
+  String get catBakingOven => 'Piece do wypieku';
+
+  @override
+  String get catClock => 'Zegary';
+
+  @override
+  String get catCrematorium => 'Krematoria';
+
+  @override
+  String get catDiveCentre => 'Centra nurkowe';
+
+  @override
+  String get catFuneralHall => 'Domy pogrzebowe';
+
+  @override
+  String get catGraveYard => 'Cmentarze';
+
+  @override
+  String get catHuntingStand => 'Ambony myśliwskie';
+
+  @override
+  String get catHydrant => 'Hydranty';
+
+  @override
+  String get catInternetCafe => 'Kafejki internetowe';
+
+  @override
+  String get catKitchen => 'Kuchnie';
+
+  @override
+  String get catKneippWaterCure => 'Miejsca hydroterapii Kneippa';
+
+  @override
+  String get catLounger => 'Leżaki';
+
+  @override
+  String get catMarketplace => 'Targowiska';
+
+  @override
+  String get catMonastery => 'Klasztory';
+
+  @override
+  String get catMortuary => 'Kostnice';
+
+  @override
+  String get catPhotoBooth => 'Budki fotograficzne';
+
+  @override
+  String get catPlaceOfWorship => 'Miejsca kultu';
+
+  @override
+  String get catPublicBath => 'Łaźnie publiczne';
+
+  @override
+  String get catVendingMachine => 'Automaty';
+
+  @override
+  String get catGroupSustenance => 'Gastronomia';
+
+  @override
+  String get catGroupEducation => 'Edukacja';
+
+  @override
+  String get catGroupTransportation => 'Transport';
+
+  @override
+  String get catGroupFinancial => 'Finanse';
+
+  @override
+  String get catGroupHealthcare => 'Zdrowie';
+
+  @override
+  String get catGroupEntertainmentCulture => 'Rozrywka i kultura';
+
+  @override
+  String get catGroupPublicService => 'Usługi publiczne';
+
+  @override
+  String get catGroupFacilities => 'Udogodnienia';
+
+  @override
+  String get catGroupWasteManagement => 'Gospodarka odpadami';
+
+  @override
+  String get catGroupOtherAmenities => 'Inne udogodnienia';
+
+  @override
+  String get catGroupShopsLeisure => 'Sklepy i wypoczynek';
+
+  @override
+  String get transitModeBike => 'Rower';
+
+  @override
+  String get transitModeCar => 'Samochód';
+
+  @override
+  String get transitModeBus => 'Autobus';
+
+  @override
+  String get transitModeCoach => 'Autokar';
+
+  @override
+  String get transitModeTrolleybus => 'Trolejbus';
+
+  @override
+  String get transitModeTram => 'Tramwaj';
+
+  @override
+  String get transitModeSubway => 'Metro';
+
+  @override
+  String get transitModeTrain => 'Pociąg';
+
+  @override
+  String get transitModeRegionalTrain => 'Pociąg regionalny';
+
+  @override
+  String get transitModeHighSpeedTrain => 'Pociąg dużych prędkości';
+
+  @override
+  String get transitModeLongDistanceTrain => 'Pociąg dalekobieżny';
+
+  @override
+  String get transitModeNightTrain => 'Pociąg nocny';
+
+  @override
+  String get transitModeSuburbanTrain => 'Pociąg podmiejski';
+
+  @override
+  String get transitModeFerry => 'Prom';
+
+  @override
+  String get transitModeCableCar => 'Kolej linowa';
+
+  @override
+  String get transitModeAerialLift => 'Wyciąg krzesełkowy';
+
+  @override
+  String get transitModeFunicular => 'Kolejka linowa';
+
+  @override
+  String get transitModeMonorail => 'Kolej jednoszynowa';
+
+  @override
+  String get pedestrianFoot => 'Pieszo';
+
+  @override
+  String get pedestrianWheelchair => 'Wózek inwalidzki';
+
+  @override
+  String get pedestrianBlind => 'Niewidomy';
+
+  @override
+  String get bicycleRoad => 'Szosowy';
+
+  @override
+  String get bicycleHybrid => 'Hybrydowy';
+
+  @override
+  String get bicycleCross => 'Przełajowy';
+
+  @override
+  String get bicycleMountain => 'Górski';
+
+  @override
+  String get weekdayMon => 'Pon';
+
+  @override
+  String get weekdayTue => 'Wt';
+
+  @override
+  String get weekdayWed => 'Śr';
+
+  @override
+  String get weekdayThu => 'Czw';
+
+  @override
+  String get weekdayFri => 'Pt';
+
+  @override
+  String get weekdaySat => 'Sob';
+
+  @override
+  String get weekdaySun => 'Ndz';
+
+  @override
+  String get hoursClosed => 'Zamknięte';
+
+  @override
+  String get hours24 => '24 godziny';
+
+  @override
+  String get free => 'Bezpłatnie';
+
+  @override
+  String get paymentCash => 'Gotówka';
+
+  @override
+  String get paymentCoins => 'Monety';
+
+  @override
+  String get paymentBanknotes => 'Banknoty';
+
+  @override
+  String get paymentCheque => 'Czek';
+
+  @override
+  String get paymentContactless => 'Zbliżeniowo';
+
+  @override
+  String get paymentQrCode => 'Kod QR';
+
+  @override
+  String get paymentMembershipCard => 'Karta członkowska';
+
+  @override
+  String get paymentElectronicPurse => 'Portfel elektroniczny';
+
+  @override
+  String get paymentStoredValueCard => 'Karta przedpłacona';
+
+  @override
+  String get paymentFuelCards => 'Karty paliwowe';
 }

@@ -22,6 +22,7 @@ import '../../../state/search.dart';
 import '../../../state/settings.dart';
 import '../../../state/transit_stop_board.dart';
 import '../../../state/usecases.dart';
+import '../../common/entity_labels.dart';
 import '../../common/map_sheet.dart';
 import '../../common/shimmer.dart';
 import '../../design/play.dart';
@@ -390,11 +391,23 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                   message: averagePrice.isFree
                       ? context.l10n.freeOfCharge
                       : context.l10n.priceTooltip(
-                          averagePrice.shortLabel(averageCurrency.symbol),
-                          averagePrice.valueLabel(averageCurrency),
+                          priceRangeShortLabel(
+                            context.l10n,
+                            averagePrice,
+                            averageCurrency.symbol,
+                          ),
+                          priceRangeValueLabel(
+                            context.l10n,
+                            averagePrice,
+                            averageCurrency,
+                          ),
                         ),
                   child: PlayTag(
-                    label: averagePrice.shortLabel(averageCurrency.symbol),
+                    label: priceRangeShortLabel(
+                      context.l10n,
+                      averagePrice,
+                      averageCurrency.symbol,
+                    ),
                     tone: PlayTone.soft,
                   ),
                 ),

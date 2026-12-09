@@ -8,6 +8,7 @@ import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/home.dart';
 import '../../../state/settings.dart';
+import '../../common/entity_labels.dart';
 import '../../common/navigation.dart';
 import '../../common/place_result_icon.dart';
 import '../../design/play.dart';
@@ -57,7 +58,7 @@ class _CategoryChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return PlayChip(
-      label: category.label,
+      label: placeCategoryLabel(context.l10n, category),
       icon: placeResultIcon(category.id),
       selected: selected,
       onTap: () => unawaited(_select(context, ref, !selected)),

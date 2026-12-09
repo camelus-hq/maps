@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../domain/entities/transit.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../state/route.dart';
+import '../../../common/entity_labels.dart';
 import '../../../common/error_text.dart';
 import '../../../common/shimmer.dart';
 import '../../../design/play.dart';
@@ -423,7 +424,7 @@ class _PreferRow extends ConsumerWidget {
             padding: const EdgeInsets.only(right: AppSpacing.sm),
             child: PlayChip(
               icon: transitModeIcon(group.modes.first),
-              label: group.label,
+              label: transitModeGroupLabel(context.l10n, group),
               selected: group.modes.every(state.transitModes.contains),
               onTap: () => unawaited(
                 ref

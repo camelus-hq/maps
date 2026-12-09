@@ -14,6 +14,7 @@ import '../../../domain/entities/review.dart';
 import '../../../domain/entities/review_draft.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/reviews.dart';
+import '../../common/entity_labels.dart';
 import '../../common/map_sheet.dart';
 import '../../design/play.dart';
 import '../widgets/star_rating.dart';
@@ -238,7 +239,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
           children: <Widget>[
             for (final PriceRange range in PriceRange.values)
               PlayChip(
-                label: range.valueLabel(currency),
+                label: priceRangeValueLabel(context.l10n, range, currency),
                 selected: selected == range,
                 onTap: composer.isPublishing
                     ? null

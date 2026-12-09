@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/format.dart';
 import '../../../../domain/entities/transit.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../common/entity_labels.dart';
 import '../../../design/play.dart';
 import 'transit_common.dart';
 import 'transit_line_badge.dart';
@@ -656,7 +657,8 @@ class _WalkLegRow extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: Text(
-            '${leg.mode.label} ${formatDuration(leg.duration)} '
+            '${transitModeLabel(context.l10n, leg.mode)} '
+            '${formatDuration(leg.duration)} '
             '(${formatDistance(leg.distanceMeters, imperial: imperial)})',
           ),
         ),
@@ -714,7 +716,8 @@ class _RideDetailsState extends State<_RideDetails> {
               child: Text(
                 leg.headsign?.isNotEmpty == true
                     ? context.l10n.transitToHeadsign(leg.headsign!)
-                    : leg.routeLongName ?? leg.mode.label,
+                    : leg.routeLongName ??
+                          transitModeLabel(context.l10n, leg.mode),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

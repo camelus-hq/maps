@@ -3681,6 +3681,1140 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} (only)'**
   String paymentOnly(String name);
+
+  /// No description provided for @catBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars'**
+  String get catBar;
+
+  /// No description provided for @catBiergarten.
+  ///
+  /// In en, this message translates to:
+  /// **'Biergarten'**
+  String get catBiergarten;
+
+  /// No description provided for @catCafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Cafes'**
+  String get catCafe;
+
+  /// No description provided for @catFastFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast food'**
+  String get catFastFood;
+
+  /// No description provided for @catFoodCourt.
+  ///
+  /// In en, this message translates to:
+  /// **'Food court'**
+  String get catFoodCourt;
+
+  /// No description provided for @catIceCream.
+  ///
+  /// In en, this message translates to:
+  /// **'Ice cream'**
+  String get catIceCream;
+
+  /// No description provided for @catPub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pubs'**
+  String get catPub;
+
+  /// No description provided for @catRestaurant.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurants'**
+  String get catRestaurant;
+
+  /// No description provided for @catBicycleParking.
+  ///
+  /// In en, this message translates to:
+  /// **'Bicycle parking'**
+  String get catBicycleParking;
+
+  /// No description provided for @catBicycleRepairStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Bicycle repair station'**
+  String get catBicycleRepairStation;
+
+  /// No description provided for @catBicycleRental.
+  ///
+  /// In en, this message translates to:
+  /// **'Bicycle rental'**
+  String get catBicycleRental;
+
+  /// No description provided for @catBicycleWash.
+  ///
+  /// In en, this message translates to:
+  /// **'Bicycle wash'**
+  String get catBicycleWash;
+
+  /// No description provided for @catBoatRental.
+  ///
+  /// In en, this message translates to:
+  /// **'Boat rental'**
+  String get catBoatRental;
+
+  /// No description provided for @catBoatSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Boat sharing'**
+  String get catBoatSharing;
+
+  /// No description provided for @catBoatStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Boat storage'**
+  String get catBoatStorage;
+
+  /// No description provided for @catBusStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus station'**
+  String get catBusStation;
+
+  /// No description provided for @catCarRental.
+  ///
+  /// In en, this message translates to:
+  /// **'Car rental'**
+  String get catCarRental;
+
+  /// No description provided for @catCarSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Car sharing'**
+  String get catCarSharing;
+
+  /// No description provided for @catCarWash.
+  ///
+  /// In en, this message translates to:
+  /// **'Car wash'**
+  String get catCarWash;
+
+  /// No description provided for @catChargingStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Charging station'**
+  String get catChargingStation;
+
+  /// No description provided for @catCompressedAir.
+  ///
+  /// In en, this message translates to:
+  /// **'Compressed air'**
+  String get catCompressedAir;
+
+  /// No description provided for @catDriverTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver training'**
+  String get catDriverTraining;
+
+  /// No description provided for @catFerryTerminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Ferry terminal'**
+  String get catFerryTerminal;
+
+  /// No description provided for @catFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas stations'**
+  String get catFuel;
+
+  /// No description provided for @catGritBin.
+  ///
+  /// In en, this message translates to:
+  /// **'Grit bin'**
+  String get catGritBin;
+
+  /// No description provided for @catMotorcycleParking.
+  ///
+  /// In en, this message translates to:
+  /// **'Motorcycle parking'**
+  String get catMotorcycleParking;
+
+  /// No description provided for @catParking.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking'**
+  String get catParking;
+
+  /// No description provided for @catParkingEntrance.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking entrance'**
+  String get catParkingEntrance;
+
+  /// No description provided for @catParkingSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking space'**
+  String get catParkingSpace;
+
+  /// No description provided for @catTaxi.
+  ///
+  /// In en, this message translates to:
+  /// **'Taxi'**
+  String get catTaxi;
+
+  /// No description provided for @catVehicleInspection.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle inspection'**
+  String get catVehicleInspection;
+
+  /// No description provided for @catWeighbridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Weighbridge'**
+  String get catWeighbridge;
+
+  /// No description provided for @catBbq.
+  ///
+  /// In en, this message translates to:
+  /// **'BBQ'**
+  String get catBbq;
+
+  /// No description provided for @catBench.
+  ///
+  /// In en, this message translates to:
+  /// **'Benches'**
+  String get catBench;
+
+  /// No description provided for @catCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in'**
+  String get catCheckIn;
+
+  /// No description provided for @catDogToilet.
+  ///
+  /// In en, this message translates to:
+  /// **'Dog toilet'**
+  String get catDogToilet;
+
+  /// No description provided for @catDressingRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Dressing room'**
+  String get catDressingRoom;
+
+  /// No description provided for @catDrinkingWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water fountain'**
+  String get catDrinkingWater;
+
+  /// No description provided for @catGiveBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Give box'**
+  String get catGiveBox;
+
+  /// No description provided for @catLounge.
+  ///
+  /// In en, this message translates to:
+  /// **'Lounge'**
+  String get catLounge;
+
+  /// No description provided for @catMailroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Mailroom'**
+  String get catMailroom;
+
+  /// No description provided for @catParcelLocker.
+  ///
+  /// In en, this message translates to:
+  /// **'Parcel locker'**
+  String get catParcelLocker;
+
+  /// No description provided for @catShelter.
+  ///
+  /// In en, this message translates to:
+  /// **'Shelter'**
+  String get catShelter;
+
+  /// No description provided for @catShower.
+  ///
+  /// In en, this message translates to:
+  /// **'Shower'**
+  String get catShower;
+
+  /// No description provided for @catTelephone.
+  ///
+  /// In en, this message translates to:
+  /// **'Telephone'**
+  String get catTelephone;
+
+  /// No description provided for @catToilets.
+  ///
+  /// In en, this message translates to:
+  /// **'Toilets'**
+  String get catToilets;
+
+  /// No description provided for @catWaterPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Water point'**
+  String get catWaterPoint;
+
+  /// No description provided for @catWateringPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Watering place'**
+  String get catWateringPlace;
+
+  /// No description provided for @catGrocery.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get catGrocery;
+
+  /// No description provided for @catPark.
+  ///
+  /// In en, this message translates to:
+  /// **'Parks'**
+  String get catPark;
+
+  /// No description provided for @catHotel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotels'**
+  String get catHotel;
+
+  /// No description provided for @catCollege.
+  ///
+  /// In en, this message translates to:
+  /// **'College'**
+  String get catCollege;
+
+  /// No description provided for @catDancingSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Dancing school'**
+  String get catDancingSchool;
+
+  /// No description provided for @catDrivingSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving school'**
+  String get catDrivingSchool;
+
+  /// No description provided for @catFirstAidSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'First aid school'**
+  String get catFirstAidSchool;
+
+  /// No description provided for @catKindergarten.
+  ///
+  /// In en, this message translates to:
+  /// **'Kindergarten'**
+  String get catKindergarten;
+
+  /// No description provided for @catLanguageSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Language school'**
+  String get catLanguageSchool;
+
+  /// No description provided for @catLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get catLibrary;
+
+  /// No description provided for @catMusicSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Music school'**
+  String get catMusicSchool;
+
+  /// No description provided for @catResearchInstitute.
+  ///
+  /// In en, this message translates to:
+  /// **'Research institute'**
+  String get catResearchInstitute;
+
+  /// No description provided for @catSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School'**
+  String get catSchool;
+
+  /// No description provided for @catSurfSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Surf school'**
+  String get catSurfSchool;
+
+  /// No description provided for @catToyLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Toy library'**
+  String get catToyLibrary;
+
+  /// No description provided for @catTrafficPark.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic park'**
+  String get catTrafficPark;
+
+  /// No description provided for @catTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get catTraining;
+
+  /// No description provided for @catUniversity.
+  ///
+  /// In en, this message translates to:
+  /// **'University'**
+  String get catUniversity;
+
+  /// No description provided for @catClinic.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic'**
+  String get catClinic;
+
+  /// No description provided for @catDentist.
+  ///
+  /// In en, this message translates to:
+  /// **'Dentist'**
+  String get catDentist;
+
+  /// No description provided for @catDoctors.
+  ///
+  /// In en, this message translates to:
+  /// **'Doctors'**
+  String get catDoctors;
+
+  /// No description provided for @catHospital.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital'**
+  String get catHospital;
+
+  /// No description provided for @catNursingHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Nursing home'**
+  String get catNursingHome;
+
+  /// No description provided for @catPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy'**
+  String get catPharmacy;
+
+  /// No description provided for @catSocialFacility.
+  ///
+  /// In en, this message translates to:
+  /// **'Social facility'**
+  String get catSocialFacility;
+
+  /// No description provided for @catVeterinary.
+  ///
+  /// In en, this message translates to:
+  /// **'Veterinary'**
+  String get catVeterinary;
+
+  /// No description provided for @catAtm.
+  ///
+  /// In en, this message translates to:
+  /// **'ATM'**
+  String get catAtm;
+
+  /// No description provided for @catBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Banks'**
+  String get catBank;
+
+  /// No description provided for @catBureauDeChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Bureau de change'**
+  String get catBureauDeChange;
+
+  /// No description provided for @catMoneyTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transfer'**
+  String get catMoneyTransfer;
+
+  /// No description provided for @catPaymentCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment centre'**
+  String get catPaymentCentre;
+
+  /// No description provided for @catPaymentTerminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment terminal'**
+  String get catPaymentTerminal;
+
+  /// No description provided for @catArtsCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Arts centre'**
+  String get catArtsCentre;
+
+  /// No description provided for @catCasino.
+  ///
+  /// In en, this message translates to:
+  /// **'Casino'**
+  String get catCasino;
+
+  /// No description provided for @catCinema.
+  ///
+  /// In en, this message translates to:
+  /// **'Cinema'**
+  String get catCinema;
+
+  /// No description provided for @catCommunityCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Community centre'**
+  String get catCommunityCentre;
+
+  /// No description provided for @catConferenceCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Conference centre'**
+  String get catConferenceCentre;
+
+  /// No description provided for @catEventsVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Events venue'**
+  String get catEventsVenue;
+
+  /// No description provided for @catExhibitionCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Exhibition centre'**
+  String get catExhibitionCentre;
+
+  /// No description provided for @catFountain.
+  ///
+  /// In en, this message translates to:
+  /// **'Fountains'**
+  String get catFountain;
+
+  /// No description provided for @catGambling.
+  ///
+  /// In en, this message translates to:
+  /// **'Gambling'**
+  String get catGambling;
+
+  /// No description provided for @catMusicVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Music venue'**
+  String get catMusicVenue;
+
+  /// No description provided for @catNightclub.
+  ///
+  /// In en, this message translates to:
+  /// **'Nightclub'**
+  String get catNightclub;
+
+  /// No description provided for @catPlanetarium.
+  ///
+  /// In en, this message translates to:
+  /// **'Planetarium'**
+  String get catPlanetarium;
+
+  /// No description provided for @catPublicBookcase.
+  ///
+  /// In en, this message translates to:
+  /// **'Public bookcase'**
+  String get catPublicBookcase;
+
+  /// No description provided for @catSocialCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Social centre'**
+  String get catSocialCentre;
+
+  /// No description provided for @catStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage'**
+  String get catStage;
+
+  /// No description provided for @catStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get catStudio;
+
+  /// No description provided for @catTheatre.
+  ///
+  /// In en, this message translates to:
+  /// **'Theatre'**
+  String get catTheatre;
+
+  /// No description provided for @catCourthouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Courthouse'**
+  String get catCourthouse;
+
+  /// No description provided for @catFireStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire station'**
+  String get catFireStation;
+
+  /// No description provided for @catPolice.
+  ///
+  /// In en, this message translates to:
+  /// **'Police'**
+  String get catPolice;
+
+  /// No description provided for @catPostBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Post box'**
+  String get catPostBox;
+
+  /// No description provided for @catPostDepot.
+  ///
+  /// In en, this message translates to:
+  /// **'Post depot'**
+  String get catPostDepot;
+
+  /// No description provided for @catPostOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Post office'**
+  String get catPostOffice;
+
+  /// No description provided for @catPrison.
+  ///
+  /// In en, this message translates to:
+  /// **'Prison'**
+  String get catPrison;
+
+  /// No description provided for @catRangerStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranger station'**
+  String get catRangerStation;
+
+  /// No description provided for @catTownhall.
+  ///
+  /// In en, this message translates to:
+  /// **'Town hall'**
+  String get catTownhall;
+
+  /// No description provided for @catRecycling.
+  ///
+  /// In en, this message translates to:
+  /// **'Recycling'**
+  String get catRecycling;
+
+  /// No description provided for @catSanitaryDumpStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Sanitary dump station'**
+  String get catSanitaryDumpStation;
+
+  /// No description provided for @catWasteBasket.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste basket'**
+  String get catWasteBasket;
+
+  /// No description provided for @catWasteDisposal.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste disposal'**
+  String get catWasteDisposal;
+
+  /// No description provided for @catWasteTransferStation.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste transfer station'**
+  String get catWasteTransferStation;
+
+  /// No description provided for @catAnimalBoarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal boarding'**
+  String get catAnimalBoarding;
+
+  /// No description provided for @catAnimalShelter.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal shelter'**
+  String get catAnimalShelter;
+
+  /// No description provided for @catAnimalTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Animal training'**
+  String get catAnimalTraining;
+
+  /// No description provided for @catBakingOven.
+  ///
+  /// In en, this message translates to:
+  /// **'Baking oven'**
+  String get catBakingOven;
+
+  /// No description provided for @catClock.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock'**
+  String get catClock;
+
+  /// No description provided for @catCrematorium.
+  ///
+  /// In en, this message translates to:
+  /// **'Crematorium'**
+  String get catCrematorium;
+
+  /// No description provided for @catDiveCentre.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive centre'**
+  String get catDiveCentre;
+
+  /// No description provided for @catFuneralHall.
+  ///
+  /// In en, this message translates to:
+  /// **'Funeral hall'**
+  String get catFuneralHall;
+
+  /// No description provided for @catGraveYard.
+  ///
+  /// In en, this message translates to:
+  /// **'Grave yard'**
+  String get catGraveYard;
+
+  /// No description provided for @catHuntingStand.
+  ///
+  /// In en, this message translates to:
+  /// **'Hunting stand'**
+  String get catHuntingStand;
+
+  /// No description provided for @catHydrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Hydrant'**
+  String get catHydrant;
+
+  /// No description provided for @catInternetCafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet cafe'**
+  String get catInternetCafe;
+
+  /// No description provided for @catKitchen.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitchen'**
+  String get catKitchen;
+
+  /// No description provided for @catKneippWaterCure.
+  ///
+  /// In en, this message translates to:
+  /// **'Kneipp water cure'**
+  String get catKneippWaterCure;
+
+  /// No description provided for @catLounger.
+  ///
+  /// In en, this message translates to:
+  /// **'Lounger'**
+  String get catLounger;
+
+  /// No description provided for @catMarketplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketplace'**
+  String get catMarketplace;
+
+  /// No description provided for @catMonastery.
+  ///
+  /// In en, this message translates to:
+  /// **'Monastery'**
+  String get catMonastery;
+
+  /// No description provided for @catMortuary.
+  ///
+  /// In en, this message translates to:
+  /// **'Mortuary'**
+  String get catMortuary;
+
+  /// No description provided for @catPhotoBooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo booth'**
+  String get catPhotoBooth;
+
+  /// No description provided for @catPlaceOfWorship.
+  ///
+  /// In en, this message translates to:
+  /// **'Place of worship'**
+  String get catPlaceOfWorship;
+
+  /// No description provided for @catPublicBath.
+  ///
+  /// In en, this message translates to:
+  /// **'Public bath'**
+  String get catPublicBath;
+
+  /// No description provided for @catVendingMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Vending machine'**
+  String get catVendingMachine;
+
+  /// No description provided for @catGroupSustenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Sustenance'**
+  String get catGroupSustenance;
+
+  /// No description provided for @catGroupEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get catGroupEducation;
+
+  /// No description provided for @catGroupTransportation.
+  ///
+  /// In en, this message translates to:
+  /// **'Transportation'**
+  String get catGroupTransportation;
+
+  /// No description provided for @catGroupFinancial.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial'**
+  String get catGroupFinancial;
+
+  /// No description provided for @catGroupHealthcare.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthcare'**
+  String get catGroupHealthcare;
+
+  /// No description provided for @catGroupEntertainmentCulture.
+  ///
+  /// In en, this message translates to:
+  /// **'Entertainment & culture'**
+  String get catGroupEntertainmentCulture;
+
+  /// No description provided for @catGroupPublicService.
+  ///
+  /// In en, this message translates to:
+  /// **'Public service'**
+  String get catGroupPublicService;
+
+  /// No description provided for @catGroupFacilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Facilities'**
+  String get catGroupFacilities;
+
+  /// No description provided for @catGroupWasteManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste management'**
+  String get catGroupWasteManagement;
+
+  /// No description provided for @catGroupOtherAmenities.
+  ///
+  /// In en, this message translates to:
+  /// **'Other amenities'**
+  String get catGroupOtherAmenities;
+
+  /// No description provided for @catGroupShopsLeisure.
+  ///
+  /// In en, this message translates to:
+  /// **'Shops & leisure'**
+  String get catGroupShopsLeisure;
+
+  /// No description provided for @transitModeBike.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike'**
+  String get transitModeBike;
+
+  /// No description provided for @transitModeCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get transitModeCar;
+
+  /// No description provided for @transitModeBus.
+  ///
+  /// In en, this message translates to:
+  /// **'Bus'**
+  String get transitModeBus;
+
+  /// No description provided for @transitModeCoach.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach'**
+  String get transitModeCoach;
+
+  /// No description provided for @transitModeTrolleybus.
+  ///
+  /// In en, this message translates to:
+  /// **'Trolleybus'**
+  String get transitModeTrolleybus;
+
+  /// No description provided for @transitModeTram.
+  ///
+  /// In en, this message translates to:
+  /// **'Tram'**
+  String get transitModeTram;
+
+  /// No description provided for @transitModeSubway.
+  ///
+  /// In en, this message translates to:
+  /// **'Subway'**
+  String get transitModeSubway;
+
+  /// No description provided for @transitModeTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Train'**
+  String get transitModeTrain;
+
+  /// No description provided for @transitModeRegionalTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Regional train'**
+  String get transitModeRegionalTrain;
+
+  /// No description provided for @transitModeHighSpeedTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'High-speed train'**
+  String get transitModeHighSpeedTrain;
+
+  /// No description provided for @transitModeLongDistanceTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-distance train'**
+  String get transitModeLongDistanceTrain;
+
+  /// No description provided for @transitModeNightTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Night train'**
+  String get transitModeNightTrain;
+
+  /// No description provided for @transitModeSuburbanTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Suburban train'**
+  String get transitModeSuburbanTrain;
+
+  /// No description provided for @transitModeFerry.
+  ///
+  /// In en, this message translates to:
+  /// **'Ferry'**
+  String get transitModeFerry;
+
+  /// No description provided for @transitModeCableCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Cable car'**
+  String get transitModeCableCar;
+
+  /// No description provided for @transitModeAerialLift.
+  ///
+  /// In en, this message translates to:
+  /// **'Aerial lift'**
+  String get transitModeAerialLift;
+
+  /// No description provided for @transitModeFunicular.
+  ///
+  /// In en, this message translates to:
+  /// **'Funicular'**
+  String get transitModeFunicular;
+
+  /// No description provided for @transitModeMonorail.
+  ///
+  /// In en, this message translates to:
+  /// **'Monorail'**
+  String get transitModeMonorail;
+
+  /// No description provided for @pedestrianFoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Foot'**
+  String get pedestrianFoot;
+
+  /// No description provided for @pedestrianWheelchair.
+  ///
+  /// In en, this message translates to:
+  /// **'Wheelchair'**
+  String get pedestrianWheelchair;
+
+  /// No description provided for @pedestrianBlind.
+  ///
+  /// In en, this message translates to:
+  /// **'Blind'**
+  String get pedestrianBlind;
+
+  /// No description provided for @bicycleRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Road'**
+  String get bicycleRoad;
+
+  /// No description provided for @bicycleHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get bicycleHybrid;
+
+  /// No description provided for @bicycleCross.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross'**
+  String get bicycleCross;
+
+  /// No description provided for @bicycleMountain.
+  ///
+  /// In en, this message translates to:
+  /// **'Mountain'**
+  String get bicycleMountain;
+
+  /// No description provided for @weekdayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get weekdayMon;
+
+  /// No description provided for @weekdayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get weekdayTue;
+
+  /// No description provided for @weekdayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get weekdayWed;
+
+  /// No description provided for @weekdayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get weekdayThu;
+
+  /// No description provided for @weekdayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get weekdayFri;
+
+  /// No description provided for @weekdaySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get weekdaySat;
+
+  /// No description provided for @weekdaySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get weekdaySun;
+
+  /// No description provided for @hoursClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get hoursClosed;
+
+  /// No description provided for @hours24.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get hours24;
+
+  /// No description provided for @free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get free;
+
+  /// No description provided for @paymentCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentCash;
+
+  /// No description provided for @paymentCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins'**
+  String get paymentCoins;
+
+  /// No description provided for @paymentBanknotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Banknotes'**
+  String get paymentBanknotes;
+
+  /// No description provided for @paymentCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque'**
+  String get paymentCheque;
+
+  /// No description provided for @paymentContactless.
+  ///
+  /// In en, this message translates to:
+  /// **'Contactless'**
+  String get paymentContactless;
+
+  /// No description provided for @paymentQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get paymentQrCode;
+
+  /// No description provided for @paymentMembershipCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership card'**
+  String get paymentMembershipCard;
+
+  /// No description provided for @paymentElectronicPurse.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronic purse'**
+  String get paymentElectronicPurse;
+
+  /// No description provided for @paymentStoredValueCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored-value card'**
+  String get paymentStoredValueCard;
+
+  /// No description provided for @paymentFuelCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel cards'**
+  String get paymentFuelCards;
 }
 
 class _AppLocalizationsDelegate

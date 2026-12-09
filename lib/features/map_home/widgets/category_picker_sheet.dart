@@ -7,6 +7,7 @@ import '../../../domain/entities/place_category.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/settings.dart';
+import '../../common/entity_labels.dart';
 import '../../common/navigation.dart';
 import '../../common/place_result_icon.dart';
 import '../../design/play.dart';
@@ -102,7 +103,7 @@ class CategoryPickerSheet extends ConsumerWidget {
             bottom: PlaySpace.sm,
           ),
           child: Text(
-            group.toUpperCase(),
+            categoryGroupLabel(context.l10n, group).toUpperCase(),
             style: PlayType.overline.copyWith(
               color: PlayColors.of(context).inkMuted,
             ),
@@ -128,7 +129,7 @@ class CategoryPickerSheet extends ConsumerWidget {
     bool pinned,
   ) {
     return PlayChip(
-      label: category.label,
+      label: placeCategoryLabel(context.l10n, category),
       icon: placeResultIcon(category.id),
       selected: pinned,
       onTap: () => _search(context, ref, category),
@@ -151,8 +152,12 @@ class CategoryPickerSheet extends ConsumerWidget {
       PinResult.limitReached => context.l10n.pinLimitReached(
         maxPinnedCategories,
       ),
-      PinResult.pinned => context.l10n.categoryPinned(category.label),
-      PinResult.unpinned => context.l10n.categoryUnpinned(category.label),
+      PinResult.pinned => context.l10n.categoryPinned(
+        placeCategoryLabel(context.l10n, category),
+      ),
+      PinResult.unpinned => context.l10n.categoryUnpinned(
+        placeCategoryLabel(context.l10n, category),
+      ),
       PinResult.unchanged => null,
     };
     if (message != null) {

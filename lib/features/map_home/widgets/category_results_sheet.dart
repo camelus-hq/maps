@@ -6,12 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/format.dart';
 import '../../../domain/entities/lat_lon.dart';
 import '../../../domain/entities/place.dart';
+import '../../../domain/entities/place_category.dart';
 import '../../../domain/usecases/browse_category.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/home.dart';
 import '../../../state/search.dart';
 import '../../../state/settings.dart';
+import '../../common/entity_labels.dart';
 import '../../common/error_text.dart';
 import '../../common/map_sheet.dart';
 import '../../common/navigation.dart';
@@ -31,8 +33,12 @@ class CategoryResultsSheet extends ConsumerWidget {
     final String? category = ref.watch(selectedCategoryProvider);
     final SearchState search = ref.watch(searchControllerProvider);
     // A chip browse is titled by its category; a text search shown on the map
-    // ("Show on map") by its query.
-    final String title = category ?? search.query.trim();
+    // ("Show on map") by its query. The provider stores the category's English
+    // label, so resolve it to the localized one.
+    final PlaceCategory? selectedCategory = placeCategoryByLabel(category);
+    final String title = selectedCategory != null
+        ? placeCategoryLabel(context.l10n, selectedCategory)
+        : (category ?? search.query.trim());
     return MapSheet(
       initialChildSize: 0.45,
       minChildSize: 0.35,

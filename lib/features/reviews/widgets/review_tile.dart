@@ -12,6 +12,7 @@ import '../../../domain/entities/review.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/reviews.dart';
+import '../../common/entity_labels.dart';
 import '../../design/play.dart';
 import '../../social/widgets/friend_avatar.dart';
 import 'star_rating.dart';
@@ -102,7 +103,11 @@ class _ReviewTileState extends ConsumerState<ReviewTile> {
                         if (priceBand != null) ...<Widget>[
                           const SizedBox(width: AppSpacing.xs),
                           Text(
-                            priceBand.shortLabel(reviewCurrency.symbol),
+                            priceRangeShortLabel(
+                              context.l10n,
+                              priceBand,
+                              reviewCurrency.symbol,
+                            ),
                             style: PlayType.caption.copyWith(
                               color: colors.inkMuted,
                             ),

@@ -7,6 +7,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../domain/entities/cycling_options.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/route.dart';
+import '../../common/entity_labels.dart';
 import '../../design/play.dart';
 import 'route_options_common.dart';
 
@@ -46,7 +47,7 @@ class CycleOptionsPanel extends ConsumerWidget {
           label: context.l10n.cycleOptionType,
           value: options.bicycleType,
           options: BicycleType.values,
-          labelOf: (BicycleType type) => type.label,
+          labelOf: (BicycleType type) => bicycleTypeLabel(context.l10n, type),
           // Follow the new type's default cruising speed (Valhalla does the
           // same); the rider can still override it afterwards.
           onChanged: (BicycleType type) => commit(

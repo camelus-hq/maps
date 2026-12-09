@@ -14,6 +14,7 @@ import '../../../state/commands/commands_provider.dart';
 import '../../../state/saved_places.dart';
 import '../../../state/search.dart';
 import '../../../state/settings.dart';
+import '../../common/entity_labels.dart';
 import '../../common/error_text.dart';
 import '../../common/navigation.dart';
 import '../../common/place_result_icon.dart';
@@ -429,7 +430,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget _categoryTile(PlaceCategory category) {
     return PlayRow(
       icon: PlayIcons.search,
-      label: category.label,
+      label: placeCategoryLabel(context.l10n, category),
       onTap: () => unawaited(_browseCategory(category)),
     );
   }
