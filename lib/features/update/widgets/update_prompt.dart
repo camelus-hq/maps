@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/app_update.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/update.dart';
 import '../../design/play.dart';
 
@@ -140,14 +141,13 @@ class UpdatePromptSheet extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'Update available',
+                              context.l10n.updateAvailableTitle,
                               style: PlayType.subtitle.copyWith(
                                 color: colors.ink,
                               ),
                             ),
                             Text(
-                              'OpenMaps ${release.versionName} is ready to '
-                              'install',
+                              context.l10n.updateReadyBody(release.versionName),
                               style: PlayType.caption.copyWith(
                                 color: colors.inkMuted,
                               ),
@@ -165,7 +165,7 @@ class UpdatePromptSheet extends ConsumerWidget {
                             vertical: PlaySpace.xs,
                           ),
                           child: Text(
-                            'Required',
+                            context.l10n.updateRequired,
                             style: PlayType.caption.copyWith(
                               color: colors.onCoral,
                               fontWeight: FontWeight.w700,
@@ -188,7 +188,7 @@ class UpdatePromptSheet extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            "What's new",
+                            context.l10n.updateWhatsNew,
                             style: PlayType.bodyStrong.copyWith(
                               color: colors.primary,
                             ),
@@ -220,7 +220,7 @@ class UpdatePromptSheet extends ConsumerWidget {
                         ),
                         const SizedBox(height: PlaySpace.sm),
                         Text(
-                          'Downloading the update…',
+                          context.l10n.updateDownloading,
                           style: PlayType.body.copyWith(color: colors.ink),
                         ),
                       ],
@@ -251,7 +251,7 @@ class UpdatePromptSheet extends ConsumerWidget {
                     children: <Widget>[
                       if (!update.isMandatory)
                         PlayButton(
-                          label: 'Later',
+                          label: context.l10n.updateLater,
                           variant: PlayButtonVariant.ghost,
                           onPressed: update.installing
                               ? null
@@ -263,7 +263,9 @@ class UpdatePromptSheet extends ConsumerWidget {
                         ),
                       const SizedBox(width: PlaySpace.sm),
                       PlayButton(
-                        label: update.installing ? 'Installing…' : 'Update',
+                        label: update.installing
+                            ? context.l10n.updateInstalling
+                            : context.l10n.settingsUpdate,
                         onPressed: update.installing
                             ? null
                             : () => unawaited(

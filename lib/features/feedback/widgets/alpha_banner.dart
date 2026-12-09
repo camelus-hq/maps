@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/app_update.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/update.dart';
 
@@ -59,7 +60,7 @@ class AlphaBanner extends ConsumerWidget {
     final String message = alphaBannerLabel(version);
     return Semantics(
       button: true,
-      label: 'Send alpha feedback',
+      label: context.l10n.sendAlphaFeedback,
       child: SizedBox(
         width: _bannerExtent,
         height: _bannerExtent,

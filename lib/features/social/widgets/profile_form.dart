@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../domain/entities/user_profile.dart';
+import '../../../l10n/l10n.dart';
 import '../../design/play.dart';
 import 'profile_avatar_field.dart';
 
@@ -114,7 +115,7 @@ class _ProfileFormState extends State<ProfileForm> {
           if (mounted) {
             setState(() {
               _busy = false;
-              _error = 'Could not read that image. Try another one.';
+              _error = context.l10n.couldNotReadImageRetry;
             });
           }
           return;
@@ -141,7 +142,7 @@ class _ProfileFormState extends State<ProfileForm> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Could not save your profile. Try again.');
+        setState(() => _error = context.l10n.couldNotSaveProfile);
       }
     } finally {
       if (mounted) {
@@ -167,20 +168,20 @@ class _ProfileFormState extends State<ProfileForm> {
       key: const ValueKey<String>('profileFormFields'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _label(context, 'Name'),
+        _label(context, context.l10n.profileNameLabel),
         const SizedBox(height: PlaySpace.xs),
         PlayTextField(
           controller: _name,
-          hint: 'Your name',
+          hint: context.l10n.profileNameHint,
           maxLength: UserProfile.maxNameLength,
           textCapitalization: TextCapitalization.words,
         ),
         const SizedBox(height: PlaySpace.md),
-        _label(context, 'Bio'),
+        _label(context, context.l10n.profileBioLabel),
         const SizedBox(height: PlaySpace.xs),
         PlayTextField(
           controller: _about,
-          hint: 'A few words about you',
+          hint: context.l10n.profileBioHint,
           maxLines: 4,
           minLines: 3,
           maxLength: UserProfile.maxAboutLength,
@@ -278,8 +279,7 @@ class _PublicNotice extends StatelessWidget {
           const SizedBox(width: PlaySpace.sm),
           Expanded(
             child: Text(
-              'Your name, bio and picture are public. Anyone can see them, and '
-              'other apps may copy them — so do not put anything private here.',
+              context.l10n.profileFormPublicNotice,
               style: PlayType.caption.copyWith(color: colors.inkMuted),
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../domain/entities/user_relay_lists.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/social.dart';
 import '../../design/play.dart';
 import '../widgets/relays_form.dart';
@@ -32,7 +33,7 @@ class _EditRelaysScreenState extends ConsumerState<EditRelaysScreen> {
     final AsyncValue<UserRelays> relays = ref.watch(relaysControllerProvider);
     return PlayScaffold(
       appBar: PlayAppBar(
-        title: 'Relays',
+        title: context.l10n.relaysTitle,
         onBackFallback: () => context.go('/'),
       ),
       child: relays.when(
@@ -42,10 +43,7 @@ class _EditRelaysScreenState extends ConsumerState<EditRelaysScreen> {
           padding: const EdgeInsets.all(PlaySpace.lg),
           children: <Widget>[
             Text(
-              'Relays are the servers that carry your Nostr activity. NIP-65 '
-              'relays can be used for your inbox (reading), your outbox '
-              '(publishing) or both; DM relays receive your encrypted '
-              'messages.',
+              context.l10n.relaysIntro,
               style: PlayType.body.copyWith(
                 color: PlayColors.of(context).inkMuted,
               ),
@@ -54,11 +52,11 @@ class _EditRelaysScreenState extends ConsumerState<EditRelaysScreen> {
             RelaysForm(
               key: ValueKey<UserRelays>(value),
               relays: RelaysController.withDefaults(value),
-              submitLabel: 'Save relays',
+              submitLabel: context.l10n.saveRelays,
               onSubmit: (UserRelays next) async {
                 await ref.read(relaysControllerProvider.notifier).save(next);
                 if (context.mounted) {
-                  showPlayToast(context, 'Relays saved');
+                  showPlayToast(context, context.l10n.relaysSaved);
                   context.pop();
                 }
               },
@@ -80,12 +78,12 @@ class _EditRelaysScreenState extends ConsumerState<EditRelaysScreen> {
             Icon(PlayIcons.error, color: colors.ink),
             const SizedBox(height: PlaySpace.sm),
             Text(
-              'Could not load your relays',
+              context.l10n.couldNotLoadYourRelays,
               style: PlayType.body.copyWith(color: colors.ink),
             ),
             const SizedBox(height: PlaySpace.md),
             PlayButton(
-              label: 'Retry',
+              label: context.l10n.retry,
               variant: PlayButtonVariant.ghost,
               onPressed: () =>
                   ref.read(relaysControllerProvider.notifier).refresh(),

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../domain/entities/elevation.dart';
+import '../../../l10n/l10n.dart';
 import '../../design/play.dart';
 
 /// The route's elevation profile: a distance axis on top, a grade-coloured
@@ -36,6 +37,7 @@ class CycleGradientProfile extends StatelessWidget {
         descentColor: const Color(0xFF2F7D6E),
         markerColor: colors.primary,
         markerBorder: colors.surface,
+        startLabel: context.l10n.start,
       ),
     );
   }
@@ -82,6 +84,7 @@ class _GradientPainter extends CustomPainter {
     required this.descentColor,
     required this.markerColor,
     required this.markerBorder,
+    required this.startLabel,
   });
 
   final List<ElevationPoint> points;
@@ -95,6 +98,7 @@ class _GradientPainter extends CustomPainter {
   final Color descentColor;
   final Color markerColor;
   final Color markerBorder;
+  final String startLabel;
 
   static const double _topAxis = 18;
   static const double _labelSize = 11;
@@ -201,7 +205,7 @@ class _GradientPainter extends CustomPainter {
     for (int i = 0; i < 4; i++) {
       final double fraction = i / 4;
       final String text = i == 0
-          ? 'Start'
+          ? startLabel
           : _distanceLabel(totalDistance * fraction);
       final TextPainter painter = _text(text)..layout();
       double x = left + trackWidth * fraction;
@@ -318,7 +322,8 @@ class _GradientPainter extends CustomPainter {
   bool shouldRepaint(_GradientPainter old) =>
       old.points != points ||
       old.currentDistanceMeters != currentDistanceMeters ||
-      old.gridColor != gridColor;
+      old.gridColor != gridColor ||
+      old.startLabel != startLabel;
 }
 
 @PlayPreview(name: 'CycleGradientProfile', size: Size(460, 220))

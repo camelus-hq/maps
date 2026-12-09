@@ -3,6 +3,7 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../domain/entities/transit.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../design/play.dart';
 import 'transit_common.dart';
 import 'transit_line_chip.dart';
@@ -23,12 +24,16 @@ class TransitDepartureRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final PlayColors colors = PlayColors.of(context);
-    final String status = transitDepartureStatus(departure);
+    final String status = transitDepartureStatus(departure, l10n: context.l10n);
     final bool bad = departure.cancelled;
     final DateTime when = departure.displayDeparture.toLocal();
     final DateTime now = DateTime.now();
     final bool past = when.isBefore(now);
-    final String? relative = relativeTimeLabel(when, now: now);
+    final String? relative = relativeTimeLabel(
+      when,
+      now: now,
+      l10n: context.l10n,
+    );
     final String? track = departure.displayTrack;
     final Widget content = Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -67,7 +72,7 @@ class TransitDepartureRow extends StatelessWidget {
                           status,
                           transitClock(context, when),
                           ?relative,
-                          if (track != null) 'Platform $track',
+                          if (track != null) context.l10n.platformTrack(track),
                         ].join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../domain/entities/friend.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/ports.dart';
 import '../../../state/social.dart';
@@ -22,12 +23,18 @@ class ProfileScreen extends ConsumerWidget {
     final String? pubkey = ref.watch(nostrPubkeyProvider).value;
     if (pubkey == null) {
       return PlayScaffold(
-        appBar: PlayAppBar(title: 'You', onBackFallback: () => context.go('/')),
+        appBar: PlayAppBar(
+          title: context.l10n.you,
+          onBackFallback: () => context.go('/'),
+        ),
         child: const SignInView(),
       );
     }
     return PlayScaffold(
-      appBar: PlayAppBar(title: 'You', onBackFallback: () => context.go('/')),
+      appBar: PlayAppBar(
+        title: context.l10n.you,
+        onBackFallback: () => context.go('/'),
+      ),
       child: _signedIn(context, ref, pubkey),
     );
   }
@@ -35,7 +42,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget _signedIn(BuildContext context, WidgetRef ref, String pubkey) {
     final PlayColors colors = PlayColors.of(context);
     final Friend? profile = ref.watch(myProfileProvider).value;
-    final String name = profile?.label ?? 'You';
+    final String name = profile?.label ?? context.l10n.you;
     final String npub =
         ref.read(socialServiceProvider).encodeNpub(pubkey) ?? _short(pubkey);
 
@@ -77,34 +84,32 @@ class ProfileScreen extends ConsumerWidget {
         const SizedBox(height: PlaySpace.lg),
         PlayRow(
           icon: PlayIcons.user,
-          label: 'Edit profile',
-          subtitle: 'Name, bio and picture',
+          label: context.l10n.editProfileTitle,
+          subtitle: context.l10n.profileRowSubtitle,
           onTap: () => context.push('/profile/edit'),
         ),
         const PlayDivider(),
         PlayRow(
           icon: PlayIcons.globe,
-          label: 'Relays',
-          subtitle: 'Where your notes and messages are carried',
+          label: context.l10n.relaysTitle,
+          subtitle: context.l10n.profileRelaysSubtitle,
           onTap: () => context.push('/profile/relays'),
         ),
         const PlayDivider(),
         PlayRow(
           icon: PlayIcons.friends,
-          label: 'Friends',
-          subtitle: 'See who is sharing and share your location',
+          label: context.l10n.friends,
+          subtitle: context.l10n.profileFriendsSubtitle,
           onTap: () => context.push('/friends'),
         ),
         const SizedBox(height: PlaySpace.lg),
         Text(
-          'Your profile and relay lists are public. Your live location is '
-          'gift-wrap encrypted to the friends you pick — relays never see your '
-          'coordinates, your name or who you are.',
+          context.l10n.profilePublicNotice,
           style: PlayType.caption.copyWith(color: colors.inkMuted),
         ),
         const SizedBox(height: PlaySpace.lg),
         PlayButton(
-          label: 'Sign out',
+          label: context.l10n.signOut,
           icon: PlayIcons.signOut,
           variant: PlayButtonVariant.ghost,
           onPressed: () => unawaited(_signOut(ref)),

@@ -11,6 +11,7 @@ import '../../../domain/entities/place.dart';
 import '../../../domain/entities/review.dart';
 import '../../../domain/entities/review_place.dart';
 import '../../../domain/entities/review_summary.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/ports.dart';
 import '../../../state/reviews.dart';
@@ -63,7 +64,8 @@ class _PlaceReviewsSectionState extends ConsumerState<PlaceReviewsSection> {
         final PlayColors colors = PlayColors.of(context);
         final ({IconData icon, String text}) presentation = errorPresentation(
           error is AppException ? error : null,
-          fallback: 'Could not load reviews',
+          fallback: context.l10n.couldNotLoadReviews,
+          l10n: context.l10n,
         );
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -78,7 +80,7 @@ class _PlaceReviewsSectionState extends ConsumerState<PlaceReviewsSection> {
                 ),
               ),
               PlayButton(
-                label: 'Retry',
+                label: context.l10n.retry,
                 variant: PlayButtonVariant.ghost,
                 size: PlayButtonSize.sm,
                 onPressed: () => ref.invalidate(placeReviewsProvider(placeKey)),
@@ -101,13 +103,13 @@ class _PlaceReviewsSectionState extends ConsumerState<PlaceReviewsSection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'No reviews yet',
+              context.l10n.noReviewsYet,
               style: PlayType.body.copyWith(color: colors.ink),
             ),
             if (widget.writeButtonWhenEmpty) ...<Widget>[
               const SizedBox(height: AppSpacing.sm),
               PlayButton(
-                label: 'Be the first to review',
+                label: context.l10n.beFirstToReview,
                 icon: PlayIcons.review,
                 variant: PlayButtonVariant.ghost,
                 size: PlayButtonSize.sm,
@@ -137,14 +139,14 @@ class _PlaceReviewsSectionState extends ConsumerState<PlaceReviewsSection> {
             if (widget.showTitle)
               Expanded(
                 child: Text(
-                  'Reviews',
+                  context.l10n.tabReviews,
                   style: PlayType.title.copyWith(color: colors.ink),
                 ),
               )
             else
               const Spacer(),
             PlayButton(
-              label: 'Write a review',
+              label: context.l10n.writeReview,
               icon: PlayIcons.review,
               variant: PlayButtonVariant.ghost,
               size: PlayButtonSize.sm,
@@ -176,14 +178,16 @@ class _PlaceReviewsSectionState extends ConsumerState<PlaceReviewsSection> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
             child: Text(
-              'No reviews from friends yet',
+              context.l10n.noFriendReviewsYet,
               style: PlayType.body.copyWith(color: colors.ink),
             ),
           ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Review average ${summary.stars.toStringAsFixed(1)} · '
-          '${summary.reviewCount} ${summary.reviewCount == 1 ? 'review' : 'reviews'}',
+          context.l10n.reviewAverageLabel(
+            summary.stars.toStringAsFixed(1),
+            context.l10n.reviewsCount(summary.reviewCount),
+          ),
           style: PlayType.caption.copyWith(color: colors.inkMuted),
         ),
       ],
@@ -290,16 +294,14 @@ class _FriendBanner extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     friendsOnly
-                        ? 'Showing your friends’ reviews'
-                        : 'Recommended by your friends',
+                        ? context.l10n.friendReviewsShowing
+                        : context.l10n.friendReviewsRecommended,
                     style: PlayType.bodyStrong.copyWith(
                       color: colors.onPrimarySoft,
                     ),
                   ),
                   Text(
-                    friends == 1
-                        ? '1 friend has reviewed this place'
-                        : '$friends friends have reviewed this place',
+                    context.l10n.friendsReviewedPlace(friends),
                     style: PlayType.caption.copyWith(
                       color: colors.onPrimarySoft,
                     ),

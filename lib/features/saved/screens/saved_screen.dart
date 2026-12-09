@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/place.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/place.dart';
 import '../../../state/usecases.dart';
 import '../../common/navigation.dart';
@@ -17,19 +18,19 @@ class SavedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<List<Place>> saved = ref.watch(bookmarksProvider);
     return PlayScaffold(
-      appBar: const PlayAppBar(title: 'Saved'),
+      appBar: PlayAppBar(title: context.l10n.savedPlacesTitle),
       child: saved.when(
         loading: () => const Center(child: PlaySpinner()),
         error: (Object error, StackTrace stack) => _Message(
           icon: PlayIcons.error,
-          text: 'Could not load saved places',
+          text: context.l10n.couldNotLoadSavedPlaces,
           onRetry: () => ref.invalidate(bookmarksProvider),
         ),
         data: (List<Place> places) {
           if (places.isEmpty) {
-            return const _Message(
+            return _Message(
               icon: PlayIcons.saved,
-              text: 'No saved places yet',
+              text: context.l10n.noSavedPlaces,
             );
           }
           return ListView.separated(
@@ -54,7 +55,7 @@ class SavedScreen extends ConsumerWidget {
                   icon: PlayIcons.close,
                   variant: PlayIconButtonVariant.plain,
                   size: 40,
-                  semanticLabel: 'Remove',
+                  semanticLabel: context.l10n.remove,
                   onPressed: () => unawaited(_remove(ref, place)),
                 ),
               );
@@ -99,7 +100,7 @@ class _Message extends StatelessWidget {
           if (retry != null) ...<Widget>[
             const SizedBox(height: PlaySpace.lg),
             PlayButton(
-              label: 'Retry',
+              label: context.l10n.retry,
               icon: PlayIcons.refresh,
               variant: PlayButtonVariant.ghost,
               onPressed: retry,

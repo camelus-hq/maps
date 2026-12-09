@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/utils/opening_hours.dart';
+import '../../../l10n/l10n.dart';
 import '../../design/play.dart';
 
 /// The Overview tab's general opening hours: the whole week, with today's row
@@ -36,14 +37,19 @@ class PlaceWeeklyHours extends StatelessWidget {
             Icon(PlayIcons.clock, size: 20, color: colors.inkMuted),
             const SizedBox(width: PlaySpace.md),
             Text(
-              'Opening hours',
+              context.l10n.placeOpeningHours,
               style: PlayType.bodyStrong.copyWith(color: colors.ink),
             ),
           ],
         ),
         const SizedBox(height: PlaySpace.xs),
         if (days.every((OpeningDay day) => day.isAllDay))
-          _row(context, 'Every day', 'Open 24 hours', highlighted: true)
+          _row(
+            context,
+            context.l10n.placeEveryDay,
+            context.l10n.placeOpen24Hours,
+            highlighted: true,
+          )
         else
           for (final OpeningDay day in days)
             _row(

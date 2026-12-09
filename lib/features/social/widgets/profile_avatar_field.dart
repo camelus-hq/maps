@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../design/play.dart';
 
 /// A picked, not-yet-published profile picture: the source bytes, its MIME
@@ -196,13 +197,13 @@ class _ProfileAvatarFieldState extends State<ProfileAvatarField> {
         bytes = await file.readAsBytes();
       } catch (_) {
         if (mounted) {
-          showPlayToast(context, 'Could not read that image');
+          showPlayToast(context, context.l10n.couldNotReadImage);
         }
         return;
       }
       if (bytes.isEmpty) {
         if (mounted) {
-          showPlayToast(context, 'Could not read that image');
+          showPlayToast(context, context.l10n.couldNotReadImage);
         }
         return;
       }
@@ -218,7 +219,7 @@ class _ProfileAvatarFieldState extends State<ProfileAvatarField> {
         }
       } catch (_) {
         if (mounted) {
-          showPlayToast(context, 'That image format is not supported');
+          showPlayToast(context, context.l10n.imageFormatNotSupported);
         }
         return;
       }
@@ -237,7 +238,7 @@ class _ProfileAvatarFieldState extends State<ProfileAvatarField> {
       }
     } catch (_) {
       if (mounted) {
-        showPlayToast(context, 'Could not open the photo picker');
+        showPlayToast(context, context.l10n.couldNotOpenPhotoPicker);
       }
     } finally {
       if (mounted) {
@@ -321,10 +322,10 @@ class _ProfileAvatarFieldState extends State<ProfileAvatarField> {
         Center(
           child: Text(
             draft != null
-                ? 'Drag to move, slide to zoom'
+                ? context.l10n.avatarDragToMove
                 : (widget.imageUrl ?? '').isNotEmpty
-                ? 'Tap a picture to change it'
-                : 'Add a profile picture',
+                ? context.l10n.avatarTapToChange
+                : context.l10n.avatarAddPicture,
             style: PlayType.caption.copyWith(color: colors.inkMuted),
           ),
         ),
@@ -365,8 +366,10 @@ class _ProfileAvatarFieldState extends State<ProfileAvatarField> {
           children: <Widget>[
             PlayButton(
               label: _picking
-                  ? 'Opening…'
-                  : (hasPicture ? 'Change photo' : 'Choose photo'),
+                  ? context.l10n.avatarOpening
+                  : (hasPicture
+                        ? context.l10n.avatarChangePhoto
+                        : context.l10n.avatarChoosePhoto),
               icon: PlayIcons.photo,
               variant: PlayButtonVariant.ghost,
               size: PlayButtonSize.sm,
@@ -375,7 +378,7 @@ class _ProfileAvatarFieldState extends State<ProfileAvatarField> {
             if (hasPicture) ...<Widget>[
               const SizedBox(width: PlaySpace.sm),
               PlayButton(
-                label: 'Remove',
+                label: context.l10n.remove,
                 icon: PlayIcons.close,
                 variant: PlayButtonVariant.ghost,
                 size: PlayButtonSize.sm,

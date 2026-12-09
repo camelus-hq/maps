@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../domain/entities/user_profile.dart';
 import '../../../domain/entities/user_relay_lists.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/ports.dart';
 import '../../../state/social.dart';
 import '../../design/play.dart';
@@ -72,7 +73,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'Could not create an identity. Try again.';
+          _error = context.l10n.signUpCreateFailed;
         });
       }
     }
@@ -103,8 +104,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     final PlayColors colors = PlayColors.of(context);
     return PlayScaffold(
       appBar: PlayAppBar(
-        title: 'Create your identity',
-        subtitle: _step < 3 ? 'Step ${_step + 1} of 3' : null,
+        title: context.l10n.signUpTitle,
+        subtitle: _step < 3 ? context.l10n.signUpStep(_step + 1) : null,
         onBackFallback: () => context.go('/'),
       ),
       child: Column(
@@ -145,19 +146,17 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       children: <Widget>[
         if (_nsec == null) ...<Widget>[
           Text(
-            'Create a new Nostr identity',
+            context.l10n.signUpIdentityTitle,
             style: PlayType.headline.copyWith(color: colors.ink),
           ),
           const SizedBox(height: PlaySpace.sm),
           Text(
-            'We generate a key pair on this device. Your public key lets '
-            'people find you; your private key (nsec) is how you sign in — '
-            'nobody else should ever see it.',
+            context.l10n.signUpIdentityBody,
             style: PlayType.body.copyWith(color: colors.inkMuted),
           ),
           const SizedBox(height: PlaySpace.xl),
           PlayButton(
-            label: 'Create my identity',
+            label: context.l10n.signUpCreateMyIdentity,
             icon: PlayIcons.add,
             size: PlayButtonSize.lg,
             expand: true,
@@ -165,21 +164,19 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           ),
         ] else ...<Widget>[
           Text(
-            'Save your private key',
+            context.l10n.signUpSaveKeyTitle,
             style: PlayType.headline.copyWith(color: colors.ink),
           ),
           const SizedBox(height: PlaySpace.sm),
           Text(
-            'This is the only time we show it. Store it somewhere safe — with '
-            'it anyone can control your identity, and without it you cannot '
-            'sign back in.',
+            context.l10n.signUpSaveKeyBody,
             style: PlayType.body.copyWith(color: colors.inkMuted),
           ),
           const SizedBox(height: PlaySpace.lg),
           _SecretCard(nsec: _nsec!),
           const SizedBox(height: PlaySpace.xl),
           PlayButton(
-            label: 'I saved my key — continue',
+            label: context.l10n.signUpSavedKeyContinue,
             icon: PlayIcons.arrowRight,
             size: PlayButtonSize.lg,
             expand: true,
@@ -213,13 +210,12 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Your profile',
+                context.l10n.signUpProfileTitle,
                 style: PlayType.headline.copyWith(color: colors.ink),
               ),
               const SizedBox(height: PlaySpace.sm),
               Text(
-                'Add a name, a short bio and a picture so friends recognise '
-                'you. You can change all of this later.',
+                context.l10n.signUpProfileBody,
                 style: PlayType.body.copyWith(color: colors.inkMuted),
               ),
             ],
@@ -230,7 +226,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             profile:
                 ref.read(profileControllerProvider).value ??
                 const UserProfile(),
-            submitLabel: 'Save and continue',
+            submitLabel: context.l10n.signUpSaveAndContinue,
             onSubmit: _saveProfile,
           ),
         ),
@@ -238,7 +234,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           padding: const EdgeInsets.all(PlaySpace.sm),
           child: Center(
             child: PlayButton(
-              label: 'Skip for now',
+              label: context.l10n.signUpSkip,
               variant: PlayButtonVariant.ghost,
               size: PlayButtonSize.sm,
               onPressed: () => setState(() => _step = 2),
@@ -254,25 +250,24 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       padding: const EdgeInsets.all(PlaySpace.lg),
       children: <Widget>[
         Text(
-          'Your relays',
+          context.l10n.signUpRelaysTitle,
           style: PlayType.headline.copyWith(color: colors.ink),
         ),
         const SizedBox(height: PlaySpace.sm),
         Text(
-          'Relays are the servers that carry your notes and messages. We have '
-          'filled in a good default for both lists; change them any time.',
+          context.l10n.signUpRelaysBody,
           style: PlayType.body.copyWith(color: colors.inkMuted),
         ),
         const SizedBox(height: PlaySpace.xl),
         RelaysForm(
           relays: _relays,
-          submitLabel: 'Finish',
+          submitLabel: context.l10n.signUpFinish,
           onSubmit: _saveRelays,
         ),
         const SizedBox(height: PlaySpace.sm),
         Center(
           child: PlayButton(
-            label: 'Set up later',
+            label: context.l10n.signUpSetUpLater,
             variant: PlayButtonVariant.ghost,
             size: PlayButtonSize.sm,
             onPressed: () => setState(() => _step = 3),
@@ -290,20 +285,19 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         Icon(PlayIcons.check, size: 56, color: colors.primary),
         const SizedBox(height: PlaySpace.md),
         Text(
-          'You are all set',
+          context.l10n.signUpDoneTitle,
           textAlign: TextAlign.center,
           style: PlayType.headline.copyWith(color: colors.ink),
         ),
         const SizedBox(height: PlaySpace.sm),
         Text(
-          'Your identity is ready. Find friends, share your live location and '
-          'explore the map.',
+          context.l10n.signUpDoneBody,
           textAlign: TextAlign.center,
           style: PlayType.body.copyWith(color: colors.inkMuted),
         ),
         const SizedBox(height: PlaySpace.xl),
         PlayButton(
-          label: 'Go to my profile',
+          label: context.l10n.signUpGoToProfile,
           icon: PlayIcons.arrowRight,
           size: PlayButtonSize.lg,
           expand: true,
@@ -376,7 +370,7 @@ class _SecretCardState extends State<_SecretCard> {
               Icon(PlayIcons.lock, size: 18, color: colors.coral),
               const SizedBox(width: PlaySpace.sm),
               Text(
-                'Private key (nsec)',
+                context.l10n.signUpPrivateKeyTitle,
                 style: PlayType.bodyStrong.copyWith(color: colors.ink),
               ),
               const Spacer(),
@@ -386,8 +380,8 @@ class _SecretCardState extends State<_SecretCard> {
                 size: 40,
                 iconSize: 20,
                 semanticLabel: _visible
-                    ? 'Hide private key'
-                    : 'Show private key',
+                    ? context.l10n.signUpHidePrivateKey
+                    : context.l10n.signUpShowPrivateKey,
                 onPressed: () => setState(() => _visible = !_visible),
               ),
             ],
@@ -407,7 +401,7 @@ class _SecretCardState extends State<_SecretCard> {
           Align(
             alignment: Alignment.centerLeft,
             child: PlayButton(
-              label: 'Copy key',
+              label: context.l10n.signUpCopyKey,
               icon: PlayIcons.copy,
               variant: PlayButtonVariant.ghost,
               size: PlayButtonSize.sm,
@@ -423,7 +417,7 @@ class _SecretCardState extends State<_SecretCard> {
     try {
       await Clipboard.setData(ClipboardData(text: value));
       if (context.mounted) {
-        showPlayToast(context, 'Private key copied');
+        showPlayToast(context, context.l10n.signUpPrivateKeyCopied);
       }
     } catch (_) {
       // Clipboard is unavailable in some environments.

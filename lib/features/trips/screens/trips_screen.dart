@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/utils/format.dart';
 import '../../../domain/entities/travel_mode.dart';
 import '../../../domain/entities/trip.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/settings.dart';
 import '../../../state/trips.dart';
@@ -52,7 +53,7 @@ class TripsScreen extends ConsumerWidget {
                   icon: PlayIcons.close,
                   variant: PlayIconButtonVariant.plain,
                   size: 40,
-                  semanticLabel: 'Delete trip',
+                  semanticLabel: context.l10n.tripDelete,
                   onPressed: () => unawaited(
                     ref.read(recentTripsProvider.notifier).delete(trip.id),
                   ),
@@ -61,7 +62,7 @@ class TripsScreen extends ConsumerWidget {
             },
           );
     return PlayScaffold(
-      appBar: const PlayAppBar(title: 'Recent trips'),
+      appBar: PlayAppBar(title: context.l10n.recentTrips),
       child: Column(
         children: <Widget>[
           if (recordingOff) const _RecordingOffBanner(),
@@ -107,10 +108,8 @@ class _Empty extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: PlaySpace.xl),
             child: Text(
               recordingOff
-                  ? 'No trips recorded yet. Turn recording on to save the '
-                        'routes you navigate.'
-                  : 'No trips yet. Start navigation and your route is recorded '
-                        'here.',
+                  ? context.l10n.tripsEmptyRecordingOff
+                  : context.l10n.tripsEmpty,
               textAlign: TextAlign.center,
               style: PlayType.body.copyWith(color: colors.inkMuted),
             ),
@@ -149,7 +148,7 @@ class _RecordingOffBanner extends ConsumerWidget {
                 const SizedBox(width: PlaySpace.sm),
                 Expanded(
                   child: Text(
-                    'Trip recording is off',
+                    context.l10n.tripsRecordingOffTitle,
                     style: PlayType.title.copyWith(color: colors.ink),
                   ),
                 ),
@@ -157,15 +156,14 @@ class _RecordingOffBanner extends ConsumerWidget {
             ),
             const SizedBox(height: PlaySpace.xs),
             Text(
-              'New trips are not saved. Turn recording back on to keep the '
-              'routes you navigate.',
+              context.l10n.tripsRecordingOffBody,
               style: PlayType.body.copyWith(color: colors.inkMuted),
             ),
             const SizedBox(height: PlaySpace.md),
             Align(
               alignment: Alignment.centerLeft,
               child: PlayButton(
-                label: 'Turn on trip recording',
+                label: context.l10n.tripsRecordingEnable,
                 icon: PlayIcons.navigation,
                 size: PlayButtonSize.sm,
                 onPressed: () => unawaited(

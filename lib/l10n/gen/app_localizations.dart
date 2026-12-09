@@ -1485,6 +1485,2202 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hours not listed'**
   String get hoursNotListed;
+
+  /// No description provided for @addFriendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friend'**
+  String get addFriendTitle;
+
+  /// No description provided for @addFriendTabMyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'My code'**
+  String get addFriendTabMyCode;
+
+  /// No description provided for @addFriendTabScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get addFriendTabScan;
+
+  /// No description provided for @addFriendSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to show your code'**
+  String get addFriendSignInTitle;
+
+  /// No description provided for @addFriendSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends add you by scanning your Nostr public key.'**
+  String get addFriendSignInBody;
+
+  /// No description provided for @signInWithNostr.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Nostr'**
+  String get signInWithNostr;
+
+  /// No description provided for @addFriendScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Let a friend scan this to add you'**
+  String get addFriendScanHint;
+
+  /// No description provided for @addFriendPublicKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR PUBLIC KEY'**
+  String get addFriendPublicKeyLabel;
+
+  /// No description provided for @addFriendCopyKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy my public key'**
+  String get addFriendCopyKey;
+
+  /// No description provided for @addFriendPublicKeyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your public key — it is safe to share. Your private key never leaves this device.'**
+  String get addFriendPublicKeyNotice;
+
+  /// No description provided for @addFriendPublicKeyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Public key copied'**
+  String get addFriendPublicKeyCopied;
+
+  /// No description provided for @addFriendCameraHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at your friend\'s Nostr public key (npub) QR code, or paste the key below.'**
+  String get addFriendCameraHint;
+
+  /// No description provided for @addFriendKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'npub or hex public key'**
+  String get addFriendKeyHint;
+
+  /// No description provided for @addFriendAddThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this friend'**
+  String get addFriendAddThis;
+
+  /// No description provided for @addFriendErrorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan or paste a Nostr public key.'**
+  String get addFriendErrorEmpty;
+
+  /// No description provided for @addFriendErrorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a Nostr public key (npub… or 64 hex characters).'**
+  String get addFriendErrorInvalid;
+
+  /// No description provided for @addFriendAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend added'**
+  String get addFriendAdded;
+
+  /// No description provided for @addFriendCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable'**
+  String get addFriendCameraUnavailable;
+
+  /// No description provided for @addFriendCameraUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no usable camera. Paste the npub below instead.'**
+  String get addFriendCameraUnavailableBody;
+
+  /// No description provided for @editProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfileTitle;
+
+  /// No description provided for @saveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save profile'**
+  String get saveProfile;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved'**
+  String get profileSaved;
+
+  /// No description provided for @couldNotLoadYourProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your profile'**
+  String get couldNotLoadYourProfile;
+
+  /// No description provided for @relaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Relays'**
+  String get relaysTitle;
+
+  /// No description provided for @relaysIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Relays are the servers that carry your Nostr activity. NIP-65 relays can be used for your inbox (reading), your outbox (publishing) or both; DM relays receive your encrypted messages.'**
+  String get relaysIntro;
+
+  /// No description provided for @saveRelays.
+  ///
+  /// In en, this message translates to:
+  /// **'Save relays'**
+  String get saveRelays;
+
+  /// No description provided for @relaysSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Relays saved'**
+  String get relaysSaved;
+
+  /// No description provided for @couldNotLoadYourRelays.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your relays'**
+  String get couldNotLoadYourRelays;
+
+  /// No description provided for @friendUpdatedJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated just now'**
+  String get friendUpdatedJustNow;
+
+  /// No description provided for @friendNotSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sharing right now'**
+  String get friendNotSharing;
+
+  /// No description provided for @friendDistanceAway.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} away'**
+  String friendDistanceAway(String distance);
+
+  /// No description provided for @friendAboutMinWalk.
+  ///
+  /// In en, this message translates to:
+  /// **' · About {minutes} min walk'**
+  String friendAboutMinWalk(int minutes);
+
+  /// No description provided for @friendSharingUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing until {time}'**
+  String friendSharingUntil(String time);
+
+  /// No description provided for @friendMinLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 min left} other{{minutes} min left}}'**
+  String friendMinLeft(int minutes);
+
+  /// No description provided for @friendMessageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Message {name}'**
+  String friendMessageName(String name);
+
+  /// No description provided for @friendMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages are sent as private (gift-wrapped) Nostr direct messages.'**
+  String get friendMessageHint;
+
+  /// No description provided for @friendStoppedSharingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This friend has stopped sharing'**
+  String get friendStoppedSharingTitle;
+
+  /// No description provided for @friendStoppedSharingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Their location is no longer visible.'**
+  String get friendStoppedSharingBody;
+
+  /// No description provided for @friendLiveLocationCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Live location'**
+  String get friendLiveLocationCategory;
+
+  /// No description provided for @friendMessageSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Message sent to {name}'**
+  String friendMessageSent(String name);
+
+  /// No description provided for @live.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get live;
+
+  /// No description provided for @friendMessageFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message'**
+  String get friendMessageFieldHint;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @manageFriendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage friends'**
+  String get manageFriendsTitle;
+
+  /// No description provided for @shareLiveLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Share live location'**
+  String get shareLiveLocation;
+
+  /// No description provided for @friendsSignedOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See where your friends are'**
+  String get friendsSignedOutTitle;
+
+  /// No description provided for @friendsSignedOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Nostr to follow your friends and share your live location with them.'**
+  String get friendsSignedOutBody;
+
+  /// No description provided for @couldNotLoadYourFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your friends'**
+  String get couldNotLoadYourFriends;
+
+  /// No description provided for @friendsSectionLiveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE NOW'**
+  String get friendsSectionLiveNow;
+
+  /// No description provided for @friendsSectionAll.
+  ///
+  /// In en, this message translates to:
+  /// **'ALL FRIENDS'**
+  String get friendsSectionAll;
+
+  /// No description provided for @noFriendsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet'**
+  String get noFriendsYet;
+
+  /// No description provided for @friendsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add people to your \"friends\" list to share your live location with them.'**
+  String get friendsEmptyBody;
+
+  /// No description provided for @addFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friends'**
+  String get addFriends;
+
+  /// No description provided for @friendLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend'**
+  String get friendLabel;
+
+  /// No description provided for @friendsLiveDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Live · {distance} away'**
+  String friendsLiveDistance(String distance);
+
+  /// No description provided for @friendsNotSharingName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not sharing right now'**
+  String friendsNotSharingName(String name);
+
+  /// No description provided for @following.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get following;
+
+  /// No description provided for @manageFriendsSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Nostr to manage your friends.'**
+  String get manageFriendsSignIn;
+
+  /// No description provided for @manageFriendsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add people from the people you follow, or scan their npub QR code. Only these people can see your live location.'**
+  String get manageFriendsEmptyBody;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @manageFriendsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {name}'**
+  String manageFriendsRemoved(String name);
+
+  /// No description provided for @manageFriendsRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String manageFriendsRemoveConfirm(String name);
+
+  /// No description provided for @manageFriendsRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will no longer be able to see your live location.'**
+  String get manageFriendsRemoveBody;
+
+  /// No description provided for @couldNotLoadFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load who you follow'**
+  String get couldNotLoadFollowing;
+
+  /// No description provided for @followingFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter people you follow'**
+  String get followingFilterHint;
+
+  /// No description provided for @followingEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not follow anyone yet'**
+  String get followingEmptyTitle;
+
+  /// No description provided for @followingNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get followingNoMatches;
+
+  /// No description provided for @followingEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow people on Nostr first, then add them here.'**
+  String get followingEmptyBody;
+
+  /// No description provided for @followingNoMatchesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different name or key.'**
+  String get followingNoMatchesBody;
+
+  /// No description provided for @followingAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get followingAdded;
+
+  /// No description provided for @followingAddedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {name}'**
+  String followingAddedName(String name);
+
+  /// No description provided for @manageFriendsPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this list. It is stored encrypted in your own Nostr set, so relays never learn who your friends are.'**
+  String get manageFriendsPrivacyNote;
+
+  /// No description provided for @profileRowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, bio and picture'**
+  String get profileRowSubtitle;
+
+  /// No description provided for @profileRelaysSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where your notes and messages are carried'**
+  String get profileRelaysSubtitle;
+
+  /// No description provided for @profileFriendsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See who is sharing and share your location'**
+  String get profileFriendsSubtitle;
+
+  /// No description provided for @profilePublicNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile and relay lists are public. Your live location is gift-wrap encrypted to the friends you pick — relays never see your coordinates, your name or who you are.'**
+  String get profilePublicNotice;
+
+  /// No description provided for @shareLiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let friends find you'**
+  String get shareLiveTitle;
+
+  /// No description provided for @shareLiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You choose who sees it and for how long.'**
+  String get shareLiveSubtitle;
+
+  /// No description provided for @shareLiveWithLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SHARE WITH'**
+  String get shareLiveWithLabel;
+
+  /// No description provided for @shareLiveDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'FOR HOW LONG?'**
+  String get shareLiveDurationLabel;
+
+  /// No description provided for @shareLiveStopAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing will stop automatically at {time}.'**
+  String shareLiveStopAt(String time);
+
+  /// No description provided for @shareLiveStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get shareLiveStop;
+
+  /// No description provided for @shareLiveNoneSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'None selected'**
+  String get shareLiveNoneSelected;
+
+  /// No description provided for @shareLiveSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String shareLiveSelectedCount(int count);
+
+  /// No description provided for @shareLiveSelectFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Select friends to share with'**
+  String get shareLiveSelectFriends;
+
+  /// No description provided for @shareLiveWithFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Share live with 1 friend} other{Share live with {count} friends}}'**
+  String shareLiveWithFriends(int count);
+
+  /// No description provided for @checkConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get checkConnection;
+
+  /// No description provided for @shareLiveNoFriendsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add people to your friends list to share your location with them.'**
+  String get shareLiveNoFriendsBody;
+
+  /// No description provided for @shareLiveSharingWithYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing live with you'**
+  String get shareLiveSharingWithYou;
+
+  /// No description provided for @shareLiveNobodyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody yet'**
+  String get shareLiveNobodyYet;
+
+  /// No description provided for @shareLiveOnlyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name}'**
+  String shareLiveOnlyName(String name);
+
+  /// No description provided for @shareLiveNameAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String shareLiveNameAnd(String first, String second);
+
+  /// No description provided for @shareLiveOnlyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {names} and {count} more'**
+  String shareLiveOnlyMore(String names, int count);
+
+  /// No description provided for @shareLiveWhoCanSee.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} can see your location'**
+  String shareLiveWhoCanSee(String who);
+
+  /// No description provided for @shareLivePrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The share is gift-wrap encrypted to each friend, and your friends list is private. Anyone you do not select cannot see it.'**
+  String get shareLivePrivacyNote;
+
+  /// No description provided for @shareLiveSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to share your location'**
+  String get shareLiveSignInTitle;
+
+  /// No description provided for @shareLiveSignInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Live location is shared with friends over Nostr, encrypted to each of them.'**
+  String get shareLiveSignInBody;
+
+  /// No description provided for @shareLiveStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'You are sharing your live location'**
+  String get shareLiveStarted;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signInFailedDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in. Try again.'**
+  String get signInFailedDefault;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Nostr'**
+  String get signInTitle;
+
+  /// No description provided for @signInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A Nostr identity lets you share your live location with friends, encrypted to each of them.'**
+  String get signInBody;
+
+  /// No description provided for @signInSignerAppLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SIGNER APP'**
+  String get signInSignerAppLabel;
+
+  /// No description provided for @signInWithSignerApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with a signer app'**
+  String get signInWithSignerApp;
+
+  /// No description provided for @signInSignerAppHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Approves a sign-in request in an installed Nostr signer app (for example Amber) — your key never enters Maps.'**
+  String get signInSignerAppHint;
+
+  /// No description provided for @signInBunkerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'BUNKER'**
+  String get signInBunkerLabel;
+
+  /// No description provided for @signInWithBunker.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with a bunker'**
+  String get signInWithBunker;
+
+  /// No description provided for @signInPrivateKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PRIVATE KEY'**
+  String get signInPrivateKeyLabel;
+
+  /// No description provided for @signInPrivateKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'nsec… or 64-character hex key'**
+  String get signInPrivateKeyHint;
+
+  /// No description provided for @signInWithPrivateKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with a private key'**
+  String get signInWithPrivateKey;
+
+  /// No description provided for @signInPrivateKeyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your private key never leaves this device. Only paste it into apps you trust.'**
+  String get signInPrivateKeyNotice;
+
+  /// No description provided for @signInNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Nostr?'**
+  String get signInNewTitle;
+
+  /// No description provided for @signInNewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new identity — we generate the keys and walk you through your profile and relays.'**
+  String get signInNewBody;
+
+  /// No description provided for @signInCreateIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new identity'**
+  String get signInCreateIdentity;
+
+  /// No description provided for @signInApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the connection'**
+  String get signInApproveTitle;
+
+  /// No description provided for @signInOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open link'**
+  String get signInOpenLink;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your identity'**
+  String get signUpTitle;
+
+  /// No description provided for @signUpStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 3'**
+  String signUpStep(int step);
+
+  /// No description provided for @signUpCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create an identity. Try again.'**
+  String get signUpCreateFailed;
+
+  /// No description provided for @signUpIdentityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new Nostr identity'**
+  String get signUpIdentityTitle;
+
+  /// No description provided for @signUpIdentityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We generate a key pair on this device. Your public key lets people find you; your private key (nsec) is how you sign in — nobody else should ever see it.'**
+  String get signUpIdentityBody;
+
+  /// No description provided for @signUpCreateMyIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Create my identity'**
+  String get signUpCreateMyIdentity;
+
+  /// No description provided for @signUpSaveKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your private key'**
+  String get signUpSaveKeyTitle;
+
+  /// No description provided for @signUpSaveKeyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the only time we show it. Store it somewhere safe — with it anyone can control your identity, and without it you cannot sign back in.'**
+  String get signUpSaveKeyBody;
+
+  /// No description provided for @signUpSavedKeyContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'I saved my key — continue'**
+  String get signUpSavedKeyContinue;
+
+  /// No description provided for @signUpProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile'**
+  String get signUpProfileTitle;
+
+  /// No description provided for @signUpProfileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a name, a short bio and a picture so friends recognise you. You can change all of this later.'**
+  String get signUpProfileBody;
+
+  /// No description provided for @signUpSaveAndContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and continue'**
+  String get signUpSaveAndContinue;
+
+  /// No description provided for @signUpSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get signUpSkip;
+
+  /// No description provided for @signUpRelaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your relays'**
+  String get signUpRelaysTitle;
+
+  /// No description provided for @signUpRelaysBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Relays are the servers that carry your notes and messages. We have filled in a good default for both lists; change them any time.'**
+  String get signUpRelaysBody;
+
+  /// No description provided for @signUpFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get signUpFinish;
+
+  /// No description provided for @signUpSetUpLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up later'**
+  String get signUpSetUpLater;
+
+  /// No description provided for @signUpDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are all set'**
+  String get signUpDoneTitle;
+
+  /// No description provided for @signUpDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your identity is ready. Find friends, share your live location and explore the map.'**
+  String get signUpDoneBody;
+
+  /// No description provided for @signUpGoToProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to my profile'**
+  String get signUpGoToProfile;
+
+  /// No description provided for @signUpPrivateKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private key (nsec)'**
+  String get signUpPrivateKeyTitle;
+
+  /// No description provided for @signUpHidePrivateKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide private key'**
+  String get signUpHidePrivateKey;
+
+  /// No description provided for @signUpShowPrivateKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Show private key'**
+  String get signUpShowPrivateKey;
+
+  /// No description provided for @signUpCopyKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy key'**
+  String get signUpCopyKey;
+
+  /// No description provided for @signUpPrivateKeyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Private key copied'**
+  String get signUpPrivateKeyCopied;
+
+  /// No description provided for @friendsLiveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend live} other{{count} friends live}}'**
+  String friendsLiveCount(int count);
+
+  /// No description provided for @friendsNoOneSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'No friend is sharing right now'**
+  String get friendsNoOneSharing;
+
+  /// No description provided for @liveShareFriendCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend} other{{count} friends}}'**
+  String liveShareFriendCount(int count);
+
+  /// No description provided for @liveShareVisibleTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to {friends} until {time} ({left} left)'**
+  String liveShareVisibleTo(String friends, String time, String left);
+
+  /// No description provided for @liveShareChooseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who sees it and for how long.'**
+  String get liveShareChooseSubtitle;
+
+  /// No description provided for @liveShareActiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing your live location'**
+  String get liveShareActiveTitle;
+
+  /// No description provided for @liveShareOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your live location is off'**
+  String get liveShareOffTitle;
+
+  /// No description provided for @liveShareStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get liveShareStop;
+
+  /// No description provided for @liveShareShareLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Share live'**
+  String get liveShareShareLive;
+
+  /// No description provided for @couldNotReadImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read that image'**
+  String get couldNotReadImage;
+
+  /// No description provided for @imageFormatNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'That image format is not supported'**
+  String get imageFormatNotSupported;
+
+  /// No description provided for @couldNotOpenPhotoPicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the photo picker'**
+  String get couldNotOpenPhotoPicker;
+
+  /// No description provided for @avatarDragToMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move, slide to zoom'**
+  String get avatarDragToMove;
+
+  /// No description provided for @avatarTapToChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a picture to change it'**
+  String get avatarTapToChange;
+
+  /// No description provided for @avatarAddPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a profile picture'**
+  String get avatarAddPicture;
+
+  /// No description provided for @avatarOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening…'**
+  String get avatarOpening;
+
+  /// No description provided for @avatarChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get avatarChangePhoto;
+
+  /// No description provided for @avatarChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get avatarChoosePhoto;
+
+  /// No description provided for @couldNotReadImageRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read that image. Try another one.'**
+  String get couldNotReadImageRetry;
+
+  /// No description provided for @couldNotSaveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your profile. Try again.'**
+  String get couldNotSaveProfile;
+
+  /// No description provided for @profileNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get profileNameLabel;
+
+  /// No description provided for @profileNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get profileNameHint;
+
+  /// No description provided for @profileBioLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get profileBioLabel;
+
+  /// No description provided for @profileBioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A few words about you'**
+  String get profileBioHint;
+
+  /// No description provided for @profileFormPublicNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, bio and picture are public. Anyone can see them, and other apps may copy them — so do not put anything private here.'**
+  String get profileFormPublicNotice;
+
+  /// No description provided for @qrNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'No code to show yet'**
+  String get qrNoCode;
+
+  /// No description provided for @relaysKeepOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one relay.'**
+  String get relaysKeepOne;
+
+  /// No description provided for @couldNotSaveRelays.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your relays. Try again.'**
+  String get couldNotSaveRelays;
+
+  /// No description provided for @relaysNip65Title.
+  ///
+  /// In en, this message translates to:
+  /// **'NIP-65 relays'**
+  String get relaysNip65Title;
+
+  /// No description provided for @relaysNip65Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you publish and read notes. Mark each one as your inbox (reading), your outbox (publishing) or both.'**
+  String get relaysNip65Body;
+
+  /// No description provided for @relayMarkerBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get relayMarkerBoth;
+
+  /// No description provided for @relayMarkerInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get relayMarkerInbox;
+
+  /// No description provided for @relayMarkerOutbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbox'**
+  String get relayMarkerOutbox;
+
+  /// No description provided for @relaysDmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct message relays'**
+  String get relaysDmTitle;
+
+  /// No description provided for @relaysDmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Where friends send you encrypted (NIP-17) messages and live locations.'**
+  String get relaysDmBody;
+
+  /// No description provided for @relaysPublicNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your relay lists are public. Anyone can see which relays you use — that is normal and how the network finds you.'**
+  String get relaysPublicNotice;
+
+  /// No description provided for @relayErrorEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a relay URL.'**
+  String get relayErrorEnter;
+
+  /// No description provided for @relayErrorScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'A relay URL starts with wss:// or ws://'**
+  String get relayErrorScheme;
+
+  /// No description provided for @relayErrorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That does not look like a valid relay URL.'**
+  String get relayErrorInvalid;
+
+  /// No description provided for @removeRelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove relay'**
+  String get removeRelay;
+
+  /// No description provided for @couldNotLoadReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load reviews'**
+  String get couldNotLoadReviews;
+
+  /// No description provided for @noReviewsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get noReviewsYet;
+
+  /// No description provided for @beFirstToReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first to review'**
+  String get beFirstToReview;
+
+  /// No description provided for @noFriendReviewsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews from friends yet'**
+  String get noFriendReviewsYet;
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
+  String reviewsCount(int count);
+
+  /// No description provided for @reviewAverageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Review average {stars} · {count}'**
+  String reviewAverageLabel(String stars, String count);
+
+  /// No description provided for @friendReviewsShowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing your friends’ reviews'**
+  String get friendReviewsShowing;
+
+  /// No description provided for @friendReviewsRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended by your friends'**
+  String get friendReviewsRecommended;
+
+  /// No description provided for @friendsReviewedPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend has reviewed this place} other{{count} friends have reviewed this place}}'**
+  String friendsReviewedPlace(int count);
+
+  /// No description provided for @helpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful'**
+  String get helpful;
+
+  /// No description provided for @shareReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Share review'**
+  String get shareReview;
+
+  /// No description provided for @reviewOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Review options'**
+  String get reviewOptions;
+
+  /// No description provided for @reviewReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks — this review was reported'**
+  String get reviewReported;
+
+  /// No description provided for @editReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit review'**
+  String get editReview;
+
+  /// No description provided for @report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get report;
+
+  /// No description provided for @reviewedByShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} reviewed this place'**
+  String reviewedByShort(String name);
+
+  /// No description provided for @reviewCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Review copied'**
+  String get reviewCopied;
+
+  /// No description provided for @reviewPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Review published'**
+  String get reviewPublished;
+
+  /// No description provided for @reviewEditAnytime.
+  ///
+  /// In en, this message translates to:
+  /// **'You can edit your review anytime.'**
+  String get reviewEditAnytime;
+
+  /// No description provided for @reviewHowWasVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your visit?'**
+  String get reviewHowWasVisit;
+
+  /// No description provided for @reviewOutOfFive.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars} out of 5'**
+  String reviewOutOfFive(int stars);
+
+  /// No description provided for @reviewPricePerPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per person'**
+  String get reviewPricePerPerson;
+
+  /// No description provided for @reviewYourReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Your review'**
+  String get reviewYourReview;
+
+  /// No description provided for @reviewPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Share details of your own experience at this place'**
+  String get reviewPlaceholder;
+
+  /// No description provided for @reviewAddPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get reviewAddPhotos;
+
+  /// No description provided for @reviewRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get reviewRemovePhoto;
+
+  /// No description provided for @reviewVisibilityFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with friends'**
+  String get reviewVisibilityFriends;
+
+  /// No description provided for @reviewVisibilityPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public review'**
+  String get reviewVisibilityPublic;
+
+  /// No description provided for @reviewVisibilityFriendsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your friends can see this review.'**
+  String get reviewVisibilityFriendsBody;
+
+  /// No description provided for @reviewVisibilityPublicBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can see this review.'**
+  String get reviewVisibilityPublicBody;
+
+  /// No description provided for @reviewChoosePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a price range to publish.'**
+  String get reviewChoosePrice;
+
+  /// No description provided for @reviewFriendsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends-only reviews are not available yet.'**
+  String get reviewFriendsUnavailable;
+
+  /// No description provided for @reviewPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish review'**
+  String get reviewPublish;
+
+  /// No description provided for @couldNotReadPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read that photo'**
+  String get couldNotReadPhoto;
+
+  /// No description provided for @reviewRatingPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get reviewRatingPoor;
+
+  /// No description provided for @reviewRatingFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get reviewRatingFair;
+
+  /// No description provided for @reviewRatingGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get reviewRatingGood;
+
+  /// No description provided for @reviewRatingGreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Great'**
+  String get reviewRatingGreat;
+
+  /// No description provided for @reviewRatingExcellent.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get reviewRatingExcellent;
+
+  /// No description provided for @feedbackThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks! Your feedback was sent.'**
+  String get feedbackThanks;
+
+  /// No description provided for @feedbackSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get feedbackSend;
+
+  /// No description provided for @feedbackIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report goes straight to the OpenMaps team end-to-end encrypted. Please describe your issue and add a user story.\n\n'**
+  String get feedbackIntro;
+
+  /// No description provided for @feedbackExamplePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Example user story: '**
+  String get feedbackExamplePrefix;
+
+  /// No description provided for @feedbackExampleAsA.
+  ///
+  /// In en, this message translates to:
+  /// **'“As a '**
+  String get feedbackExampleAsA;
+
+  /// No description provided for @feedbackExampleUser.
+  ///
+  /// In en, this message translates to:
+  /// **'user'**
+  String get feedbackExampleUser;
+
+  /// No description provided for @feedbackExampleWant.
+  ///
+  /// In en, this message translates to:
+  /// **', I want to be able to '**
+  String get feedbackExampleWant;
+
+  /// No description provided for @feedbackExampleSeeLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'see my location on the map'**
+  String get feedbackExampleSeeLocation;
+
+  /// No description provided for @feedbackExampleSoThat.
+  ///
+  /// In en, this message translates to:
+  /// **' so that I can '**
+  String get feedbackExampleSoThat;
+
+  /// No description provided for @feedbackExampleNavigate.
+  ///
+  /// In en, this message translates to:
+  /// **'navigate easily'**
+  String get feedbackExampleNavigate;
+
+  /// No description provided for @feedbackExampleEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'.”'**
+  String get feedbackExampleEnd;
+
+  /// No description provided for @feedbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?\nWhat did you expect?\nUser Story'**
+  String get feedbackHint;
+
+  /// No description provided for @feedbackNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback isn\'t set up in this build — no recipient key was configured.'**
+  String get feedbackNotConfigured;
+
+  /// No description provided for @feedbackAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not signed in, so this report is sent from an anonymous identity.'**
+  String get feedbackAnonymous;
+
+  /// No description provided for @feedbackSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get feedbackSending;
+
+  /// No description provided for @feedbackScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot'**
+  String get feedbackScreenshot;
+
+  /// No description provided for @sendAlphaFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Send alpha feedback'**
+  String get sendAlphaFeedback;
+
+  /// No description provided for @tripDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get tripDetailTitle;
+
+  /// No description provided for @tripDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get tripDuration;
+
+  /// No description provided for @tripRecordedPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded points'**
+  String get tripRecordedPoints;
+
+  /// No description provided for @tripExportGpx.
+  ///
+  /// In en, this message translates to:
+  /// **'Export GPX'**
+  String get tripExportGpx;
+
+  /// No description provided for @tripDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete trip'**
+  String get tripDelete;
+
+  /// No description provided for @tripGpxExported.
+  ///
+  /// In en, this message translates to:
+  /// **'GPX exported to {path}'**
+  String tripGpxExported(String path);
+
+  /// No description provided for @tripGpxClipboardFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to the clipboard (file export unavailable)'**
+  String get tripGpxClipboardFallback;
+
+  /// No description provided for @tripGpxCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'GPX copied to the clipboard'**
+  String get tripGpxCopied;
+
+  /// No description provided for @tripMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This trip is no longer available'**
+  String get tripMissing;
+
+  /// No description provided for @tripsEmptyRecordingOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips recorded yet. Turn recording on to save the routes you navigate.'**
+  String get tripsEmptyRecordingOff;
+
+  /// No description provided for @tripsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips yet. Start navigation and your route is recorded here.'**
+  String get tripsEmpty;
+
+  /// No description provided for @tripsRecordingOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip recording is off'**
+  String get tripsRecordingOffTitle;
+
+  /// No description provided for @tripsRecordingOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New trips are not saved. Turn recording back on to keep the routes you navigate.'**
+  String get tripsRecordingOffBody;
+
+  /// No description provided for @tripsRecordingEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on trip recording'**
+  String get tripsRecordingEnable;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenMaps {version} is ready to install'**
+  String updateReadyBody(String version);
+
+  /// No description provided for @updateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get updateRequired;
+
+  /// No description provided for @updateWhatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get updateWhatsNew;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the update…'**
+  String get updateDownloading;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing…'**
+  String get updateInstalling;
+
+  /// No description provided for @resetToDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to defaults'**
+  String get resetToDefaults;
+
+  /// No description provided for @cycleOptionBike.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike'**
+  String get cycleOptionBike;
+
+  /// No description provided for @cycleOptionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get cycleOptionType;
+
+  /// No description provided for @cycleOptionHills.
+  ///
+  /// In en, this message translates to:
+  /// **'Hills'**
+  String get cycleOptionHills;
+
+  /// No description provided for @weightAvoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid'**
+  String get weightAvoid;
+
+  /// No description provided for @weightPrefer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer'**
+  String get weightPrefer;
+
+  /// No description provided for @cycleOptionAvoidBadSurfaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid bad surfaces'**
+  String get cycleOptionAvoidBadSurfaces;
+
+  /// No description provided for @cycleOptionRoads.
+  ///
+  /// In en, this message translates to:
+  /// **'Roads'**
+  String get cycleOptionRoads;
+
+  /// No description provided for @weightPaths.
+  ///
+  /// In en, this message translates to:
+  /// **'Paths'**
+  String get weightPaths;
+
+  /// No description provided for @cycleOptionSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get cycleOptionSpeed;
+
+  /// No description provided for @cycleOptionAvoidEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid edges'**
+  String get cycleOptionAvoidEdges;
+
+  /// No description provided for @cycleOptionAvoidEdgesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip dead-end roads'**
+  String get cycleOptionAvoidEdgesSubtitle;
+
+  /// No description provided for @walkOptionWalking.
+  ///
+  /// In en, this message translates to:
+  /// **'Walking'**
+  String get walkOptionWalking;
+
+  /// No description provided for @walkOptionSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Walking Speed'**
+  String get walkOptionSpeed;
+
+  /// No description provided for @walkOptionLit.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Lit Streets'**
+  String get walkOptionLit;
+
+  /// No description provided for @walkOptionHills.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Hills'**
+  String get walkOptionHills;
+
+  /// No description provided for @walkOptionMaxHiking.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum Hiking Difficulty'**
+  String get walkOptionMaxHiking;
+
+  /// No description provided for @walkOptionPedestrianType.
+  ///
+  /// In en, this message translates to:
+  /// **'Pedestrian Type'**
+  String get walkOptionPedestrianType;
+
+  /// No description provided for @walkTooltipSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets the ETA, not the route. Default 5.1 km/h; wheelchair 4.0.'**
+  String get walkTooltipSpeed;
+
+  /// No description provided for @walkTooltipLit.
+  ///
+  /// In en, this message translates to:
+  /// **'After-dark preference. 0 ignores lighting; 1 avoids unlit streets.'**
+  String get walkTooltipLit;
+
+  /// No description provided for @walkTooltipHills.
+  ///
+  /// In en, this message translates to:
+  /// **'Climb preference. 0 avoids hills; 1 takes the shorter hilly path.'**
+  String get walkTooltipHills;
+
+  /// No description provided for @walkTooltipHiking.
+  ///
+  /// In en, this message translates to:
+  /// **'Roughest OSM trail grade allowed (sac_scale 0–6); 5 = demanding hiking.'**
+  String get walkTooltipHiking;
+
+  /// No description provided for @walkTooltipType.
+  ///
+  /// In en, this message translates to:
+  /// **'Routing profile: Foot, Wheelchair (step-free, slower) or Blind (extra crossing cues).'**
+  String get walkTooltipType;
+
+  /// No description provided for @walkWillingness.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} willingness'**
+  String walkWillingness(String value);
+
+  /// No description provided for @walkDifficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} difficulty'**
+  String walkDifficulty(String value);
+
+  /// No description provided for @minutesEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min early'**
+  String minutesEarly(int minutes);
+
+  /// No description provided for @minutesLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min late'**
+  String minutesLate(int minutes);
+
+  /// No description provided for @transitCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get transitCancelled;
+
+  /// No description provided for @transitOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get transitOnTime;
+
+  /// No description provided for @transitScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get transitScheduled;
+
+  /// No description provided for @transitNow.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get transitNow;
+
+  /// No description provided for @transitMinAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min ago'**
+  String transitMinAgo(int minutes);
+
+  /// No description provided for @transitInMin.
+  ///
+  /// In en, this message translates to:
+  /// **'in {minutes} min'**
+  String transitInMin(int minutes);
+
+  /// No description provided for @transitLeaveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave now'**
+  String get transitLeaveNow;
+
+  /// No description provided for @transitDepartAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Depart at'**
+  String get transitDepartAt;
+
+  /// No description provided for @transitArriveBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrive by'**
+  String get transitArriveBy;
+
+  /// No description provided for @transitChooseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time'**
+  String get transitChooseTime;
+
+  /// No description provided for @transitPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get transitPreviousMonth;
+
+  /// No description provided for @transitNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get transitNextMonth;
+
+  /// No description provided for @transitSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get transitSet;
+
+  /// No description provided for @transitTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get transitTime;
+
+  /// No description provided for @transitEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get transitEarlier;
+
+  /// No description provided for @transitLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get transitLater;
+
+  /// No description provided for @transitPrefer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer'**
+  String get transitPrefer;
+
+  /// No description provided for @transitRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get transitRoute;
+
+  /// No description provided for @transitFewerTransfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer transfers'**
+  String get transitFewerTransfers;
+
+  /// No description provided for @transitLessWalking.
+  ///
+  /// In en, this message translates to:
+  /// **'Less walking'**
+  String get transitLessWalking;
+
+  /// No description provided for @transitBikeToStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike to stop'**
+  String get transitBikeToStop;
+
+  /// No description provided for @transitBikeFromStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike from stop'**
+  String get transitBikeFromStop;
+
+  /// No description provided for @transitMaxBikeToStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Max bike time to stop'**
+  String get transitMaxBikeToStop;
+
+  /// No description provided for @transitMaxBikeFromStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Max bike time from stop'**
+  String get transitMaxBikeFromStop;
+
+  /// No description provided for @transitMaxBikeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The longest you will bike to or from a transit stop. Longer lets the planner pick a farther stop.'**
+  String get transitMaxBikeBody;
+
+  /// No description provided for @transitUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to'**
+  String get transitUpTo;
+
+  /// No description provided for @transitMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String transitMinutes(int minutes);
+
+  /// No description provided for @transitLessTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Less time'**
+  String get transitLessTime;
+
+  /// No description provided for @transitMoreTime.
+  ///
+  /// In en, this message translates to:
+  /// **'More time'**
+  String get transitMoreTime;
+
+  /// No description provided for @couldNotFindJourney.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find a journey'**
+  String get couldNotFindJourney;
+
+  /// No description provided for @noJourneysFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No journeys found for this time.'**
+  String get noJourneysFound;
+
+  /// No description provided for @transitDeparturesFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {stop}'**
+  String transitDeparturesFrom(String stop);
+
+  /// No description provided for @couldNotLoadDepartures.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load departures'**
+  String get couldNotLoadDepartures;
+
+  /// No description provided for @noMoreDepartures.
+  ///
+  /// In en, this message translates to:
+  /// **'No more departures today'**
+  String get noMoreDepartures;
+
+  /// No description provided for @transitDeparting.
+  ///
+  /// In en, this message translates to:
+  /// **'Departing'**
+  String get transitDeparting;
+
+  /// No description provided for @transitDeparts.
+  ///
+  /// In en, this message translates to:
+  /// **'Departs {time}'**
+  String transitDeparts(String time);
+
+  /// No description provided for @transitWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait {duration}'**
+  String transitWait(String duration);
+
+  /// No description provided for @transitToHeadsign.
+  ///
+  /// In en, this message translates to:
+  /// **'to {headsign}'**
+  String transitToHeadsign(String headsign);
+
+  /// No description provided for @transitStopsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stop} other{{count} stops}}'**
+  String transitStopsCount(int count);
+
+  /// No description provided for @transitCurrentPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Current position'**
+  String get transitCurrentPosition;
+
+  /// No description provided for @platformTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform {track}'**
+  String platformTrack(String track);
+
+  /// No description provided for @transitToDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'to {destination}'**
+  String transitToDestination(String destination);
+
+  /// No description provided for @noDeparturesForStop.
+  ///
+  /// In en, this message translates to:
+  /// **'No departures found for this stop'**
+  String get noDeparturesForStop;
+
+  /// No description provided for @earlierDepartures.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier departures'**
+  String get earlierDepartures;
+
+  /// No description provided for @laterDepartures.
+  ///
+  /// In en, this message translates to:
+  /// **'Later departures'**
+  String get laterDepartures;
+
+  /// No description provided for @backToDepartures.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to departures'**
+  String get backToDepartures;
+
+  /// No description provided for @couldNotLoadTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the train'**
+  String get couldNotLoadTrain;
+
+  /// No description provided for @transitMonthJanuary.
+  ///
+  /// In en, this message translates to:
+  /// **'January'**
+  String get transitMonthJanuary;
+
+  /// No description provided for @transitMonthFebruary.
+  ///
+  /// In en, this message translates to:
+  /// **'February'**
+  String get transitMonthFebruary;
+
+  /// No description provided for @transitMonthMarch.
+  ///
+  /// In en, this message translates to:
+  /// **'March'**
+  String get transitMonthMarch;
+
+  /// No description provided for @transitMonthApril.
+  ///
+  /// In en, this message translates to:
+  /// **'April'**
+  String get transitMonthApril;
+
+  /// No description provided for @transitMonthMay.
+  ///
+  /// In en, this message translates to:
+  /// **'May'**
+  String get transitMonthMay;
+
+  /// No description provided for @transitMonthJune.
+  ///
+  /// In en, this message translates to:
+  /// **'June'**
+  String get transitMonthJune;
+
+  /// No description provided for @transitMonthJuly.
+  ///
+  /// In en, this message translates to:
+  /// **'July'**
+  String get transitMonthJuly;
+
+  /// No description provided for @transitMonthAugust.
+  ///
+  /// In en, this message translates to:
+  /// **'August'**
+  String get transitMonthAugust;
+
+  /// No description provided for @transitMonthSeptember.
+  ///
+  /// In en, this message translates to:
+  /// **'September'**
+  String get transitMonthSeptember;
+
+  /// No description provided for @transitMonthOctober.
+  ///
+  /// In en, this message translates to:
+  /// **'October'**
+  String get transitMonthOctober;
+
+  /// No description provided for @transitMonthNovember.
+  ///
+  /// In en, this message translates to:
+  /// **'November'**
+  String get transitMonthNovember;
+
+  /// No description provided for @transitMonthDecember.
+  ///
+  /// In en, this message translates to:
+  /// **'December'**
+  String get transitMonthDecember;
+
+  /// No description provided for @transitWeekdayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'M'**
+  String get transitWeekdayMon;
+
+  /// No description provided for @transitWeekdayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'T'**
+  String get transitWeekdayTue;
+
+  /// No description provided for @transitWeekdayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get transitWeekdayWed;
+
+  /// No description provided for @transitWeekdayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'T'**
+  String get transitWeekdayThu;
+
+  /// No description provided for @transitWeekdayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'F'**
+  String get transitWeekdayFri;
+
+  /// No description provided for @transitWeekdaySat.
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get transitWeekdaySat;
+
+  /// No description provided for @transitWeekdaySun.
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get transitWeekdaySun;
+
+  /// No description provided for @placeOpeningHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hours'**
+  String get placeOpeningHours;
+
+  /// No description provided for @placeEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get placeEveryDay;
+
+  /// No description provided for @placeOpen24Hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Open 24 hours'**
+  String get placeOpen24Hours;
+
+  /// No description provided for @photosEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos yet'**
+  String get photosEmpty;
+
+  /// No description provided for @photoFromOsm.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo from OpenStreetMap'**
+  String get photoFromOsm;
+
+  /// No description provided for @photoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo unavailable'**
+  String get photoUnavailable;
+
+  /// No description provided for @osmTagsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenStreetMap tags ({count})'**
+  String osmTagsTitle(int count);
+
+  /// No description provided for @paymentSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get paymentSection;
+
+  /// No description provided for @paymentNotListed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment options not listed'**
+  String get paymentNotListed;
+
+  /// No description provided for @paymentNotAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted: {methods}'**
+  String paymentNotAccepted(String methods);
+
+  /// No description provided for @paymentCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get paymentCards;
+
+  /// No description provided for @paymentCreditCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit cards'**
+  String get paymentCreditCards;
+
+  /// No description provided for @paymentDebitCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit cards'**
+  String get paymentDebitCards;
+
+  /// No description provided for @paymentOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (only)'**
+  String paymentOnly(String name);
 }
 
 class _AppLocalizationsDelegate

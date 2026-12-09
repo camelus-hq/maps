@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/format.dart';
 import '../../../../domain/entities/transit.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../state/commands/commands_provider.dart';
 import '../../../../state/route.dart';
 import '../../../../state/settings.dart';
@@ -35,11 +36,13 @@ class TransitJourneyDetail extends ConsumerWidget {
     final RouteState routeState = ref.watch(routeControllerProvider);
     final List<TransitLeg> rides = itinerary.rides;
     final String originName =
-        routeState.origin?.name ?? itinerary.originStop?.name ?? 'Start';
+        routeState.origin?.name ??
+        itinerary.originStop?.name ??
+        context.l10n.start;
     final String destinationName =
         routeState.destination?.name ??
         itinerary.destinationStop?.name ??
-        'Destination';
+        context.l10n.destination;
     return Column(
       children: <Widget>[
         Expanded(
@@ -79,7 +82,7 @@ class TransitJourneyDetail extends ConsumerWidget {
                     icon: PlayIcons.close,
                     variant: PlayIconButtonVariant.plain,
                     size: 40,
-                    semanticLabel: 'Close',
+                    semanticLabel: context.l10n.close,
                     onPressed: () => unawaited(
                       ref
                           .read(commandRegistryProvider)
@@ -149,7 +152,7 @@ class _DetailFooter extends ConsumerWidget {
         child: Row(
           children: <Widget>[
             PlayButton(
-              label: 'Start',
+              label: context.l10n.start,
               icon: PlayIcons.navigation,
               onPressed: () => unawaited(
                 ref

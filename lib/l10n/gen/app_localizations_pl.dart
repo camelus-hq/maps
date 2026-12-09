@@ -787,4 +787,1316 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get hoursNotListed => 'Godziny niepodane';
+
+  @override
+  String get addFriendTitle => 'Dodaj znajomego';
+
+  @override
+  String get addFriendTabMyCode => 'Mój kod';
+
+  @override
+  String get addFriendTabScan => 'Skanuj';
+
+  @override
+  String get addFriendSignInTitle => 'Zaloguj się, aby pokazać swój kod';
+
+  @override
+  String get addFriendSignInBody =>
+      'Znajomi dodają Cię, skanując Twój klucz publiczny Nostr.';
+
+  @override
+  String get signInWithNostr => 'Zaloguj się przez Nostr';
+
+  @override
+  String get addFriendScanHint =>
+      'Pozwól znajomemu zeskanować to, aby Cię dodać';
+
+  @override
+  String get addFriendPublicKeyLabel => 'TWÓJ KLUCZ PUBLICZNY';
+
+  @override
+  String get addFriendCopyKey => 'Kopiuj mój klucz publiczny';
+
+  @override
+  String get addFriendPublicKeyNotice =>
+      'To jest Twój klucz publiczny — można go bezpiecznie udostępniać. Twój klucz prywatny nigdy nie opuszcza tego urządzenia.';
+
+  @override
+  String get addFriendPublicKeyCopied => 'Skopiowano klucz publiczny';
+
+  @override
+  String get addFriendCameraHint =>
+      'Skieruj aparat na kod QR klucza publicznego Nostr (npub) znajomego lub wklej klucz poniżej.';
+
+  @override
+  String get addFriendKeyHint => 'npub lub klucz publiczny w zapisie hex';
+
+  @override
+  String get addFriendAddThis => 'Dodaj tego znajomego';
+
+  @override
+  String get addFriendErrorEmpty => 'Zeskanuj lub wklej klucz publiczny Nostr.';
+
+  @override
+  String get addFriendErrorInvalid =>
+      'To nie jest klucz publiczny Nostr (npub… lub 64 znaki hex).';
+
+  @override
+  String get addFriendAdded => 'Dodano znajomego';
+
+  @override
+  String get addFriendCameraUnavailable => 'Aparat niedostępny';
+
+  @override
+  String get addFriendCameraUnavailableBody =>
+      'To urządzenie nie ma działającego aparatu. Zamiast tego wklej npub poniżej.';
+
+  @override
+  String get editProfileTitle => 'Edytuj profil';
+
+  @override
+  String get saveProfile => 'Zapisz profil';
+
+  @override
+  String get profileSaved => 'Zapisano profil';
+
+  @override
+  String get couldNotLoadYourProfile => 'Nie udało się wczytać Twojego profilu';
+
+  @override
+  String get relaysTitle => 'Przekaźniki';
+
+  @override
+  String get relaysIntro =>
+      'Przekaźniki to serwery przenoszące Twoją aktywność w Nostrze. Przekaźniki NIP-65 mogą służyć do skrzynki odbiorczej (odczyt), nadawczej (publikowanie) lub obu; przekaźniki DM odbierają Twoje zaszyfrowane wiadomości.';
+
+  @override
+  String get saveRelays => 'Zapisz przekaźniki';
+
+  @override
+  String get relaysSaved => 'Zapisano przekaźniki';
+
+  @override
+  String get couldNotLoadYourRelays =>
+      'Nie udało się wczytać Twoich przekaźników';
+
+  @override
+  String get friendUpdatedJustNow => 'Zaktualizowano przed chwilą';
+
+  @override
+  String get friendNotSharing => 'Obecnie nie udostępnia';
+
+  @override
+  String friendDistanceAway(String distance) {
+    return '$distance stąd';
+  }
+
+  @override
+  String friendAboutMinWalk(int minutes) {
+    return ' · około $minutes min pieszo';
+  }
+
+  @override
+  String friendSharingUntil(String time) {
+    return 'Udostępnia do $time';
+  }
+
+  @override
+  String friendMinLeft(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'pozostało $minutes min',
+      many: 'pozostało $minutes min',
+      few: 'pozostały $minutes min',
+      one: 'pozostała 1 min',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String friendMessageName(String name) {
+    return 'Wiadomość do $name';
+  }
+
+  @override
+  String get friendMessageHint =>
+      'Wiadomości są wysyłane jako prywatne (gift-wrapped) wiadomości bezpośrednie Nostr.';
+
+  @override
+  String get friendStoppedSharingTitle => 'Ten znajomy przestał udostępniać';
+
+  @override
+  String get friendStoppedSharingBody =>
+      'Jego lokalizacja nie jest już widoczna.';
+
+  @override
+  String get friendLiveLocationCategory => 'Lokalizacja na żywo';
+
+  @override
+  String friendMessageSent(String name) {
+    return 'Wysłano wiadomość do $name';
+  }
+
+  @override
+  String get live => 'Na żywo';
+
+  @override
+  String get friendMessageFieldHint => 'Napisz wiadomość';
+
+  @override
+  String get cancel => 'Anuluj';
+
+  @override
+  String get send => 'Wyślij';
+
+  @override
+  String get manageFriendsTitle => 'Zarządzaj znajomymi';
+
+  @override
+  String get shareLiveLocation => 'Udostępnij lokalizację na żywo';
+
+  @override
+  String get friendsSignedOutTitle => 'Zobacz, gdzie są Twoi znajomi';
+
+  @override
+  String get friendsSignedOutBody =>
+      'Zaloguj się przez Nostr, aby obserwować znajomych i udostępniać im swoją lokalizację na żywo.';
+
+  @override
+  String get couldNotLoadYourFriends =>
+      'Nie udało się wczytać Twoich znajomych';
+
+  @override
+  String get friendsSectionLiveNow => 'TERAZ NA ŻYWO';
+
+  @override
+  String get friendsSectionAll => 'WSZYSCY ZNAJOMI';
+
+  @override
+  String get noFriendsYet => 'Brak znajomych';
+
+  @override
+  String get friendsEmptyBody =>
+      'Dodaj osoby do listy \"znajomi\", aby udostępniać im swoją lokalizację na żywo.';
+
+  @override
+  String get addFriends => 'Dodaj znajomych';
+
+  @override
+  String get friendLabel => 'Znajomy';
+
+  @override
+  String friendsLiveDistance(String distance) {
+    return 'Na żywo · $distance stąd';
+  }
+
+  @override
+  String friendsNotSharingName(String name) {
+    return '$name obecnie nie udostępnia';
+  }
+
+  @override
+  String get following => 'Obserwowani';
+
+  @override
+  String get manageFriendsSignIn =>
+      'Zaloguj się przez Nostr, aby zarządzać znajomymi.';
+
+  @override
+  String get manageFriendsEmptyBody =>
+      'Dodaj osoby spośród obserwowanych lub zeskanuj ich kod QR npub. Tylko te osoby widzą Twoją lokalizację na żywo.';
+
+  @override
+  String get remove => 'Usuń';
+
+  @override
+  String manageFriendsRemoved(String name) {
+    return 'Usunięto $name';
+  }
+
+  @override
+  String manageFriendsRemoveConfirm(String name) {
+    return 'Usunąć $name?';
+  }
+
+  @override
+  String get manageFriendsRemoveBody =>
+      'Ta osoba nie będzie już widzieć Twojej lokalizacji na żywo.';
+
+  @override
+  String get couldNotLoadFollowing => 'Nie udało się wczytać obserwowanych';
+
+  @override
+  String get followingFilterHint => 'Filtruj obserwowane osoby';
+
+  @override
+  String get followingEmptyTitle => 'Nikogo jeszcze nie obserwujesz';
+
+  @override
+  String get followingNoMatches => 'Brak dopasowań';
+
+  @override
+  String get followingEmptyBody =>
+      'Najpierw obserwuj osoby w Nostrze, potem dodaj je tutaj.';
+
+  @override
+  String get followingNoMatchesBody => 'Spróbuj innej nazwy lub klucza.';
+
+  @override
+  String get followingAdded => 'Dodano';
+
+  @override
+  String followingAddedName(String name) {
+    return 'Dodano $name';
+  }
+
+  @override
+  String get manageFriendsPrivacyNote =>
+      'Tylko Ty widzisz tę listę. Jest przechowywana zaszyfrowana w Twoim zestawie Nostr, więc przekaźniki nigdy nie dowiedzą się, kim są Twoi znajomi.';
+
+  @override
+  String get profileRowSubtitle => 'Imię, opis i zdjęcie';
+
+  @override
+  String get profileRelaysSubtitle =>
+      'Gdzie trafiają Twoje notatki i wiadomości';
+
+  @override
+  String get profileFriendsSubtitle =>
+      'Zobacz, kto udostępnia, i udostępnij swoją lokalizację';
+
+  @override
+  String get profilePublicNotice =>
+      'Twój profil i listy przekaźników są publiczne. Twoja lokalizacja na żywo jest szyfrowana metodą gift-wrap tylko dla wybranych znajomych — przekaźniki nie widzą Twoich współrzędnych, imienia ani tego, kim jesteś.';
+
+  @override
+  String get shareLiveTitle => 'Pozwól znajomym Cię znaleźć';
+
+  @override
+  String get shareLiveSubtitle => 'Ty decydujesz, kto to widzi i jak długo.';
+
+  @override
+  String get shareLiveWithLabel => 'UDOSTĘPNIJ DLA';
+
+  @override
+  String get shareLiveDurationLabel => 'JAK DŁUGO?';
+
+  @override
+  String shareLiveStopAt(String time) {
+    return 'Udostępnianie zakończy się automatycznie o $time.';
+  }
+
+  @override
+  String get shareLiveStop => 'Zakończ udostępnianie';
+
+  @override
+  String get shareLiveNoneSelected => 'Nikogo nie wybrano';
+
+  @override
+  String shareLiveSelectedCount(int count) {
+    return 'Wybrano: $count';
+  }
+
+  @override
+  String get shareLiveSelectFriends => 'Wybierz znajomych do udostępnienia';
+
+  @override
+  String shareLiveWithFriends(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Udostępnij na żywo $count znajomego',
+      many: 'Udostępnij na żywo $count znajomym',
+      few: 'Udostępnij na żywo $count znajomym',
+      one: 'Udostępnij na żywo 1 znajomemu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkConnection => 'Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String get shareLiveNoFriendsBody =>
+      'Dodaj osoby do listy znajomych, aby udostępniać im swoją lokalizację.';
+
+  @override
+  String get shareLiveSharingWithYou => 'Udostępnia Ci na żywo';
+
+  @override
+  String get shareLiveNobodyYet => 'Jeszcze nikt';
+
+  @override
+  String shareLiveOnlyName(String name) {
+    return 'Tylko $name';
+  }
+
+  @override
+  String shareLiveNameAnd(String first, String second) {
+    return '$first i $second';
+  }
+
+  @override
+  String shareLiveOnlyMore(String names, int count) {
+    return 'Tylko $names i $count więcej';
+  }
+
+  @override
+  String shareLiveWhoCanSee(String who) {
+    return '$who widzi Twoją lokalizację';
+  }
+
+  @override
+  String get shareLivePrivacyNote =>
+      'Udostępnianie jest szyfrowane metodą gift-wrap dla każdego znajomego, a Twoja lista znajomych jest prywatna. Kto nie został wybrany, tego nie zobaczy.';
+
+  @override
+  String get shareLiveSignInTitle => 'Zaloguj się, aby udostępnić lokalizację';
+
+  @override
+  String get shareLiveSignInBody =>
+      'Lokalizacja na żywo jest udostępniana znajomym przez Nostr, szyfrowana dla każdego z osobna.';
+
+  @override
+  String get shareLiveStarted => 'Udostępniasz swoją lokalizację na żywo';
+
+  @override
+  String get signIn => 'Zaloguj się';
+
+  @override
+  String get signInFailedDefault =>
+      'Nie udało się zalogować. Spróbuj ponownie.';
+
+  @override
+  String get signInTitle => 'Zaloguj się do Nostra';
+
+  @override
+  String get signInBody =>
+      'Tożsamość Nostr pozwala udostępniać znajomym lokalizację na żywo, szyfrowaną dla każdego z osobna.';
+
+  @override
+  String get signInSignerAppLabel => 'APLIKACJA PODPISUJĄCA';
+
+  @override
+  String get signInWithSignerApp => 'Zaloguj się aplikacją podpisującą';
+
+  @override
+  String get signInSignerAppHint =>
+      'Zatwierdza prośbę o zalogowanie w zainstalowanej aplikacji podpisującej Nostr (na przykład Amber) — Twój klucz nigdy nie trafia do Maps.';
+
+  @override
+  String get signInBunkerLabel => 'BUNKER';
+
+  @override
+  String get signInWithBunker => 'Połącz przez bunkier';
+
+  @override
+  String get signInPrivateKeyLabel => 'KLUCZ PRYWATNY';
+
+  @override
+  String get signInPrivateKeyHint => 'nsec… lub 64-znakowy klucz hex';
+
+  @override
+  String get signInWithPrivateKey => 'Zaloguj się kluczem prywatnym';
+
+  @override
+  String get signInPrivateKeyNotice =>
+      'Twój klucz prywatny nigdy nie opuszcza tego urządzenia. Wklejaj go tylko do zaufanych aplikacji.';
+
+  @override
+  String get signInNewTitle => 'Nowy w Nostrze?';
+
+  @override
+  String get signInNewBody =>
+      'Utwórz nową tożsamość — wygenerujemy klucze i przeprowadzimy Cię przez profil i przekaźniki.';
+
+  @override
+  String get signInCreateIdentity => 'Utwórz nową tożsamość';
+
+  @override
+  String get signInApproveTitle => 'Zatwierdź połączenie';
+
+  @override
+  String get signInOpenLink => 'Otwórz link';
+
+  @override
+  String get signUpTitle => 'Utwórz swoją tożsamość';
+
+  @override
+  String signUpStep(int step) {
+    return 'Krok $step z 3';
+  }
+
+  @override
+  String get signUpCreateFailed =>
+      'Nie udało się utworzyć tożsamości. Spróbuj ponownie.';
+
+  @override
+  String get signUpIdentityTitle => 'Utwórz nową tożsamość Nostr';
+
+  @override
+  String get signUpIdentityBody =>
+      'Generujemy parę kluczy na tym urządzeniu. Twój klucz publiczny pozwala innym Cię znaleźć; kluczem prywatnym (nsec) się logujesz — nikt inny nie powinien go nigdy zobaczyć.';
+
+  @override
+  String get signUpCreateMyIdentity => 'Utwórz moją tożsamość';
+
+  @override
+  String get signUpSaveKeyTitle => 'Zapisz swój klucz prywatny';
+
+  @override
+  String get signUpSaveKeyBody =>
+      'Pokazujemy go tylko ten jeden raz. Przechowuj go w bezpiecznym miejscu — mając go, każdy może przejąć Twoją tożsamość, a bez niego nie zalogujesz się ponownie.';
+
+  @override
+  String get signUpSavedKeyContinue => 'Zapisałem klucz — kontynuuj';
+
+  @override
+  String get signUpProfileTitle => 'Twój profil';
+
+  @override
+  String get signUpProfileBody =>
+      'Dodaj imię, krótki opis i zdjęcie, aby znajomi Cię rozpoznali. Wszystko to możesz później zmienić.';
+
+  @override
+  String get signUpSaveAndContinue => 'Zapisz i kontynuuj';
+
+  @override
+  String get signUpSkip => 'Na razie pomiń';
+
+  @override
+  String get signUpRelaysTitle => 'Twoje przekaźniki';
+
+  @override
+  String get signUpRelaysBody =>
+      'Przekaźniki to serwery przenoszące Twoje notatki i wiadomości. Dla obu list wpisaliśmy dobre ustawienia domyślne; zmień je w dowolnej chwili.';
+
+  @override
+  String get signUpFinish => 'Zakończ';
+
+  @override
+  String get signUpSetUpLater => 'Skonfiguruj później';
+
+  @override
+  String get signUpDoneTitle => 'Wszystko gotowe';
+
+  @override
+  String get signUpDoneBody =>
+      'Twoja tożsamość jest gotowa. Znajdź znajomych, udostępnij lokalizację na żywo i odkrywaj mapę.';
+
+  @override
+  String get signUpGoToProfile => 'Przejdź do mojego profilu';
+
+  @override
+  String get signUpPrivateKeyTitle => 'Klucz prywatny (nsec)';
+
+  @override
+  String get signUpHidePrivateKey => 'Ukryj klucz prywatny';
+
+  @override
+  String get signUpShowPrivateKey => 'Pokaż klucz prywatny';
+
+  @override
+  String get signUpCopyKey => 'Kopiuj klucz';
+
+  @override
+  String get signUpPrivateKeyCopied => 'Skopiowano klucz prywatny';
+
+  @override
+  String friendsLiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count znajomego na żywo',
+      many: '$count znajomych na żywo',
+      few: '$count znajomych na żywo',
+      one: '1 znajomy na żywo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendsNoOneSharing => 'Żaden znajomy teraz nie udostępnia';
+
+  @override
+  String liveShareFriendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count znajomego',
+      many: '$count znajomych',
+      few: '$count znajomych',
+      one: '1 znajomy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveShareVisibleTo(String friends, String time, String left) {
+    return 'Widoczne dla $friends do $time (pozostało $left)';
+  }
+
+  @override
+  String get liveShareChooseSubtitle => 'Wybierz, kto to widzi i jak długo.';
+
+  @override
+  String get liveShareActiveTitle => 'Udostępniasz swoją lokalizację na żywo';
+
+  @override
+  String get liveShareOffTitle => 'Twoja lokalizacja na żywo jest wyłączona';
+
+  @override
+  String get liveShareStop => 'Zatrzymaj';
+
+  @override
+  String get liveShareShareLive => 'Udostępnij na żywo';
+
+  @override
+  String get couldNotReadImage => 'Nie udało się odczytać tego obrazu';
+
+  @override
+  String get imageFormatNotSupported =>
+      'Ten format obrazu nie jest obsługiwany';
+
+  @override
+  String get couldNotOpenPhotoPicker => 'Nie udało się otworzyć wyboru zdjęć';
+
+  @override
+  String get avatarDragToMove =>
+      'Przeciągnij, aby przesunąć; suń, aby przybliżyć';
+
+  @override
+  String get avatarTapToChange => 'Dotknij zdjęcia, aby je zmienić';
+
+  @override
+  String get avatarAddPicture => 'Dodaj zdjęcie profilowe';
+
+  @override
+  String get avatarOpening => 'Otwieranie…';
+
+  @override
+  String get avatarChangePhoto => 'Zmień zdjęcie';
+
+  @override
+  String get avatarChoosePhoto => 'Wybierz zdjęcie';
+
+  @override
+  String get couldNotReadImageRetry =>
+      'Nie udało się odczytać tego obrazu. Spróbuj innego.';
+
+  @override
+  String get couldNotSaveProfile =>
+      'Nie udało się zapisać profilu. Spróbuj ponownie.';
+
+  @override
+  String get profileNameLabel => 'Imię';
+
+  @override
+  String get profileNameHint => 'Twoje imię';
+
+  @override
+  String get profileBioLabel => 'Opis';
+
+  @override
+  String get profileBioHint => 'Kilka słów o Tobie';
+
+  @override
+  String get profileFormPublicNotice =>
+      'Twoje imię, opis i zdjęcie są publiczne. Każdy może je zobaczyć, a inne aplikacje mogą je skopiować — nie umieszczaj tu niczego prywatnego.';
+
+  @override
+  String get qrNoCode => 'Nie ma jeszcze kodu do pokazania';
+
+  @override
+  String get relaysKeepOne => 'Zachowaj co najmniej jeden przekaźnik.';
+
+  @override
+  String get couldNotSaveRelays =>
+      'Nie udało się zapisać przekaźników. Spróbuj ponownie.';
+
+  @override
+  String get relaysNip65Title => 'Przekaźniki NIP-65';
+
+  @override
+  String get relaysNip65Body =>
+      'Gdzie publikujesz i czytasz notatki. Oznacz każdy jako skrzynkę odbiorczą (odczyt), nadawczą (publikowanie) lub obie.';
+
+  @override
+  String get relayMarkerBoth => 'Obie';
+
+  @override
+  String get relayMarkerInbox => 'Odbiorcza';
+
+  @override
+  String get relayMarkerOutbox => 'Nadawcza';
+
+  @override
+  String get relaysDmTitle => 'Przekaźniki wiadomości bezpośrednich';
+
+  @override
+  String get relaysDmBody =>
+      'Gdzie znajomi wysyłają Ci zaszyfrowane (NIP-17) wiadomości i lokalizacje na żywo.';
+
+  @override
+  String get relaysPublicNotice =>
+      'Twoje listy przekaźników są publiczne. Każdy widzi, których przekaźników używasz — to normalne i tak odnajduje Cię sieć.';
+
+  @override
+  String get relayErrorEnter => 'Wpisz adres URL przekaźnika.';
+
+  @override
+  String get relayErrorScheme =>
+      'Adres URL przekaźnika zaczyna się od wss:// lub ws://';
+
+  @override
+  String get relayErrorInvalid =>
+      'To nie wygląda na prawidłowy adres URL przekaźnika.';
+
+  @override
+  String get removeRelay => 'Usuń przekaźnik';
+
+  @override
+  String get couldNotLoadReviews => 'Nie udało się wczytać opinii';
+
+  @override
+  String get noReviewsYet => 'Brak opinii';
+
+  @override
+  String get beFirstToReview => 'Bądź pierwszy i napisz opinię';
+
+  @override
+  String get noFriendReviewsYet => 'Brak opinii od znajomych';
+
+  @override
+  String reviewsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opinii',
+      many: '$count opinii',
+      few: '$count opinie',
+      one: '1 opinia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reviewAverageLabel(String stars, String count) {
+    return 'Średnia ocen $stars · $count';
+  }
+
+  @override
+  String get friendReviewsShowing => 'Wyświetlane opinie znajomych';
+
+  @override
+  String get friendReviewsRecommended => 'Polecane przez znajomych';
+
+  @override
+  String friendsReviewedPlace(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count znajomego oceniło to miejsce',
+      many: '$count znajomych oceniło to miejsce',
+      few: '$count znajomych oceniło to miejsce',
+      one: '1 znajomy ocenił to miejsce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get helpful => 'Pomocne';
+
+  @override
+  String get shareReview => 'Udostępnij opinię';
+
+  @override
+  String get reviewOptions => 'Opcje opinii';
+
+  @override
+  String get reviewReported => 'Dziękujemy — ta opinia została zgłoszona';
+
+  @override
+  String get editReview => 'Edytuj opinię';
+
+  @override
+  String get report => 'Zgłoś';
+
+  @override
+  String reviewedByShort(String name) {
+    return '$name ocenił to miejsce';
+  }
+
+  @override
+  String get reviewCopied => 'Skopiowano opinię';
+
+  @override
+  String get reviewPublished => 'Opinia opublikowana';
+
+  @override
+  String get reviewEditAnytime =>
+      'Możesz edytować swoją opinię w dowolnym momencie.';
+
+  @override
+  String get reviewHowWasVisit => 'Jak minęła Twoja wizyta?';
+
+  @override
+  String reviewOutOfFive(int stars) {
+    return '$stars z 5';
+  }
+
+  @override
+  String get reviewPricePerPerson => 'Cena za osobę';
+
+  @override
+  String get reviewYourReview => 'Twoja opinia';
+
+  @override
+  String get reviewPlaceholder =>
+      'Podziel się szczegółami własnych wrażeń z tego miejsca';
+
+  @override
+  String get reviewAddPhotos => 'Dodaj zdjęcia';
+
+  @override
+  String get reviewRemovePhoto => 'Usuń zdjęcie';
+
+  @override
+  String get reviewVisibilityFriends => 'Udostępnij znajomym';
+
+  @override
+  String get reviewVisibilityPublic => 'Opinia publiczna';
+
+  @override
+  String get reviewVisibilityFriendsBody =>
+      'Tylko Twoi znajomi widzą tę opinię.';
+
+  @override
+  String get reviewVisibilityPublicBody => 'Każdy może zobaczyć tę opinię.';
+
+  @override
+  String get reviewChoosePrice => 'Wybierz przedział cenowy, aby opublikować.';
+
+  @override
+  String get reviewFriendsUnavailable =>
+      'Opinie tylko dla znajomych nie są jeszcze dostępne.';
+
+  @override
+  String get reviewPublish => 'Opublikuj opinię';
+
+  @override
+  String get couldNotReadPhoto => 'Nie udało się odczytać tego zdjęcia';
+
+  @override
+  String get reviewRatingPoor => 'Słabo';
+
+  @override
+  String get reviewRatingFair => 'Przeciętnie';
+
+  @override
+  String get reviewRatingGood => 'Dobrze';
+
+  @override
+  String get reviewRatingGreat => 'Bardzo dobrze';
+
+  @override
+  String get reviewRatingExcellent => 'Doskonale';
+
+  @override
+  String get feedbackThanks => 'Dziękujemy! Twoja opinia została wysłana.';
+
+  @override
+  String get feedbackSend => 'Wyślij opinię';
+
+  @override
+  String get feedbackIntro =>
+      'Twój raport trafia bezpośrednio do zespołu OpenMaps, szyfrowany end-to-end. Opisz swój problem i dodaj historię użytkownika.\n\n';
+
+  @override
+  String get feedbackExamplePrefix => 'Przykładowa historia użytkownika: ';
+
+  @override
+  String get feedbackExampleAsA => '„Jako ';
+
+  @override
+  String get feedbackExampleUser => 'użytkownik';
+
+  @override
+  String get feedbackExampleWant => ', chcę móc ';
+
+  @override
+  String get feedbackExampleSeeLocation =>
+      'zobaczyć swoją lokalizację na mapie';
+
+  @override
+  String get feedbackExampleSoThat => ' aby móc ';
+
+  @override
+  String get feedbackExampleNavigate => 'łatwo nawigować';
+
+  @override
+  String get feedbackExampleEnd => '.”';
+
+  @override
+  String get feedbackHint =>
+      'Co się stało?\nCzego oczekiwałeś?\nHistoria użytkownika';
+
+  @override
+  String get feedbackNotConfigured =>
+      'Opinia nie jest skonfigurowana w tej kompilacji — nie ustawiono klucza odbiorcy.';
+
+  @override
+  String get feedbackAnonymous =>
+      'Nie jesteś zalogowany, więc ten raport jest wysyłany z anonimowej tożsamości.';
+
+  @override
+  String get feedbackSending => 'Wysyłanie…';
+
+  @override
+  String get feedbackScreenshot => 'Zrzut ekranu';
+
+  @override
+  String get sendAlphaFeedback => 'Wyślij opinię o wersji alpha';
+
+  @override
+  String get tripDetailTitle => 'Trasa';
+
+  @override
+  String get tripDuration => 'Czas trwania';
+
+  @override
+  String get tripRecordedPoints => 'Zarejestrowane punkty';
+
+  @override
+  String get tripExportGpx => 'Eksportuj GPX';
+
+  @override
+  String get tripDelete => 'Usuń trasę';
+
+  @override
+  String tripGpxExported(String path) {
+    return 'Wyeksportowano GPX do $path';
+  }
+
+  @override
+  String get tripGpxClipboardFallback =>
+      'Zapisano w schowku (eksport do pliku niedostępny)';
+
+  @override
+  String get tripGpxCopied => 'Skopiowano GPX do schowka';
+
+  @override
+  String get tripMissing => 'Ta trasa nie jest już dostępna';
+
+  @override
+  String get tripsEmptyRecordingOff =>
+      'Nie zarejestrowano jeszcze tras. Włącz rejestrowanie, aby zapisywać pokonywane trasy.';
+
+  @override
+  String get tripsEmpty =>
+      'Brak tras. Rozpocznij nawigację, a Twoja trasa zostanie tu zapisana.';
+
+  @override
+  String get tripsRecordingOffTitle => 'Rejestrowanie tras jest wyłączone';
+
+  @override
+  String get tripsRecordingOffBody =>
+      'Nowe trasy nie są zapisywane. Włącz ponownie rejestrowanie, aby zachować pokonywane trasy.';
+
+  @override
+  String get tripsRecordingEnable => 'Włącz rejestrowanie tras';
+
+  @override
+  String get updateAvailableTitle => 'Dostępna aktualizacja';
+
+  @override
+  String updateReadyBody(String version) {
+    return 'OpenMaps $version jest gotowe do instalacji';
+  }
+
+  @override
+  String get updateRequired => 'Wymagane';
+
+  @override
+  String get updateWhatsNew => 'Co nowego';
+
+  @override
+  String get updateDownloading => 'Pobieranie aktualizacji…';
+
+  @override
+  String get updateLater => 'Później';
+
+  @override
+  String get updateInstalling => 'Instalowanie…';
+
+  @override
+  String get resetToDefaults => 'Przywróć ustawienia domyślne';
+
+  @override
+  String get cycleOptionBike => 'Rower';
+
+  @override
+  String get cycleOptionType => 'Typ';
+
+  @override
+  String get cycleOptionHills => 'Wzgórza';
+
+  @override
+  String get weightAvoid => 'Unikaj';
+
+  @override
+  String get weightPrefer => 'Preferuj';
+
+  @override
+  String get cycleOptionAvoidBadSurfaces => 'Unikaj złych nawierzchni';
+
+  @override
+  String get cycleOptionRoads => 'Drogi';
+
+  @override
+  String get weightPaths => 'Ścieżki';
+
+  @override
+  String get cycleOptionSpeed => 'Prędkość';
+
+  @override
+  String get cycleOptionAvoidEdges => 'Unikaj dróg bez przejazdu';
+
+  @override
+  String get cycleOptionAvoidEdgesSubtitle => 'Pomijaj drogi bez przejazdu';
+
+  @override
+  String get walkOptionWalking => 'Pieszo';
+
+  @override
+  String get walkOptionSpeed => 'Prędkość marszu';
+
+  @override
+  String get walkOptionLit => 'Korzystaj z oświetlonych ulic';
+
+  @override
+  String get walkOptionHills => 'Korzystaj ze wzgórz';
+
+  @override
+  String get walkOptionMaxHiking => 'Maksymalna trudność wędrówki';
+
+  @override
+  String get walkOptionPedestrianType => 'Typ pieszego';
+
+  @override
+  String get walkTooltipSpeed =>
+      'Ustala czas dojazdu, a nie trasę. Domyślnie 5,1 km/h; wózek 4,0.';
+
+  @override
+  String get walkTooltipLit =>
+      'Preferencja po zmroku. 0 ignoruje oświetlenie; 1 unika nieoświetlonych ulic.';
+
+  @override
+  String get walkTooltipHills =>
+      'Preferencja wzniesień. 0 unika wzgórz; 1 wybiera krótszą pagórkowatą drogę.';
+
+  @override
+  String get walkTooltipHiking =>
+      'Najtrudniejszy dozwolony stopień szlaku OSM (sac_scale 0–6); 5 = wymagająca wędrówka.';
+
+  @override
+  String get walkTooltipType =>
+      'Profil trasy: pieszy, wózek inwalidzki (bez schodów, wolniej) lub niewidomy (dodatkowe wskazówki na przejściach).';
+
+  @override
+  String walkWillingness(String value) {
+    return '$value gotowości';
+  }
+
+  @override
+  String walkDifficulty(String value) {
+    return '$value trudności';
+  }
+
+  @override
+  String minutesEarly(int minutes) {
+    return '$minutes min wcześniej';
+  }
+
+  @override
+  String minutesLate(int minutes) {
+    return '$minutes min opóźnienia';
+  }
+
+  @override
+  String get transitCancelled => 'Odwołany';
+
+  @override
+  String get transitOnTime => 'Punktualnie';
+
+  @override
+  String get transitScheduled => 'Zgodnie z rozkładem';
+
+  @override
+  String get transitNow => 'teraz';
+
+  @override
+  String transitMinAgo(int minutes) {
+    return '$minutes min temu';
+  }
+
+  @override
+  String transitInMin(int minutes) {
+    return 'za $minutes min';
+  }
+
+  @override
+  String get transitLeaveNow => 'Wyjedź teraz';
+
+  @override
+  String get transitDepartAt => 'Wyjazd o';
+
+  @override
+  String get transitArriveBy => 'Przyjazd do';
+
+  @override
+  String get transitChooseTime => 'Wybierz godzinę';
+
+  @override
+  String get transitPreviousMonth => 'Poprzedni miesiąc';
+
+  @override
+  String get transitNextMonth => 'Następny miesiąc';
+
+  @override
+  String get transitSet => 'Ustaw';
+
+  @override
+  String get transitTime => 'Godzina';
+
+  @override
+  String get transitEarlier => 'Wcześniej';
+
+  @override
+  String get transitLater => 'Później';
+
+  @override
+  String get transitPrefer => 'Preferuj';
+
+  @override
+  String get transitRoute => 'Trasa';
+
+  @override
+  String get transitFewerTransfers => 'Mniej przesiadek';
+
+  @override
+  String get transitLessWalking => 'Mniej chodzenia';
+
+  @override
+  String get transitBikeToStop => 'Rowerem do przystanku';
+
+  @override
+  String get transitBikeFromStop => 'Rowerem od przystanku';
+
+  @override
+  String get transitMaxBikeToStop => 'Maks. czas rowerem do przystanku';
+
+  @override
+  String get transitMaxBikeFromStop => 'Maks. czas rowerem od przystanku';
+
+  @override
+  String get transitMaxBikeBody =>
+      'Najdłuższy czas jazdy rowerem do lub od przystanku. Dłuższy pozwala planerowi wybrać dalszy przystanek.';
+
+  @override
+  String get transitUpTo => 'Do';
+
+  @override
+  String transitMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get transitLessTime => 'Mniej czasu';
+
+  @override
+  String get transitMoreTime => 'Więcej czasu';
+
+  @override
+  String get couldNotFindJourney => 'Nie udało się znaleźć połączenia';
+
+  @override
+  String get noJourneysFound => 'Nie znaleziono połączeń dla tej godziny.';
+
+  @override
+  String transitDeparturesFrom(String stop) {
+    return 'Z $stop';
+  }
+
+  @override
+  String get couldNotLoadDepartures => 'Nie udało się wczytać odjazdów';
+
+  @override
+  String get noMoreDepartures => 'Brak kolejnych odjazdów dziś';
+
+  @override
+  String get transitDeparting => 'Odjeżdża';
+
+  @override
+  String transitDeparts(String time) {
+    return 'Odjazd $time';
+  }
+
+  @override
+  String transitWait(String duration) {
+    return 'Czekaj $duration';
+  }
+
+  @override
+  String transitToHeadsign(String headsign) {
+    return 'do $headsign';
+  }
+
+  @override
+  String transitStopsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count przystanku',
+      many: '$count przystanków',
+      few: '$count przystanki',
+      one: '1 przystanek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transitCurrentPosition => 'Aktualna pozycja';
+
+  @override
+  String platformTrack(String track) {
+    return 'Peron $track';
+  }
+
+  @override
+  String transitToDestination(String destination) {
+    return 'do $destination';
+  }
+
+  @override
+  String get noDeparturesForStop =>
+      'Nie znaleziono odjazdów dla tego przystanku';
+
+  @override
+  String get earlierDepartures => 'Wcześniejsze odjazdy';
+
+  @override
+  String get laterDepartures => 'Późniejsze odjazdy';
+
+  @override
+  String get backToDepartures => 'Powrót do odjazdów';
+
+  @override
+  String get couldNotLoadTrain => 'Nie udało się wczytać pociągu';
+
+  @override
+  String get transitMonthJanuary => 'styczeń';
+
+  @override
+  String get transitMonthFebruary => 'luty';
+
+  @override
+  String get transitMonthMarch => 'marzec';
+
+  @override
+  String get transitMonthApril => 'kwiecień';
+
+  @override
+  String get transitMonthMay => 'maj';
+
+  @override
+  String get transitMonthJune => 'czerwiec';
+
+  @override
+  String get transitMonthJuly => 'lipiec';
+
+  @override
+  String get transitMonthAugust => 'sierpień';
+
+  @override
+  String get transitMonthSeptember => 'wrzesień';
+
+  @override
+  String get transitMonthOctober => 'październik';
+
+  @override
+  String get transitMonthNovember => 'listopad';
+
+  @override
+  String get transitMonthDecember => 'grudzień';
+
+  @override
+  String get transitWeekdayMon => 'Pn';
+
+  @override
+  String get transitWeekdayTue => 'Wt';
+
+  @override
+  String get transitWeekdayWed => 'Śr';
+
+  @override
+  String get transitWeekdayThu => 'Cz';
+
+  @override
+  String get transitWeekdayFri => 'Pt';
+
+  @override
+  String get transitWeekdaySat => 'So';
+
+  @override
+  String get transitWeekdaySun => 'Nd';
+
+  @override
+  String get placeOpeningHours => 'Godziny otwarcia';
+
+  @override
+  String get placeEveryDay => 'Codziennie';
+
+  @override
+  String get placeOpen24Hours => 'Otwarte 24 godziny';
+
+  @override
+  String get photosEmpty => 'Brak zdjęć';
+
+  @override
+  String get photoFromOsm => 'Zdjęcie z OpenStreetMap';
+
+  @override
+  String get photoUnavailable => 'Zdjęcie niedostępne';
+
+  @override
+  String osmTagsTitle(int count) {
+    return 'Tagi OpenStreetMap ($count)';
+  }
+
+  @override
+  String get paymentSection => 'Płatność';
+
+  @override
+  String get paymentNotListed => 'Metody płatności nie są podane';
+
+  @override
+  String paymentNotAccepted(String methods) {
+    return 'Nieakceptowane: $methods';
+  }
+
+  @override
+  String get paymentCards => 'Karty';
+
+  @override
+  String get paymentCreditCards => 'Karty kredytowe';
+
+  @override
+  String get paymentDebitCards => 'Karty debetowe';
+
+  @override
+  String paymentOnly(String name) {
+    return '$name (tylko)';
+  }
 }

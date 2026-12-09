@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../domain/entities/user_relay_lists.dart';
+import '../../../l10n/l10n.dart';
 import '../../design/play.dart';
 
 /// A reusable editor for the two relay lists a Nostr account needs:
@@ -83,11 +84,11 @@ class _RelaysFormState extends State<RelaysForm> {
       return;
     }
     if (_nip65.isEmpty) {
-      setState(() => _nip65Error = 'Keep at least one relay.');
+      setState(() => _nip65Error = context.l10n.relaysKeepOne);
       return;
     }
     if (_dm.isEmpty) {
-      setState(() => _dmError = 'Keep at least one relay.');
+      setState(() => _dmError = context.l10n.relaysKeepOne);
       return;
     }
     setState(() {
@@ -107,7 +108,7 @@ class _RelaysFormState extends State<RelaysForm> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Could not save your relays. Try again.');
+        setState(() => _error = context.l10n.couldNotSaveRelays);
       }
     } finally {
       if (mounted) {
@@ -123,13 +124,12 @@ class _RelaysFormState extends State<RelaysForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          'NIP-65 relays',
+          context.l10n.relaysNip65Title,
           style: PlayType.subtitle.copyWith(color: colors.ink),
         ),
         const SizedBox(height: PlaySpace.xs),
         Text(
-          'Where you publish and read notes. Mark each one as your inbox '
-          '(reading), your outbox (publishing) or both.',
+          context.l10n.relaysNip65Body,
           style: PlayType.caption.copyWith(color: colors.inkMuted),
         ),
         const SizedBox(height: PlaySpace.sm),
@@ -154,18 +154,18 @@ class _RelaysFormState extends State<RelaysForm> {
                     : (RelayMarker marker) => setState(() {
                         _nip65[i] = _nip65[i].copyWith(marker: marker);
                       }),
-                segments: const <PlaySegment<RelayMarker>>[
+                segments: <PlaySegment<RelayMarker>>[
                   PlaySegment<RelayMarker>(
                     value: RelayMarker.both,
-                    label: 'Both',
+                    label: context.l10n.relayMarkerBoth,
                   ),
                   PlaySegment<RelayMarker>(
                     value: RelayMarker.inbox,
-                    label: 'Inbox',
+                    label: context.l10n.relayMarkerInbox,
                   ),
                   PlaySegment<RelayMarker>(
                     value: RelayMarker.outbox,
-                    label: 'Outbox',
+                    label: context.l10n.relayMarkerOutbox,
                   ),
                 ],
               ),
@@ -186,13 +186,12 @@ class _RelaysFormState extends State<RelaysForm> {
         ),
         const SizedBox(height: PlaySpace.lg),
         Text(
-          'Direct message relays',
+          context.l10n.relaysDmTitle,
           style: PlayType.subtitle.copyWith(color: colors.ink),
         ),
         const SizedBox(height: PlaySpace.xs),
         Text(
-          'Where friends send you encrypted (NIP-17) messages and live '
-          'locations.',
+          context.l10n.relaysDmBody,
           style: PlayType.caption.copyWith(color: colors.inkMuted),
         ),
         const SizedBox(height: PlaySpace.sm),
@@ -233,8 +232,7 @@ class _RelaysFormState extends State<RelaysForm> {
                 const SizedBox(width: PlaySpace.sm),
                 Expanded(
                   child: Text(
-                    'Your relay lists are public. Anyone can see which relays '
-                    'you use — that is normal and how the network finds you.',
+                    context.l10n.relaysPublicNotice,
                     style: PlayType.caption.copyWith(color: colors.inkMuted),
                   ),
                 ),
@@ -263,16 +261,16 @@ class _RelaysFormState extends State<RelaysForm> {
   }
 
   /// Validates a relay URL. Returns an error message, or `null` when valid.
-  static String? _validateRelay(String value) {
+  String? _validateRelay(String value) {
     if (value.isEmpty) {
-      return 'Enter a relay URL.';
+      return context.l10n.relayErrorEnter;
     }
     if (!value.startsWith('wss://') && !value.startsWith('ws://')) {
-      return 'A relay URL starts with wss:// or ws://';
+      return context.l10n.relayErrorScheme;
     }
     final Uri? uri = Uri.tryParse(value);
     if (uri == null || uri.host.isEmpty) {
-      return 'That does not look like a valid relay URL.';
+      return context.l10n.relayErrorInvalid;
     }
     return null;
   }
@@ -313,7 +311,7 @@ class _AddRelayRow extends StatelessWidget {
             ),
             const SizedBox(width: PlaySpace.sm),
             PlayButton(
-              label: 'Add',
+              label: context.l10n.add,
               icon: PlayIcons.add,
               variant: PlayButtonVariant.ghost,
               size: PlayButtonSize.sm,
@@ -376,7 +374,7 @@ class _RelayRow extends StatelessWidget {
                 variant: PlayIconButtonVariant.plain,
                 size: 36,
                 iconSize: 16,
-                semanticLabel: 'Remove relay',
+                semanticLabel: context.l10n.removeRelay,
                 onPressed: disabled ? null : onRemove,
               ),
             ],
