@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/errors/app_exception.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/ports.dart';
 import '../../../state/social.dart';
 import '../../design/play.dart';
@@ -19,7 +20,7 @@ class SignInScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return PlayScaffold(
       appBar: PlayAppBar(
-        title: 'Sign in',
+        title: context.l10n.signIn,
         onBackFallback: () => context.go('/'),
       ),
       child: SignInView(
@@ -82,7 +83,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Could not sign in. Try again.');
+        setState(() => _error = context.l10n.signInFailedDefault);
       }
     } finally {
       if (mounted) {
@@ -104,25 +105,24 @@ class _SignInViewState extends ConsumerState<SignInView> {
         Icon(PlayIcons.brand, size: 40, color: colors.primary),
         const SizedBox(height: PlaySpace.md),
         Text(
-          'Sign in to Nostr',
+          context.l10n.signInTitle,
           style: PlayType.headline.copyWith(color: colors.ink),
         ),
         const SizedBox(height: PlaySpace.sm),
         Text(
-          'A Nostr identity lets you share your live location with friends, '
-          'encrypted to each of them.',
+          context.l10n.signInBody,
           style: PlayType.body.copyWith(color: colors.inkMuted),
         ),
         const SizedBox(height: PlaySpace.xl),
 
         if (supportsSignerApp) ...<Widget>[
           Text(
-            'SIGNER APP',
+            context.l10n.signInSignerAppLabel,
             style: PlayType.overline.copyWith(color: colors.inkMuted),
           ),
           const SizedBox(height: PlaySpace.xs),
           PlayButton(
-            label: 'Sign in with a signer app',
+            label: context.l10n.signInWithSignerApp,
             icon: PlayIcons.device,
             expand: true,
             onPressed: _busy
@@ -135,15 +135,14 @@ class _SignInViewState extends ConsumerState<SignInView> {
           ),
           const SizedBox(height: PlaySpace.sm),
           Text(
-            'Approves a sign-in request in an installed Nostr signer app '
-            '(for example Amber) — your key never enters Maps.',
+            context.l10n.signInSignerAppHint,
             style: PlayType.caption.copyWith(color: colors.inkMuted),
           ),
           const SizedBox(height: PlaySpace.xl),
         ],
 
         Text(
-          'BUNKER',
+          context.l10n.signInBunkerLabel,
           style: PlayType.overline.copyWith(color: colors.inkMuted),
         ),
         const SizedBox(height: PlaySpace.xs),
@@ -158,7 +157,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
         ),
         const SizedBox(height: PlaySpace.sm),
         PlayButton(
-          label: 'Connect with a bunker',
+          label: context.l10n.signInWithBunker,
           icon: PlayIcons.globe,
           variant: PlayButtonVariant.ghost,
           expand: true,
@@ -184,13 +183,13 @@ class _SignInViewState extends ConsumerState<SignInView> {
         const SizedBox(height: PlaySpace.xl),
 
         Text(
-          'PRIVATE KEY',
+          context.l10n.signInPrivateKeyLabel,
           style: PlayType.overline.copyWith(color: colors.inkMuted),
         ),
         const SizedBox(height: PlaySpace.xs),
         PlayTextField(
           controller: _nsec,
-          hint: 'nsec… or 64-character hex key',
+          hint: context.l10n.signInPrivateKeyHint,
           obscureText: true,
           onSubmitted: (String _) => _run(
             () => ref
@@ -205,7 +204,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
         ),
         const SizedBox(height: PlaySpace.sm),
         PlayButton(
-          label: 'Sign in with a private key',
+          label: context.l10n.signInWithPrivateKey,
           icon: PlayIcons.lock,
           variant: PlayButtonVariant.ghost,
           expand: true,
@@ -219,8 +218,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
         ),
         const SizedBox(height: PlaySpace.sm),
         Text(
-          'Your private key never leaves this device. Only paste it into apps '
-          'you trust.',
+          context.l10n.signInPrivateKeyNotice,
           style: PlayType.caption.copyWith(color: colors.inkMuted),
         ),
 
@@ -237,18 +235,17 @@ class _SignInViewState extends ConsumerState<SignInView> {
         const PlayDivider(),
         const SizedBox(height: PlaySpace.lg),
         Text(
-          'New to Nostr?',
+          context.l10n.signInNewTitle,
           style: PlayType.subtitle.copyWith(color: colors.ink),
         ),
         const SizedBox(height: PlaySpace.xs),
         Text(
-          'Create a new identity — we generate the keys and walk you through '
-          'your profile and relays.',
+          context.l10n.signInNewBody,
           style: PlayType.caption.copyWith(color: colors.inkMuted),
         ),
         const SizedBox(height: PlaySpace.md),
         PlayButton(
-          label: 'Create a new identity',
+          label: context.l10n.signInCreateIdentity,
           icon: PlayIcons.add,
           variant: PlayButtonVariant.soft,
           expand: true,
@@ -277,7 +274,7 @@ class _AuthLink extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'Approve the connection',
+            context.l10n.signInApproveTitle,
             style: PlayType.bodyStrong.copyWith(color: colors.ink),
           ),
           const SizedBox(height: PlaySpace.xs),
@@ -290,7 +287,7 @@ class _AuthLink extends StatelessWidget {
           ),
           const SizedBox(height: PlaySpace.sm),
           PlayButton(
-            label: 'Open link',
+            label: context.l10n.signInOpenLink,
             icon: PlayIcons.goTo,
             variant: PlayButtonVariant.ghost,
             size: PlayButtonSize.sm,

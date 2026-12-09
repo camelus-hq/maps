@@ -29,6 +29,69 @@ int sanitizeRecentTripsLimit(int? value) {
 /// Theme preference, mapped to Flutter's `ThemeMode` in the app layer.
 enum AppThemeMode { system, light, dark }
 
+/// The language the app's interface is shown in.
+///
+/// [system] follows the device language, falling back to English when the
+/// device language is not one of the supported ones. The rest force a specific
+/// language regardless of the device. [code] is the ISO-639-1 code handed to the
+/// map, routing and search services so their *content* (map labels, turn-by-turn
+/// instructions, place names) follows the same choice.
+enum AppLanguage {
+  system(null),
+  english('en'),
+  german('de'),
+  polish('pl');
+
+  const AppLanguage(this.code);
+
+  /// The ISO-639-1 code, or `null` for [system] (resolved from the device at
+  /// runtime).
+  final String? code;
+}
+
+/// The supported interface languages, in the order they appear in settings.
+const List<AppLanguage> supportedAppLanguages = <AppLanguage>[
+  AppLanguage.system,
+  AppLanguage.english,
+  AppLanguage.german,
+  AppLanguage.polish,
+];
+
+/// The language codes we support (ISO-639-1), for resolving a device locale.
+const Set<String> supportedLanguageCodes = <String>{'en', 'de', 'pl'};
+
+/// The default language when the setting has never been written: follow the
+/// device, falling back to English.
+const AppLanguage defaultAppLanguage = AppLanguage.system;
+
+/// Resolves the language code to use for the UI and for map/routing/search
+/// content. An explicit [selected] language wins; [system] picks the first
+/// device language we support and otherwise falls back to English.
+String resolveAppLanguageCode(
+  AppLanguage selected,
+  Iterable<String> deviceLanguageCodes,
+) {
+  final String? explicit = selected.code;
+  if (explicit != null) {
+    return explicit;
+  }
+  for (final String code in deviceLanguageCodes) {
+    final String normalized = code.toLowerCase();
+    if (supportedLanguageCodes.contains(normalized)) {
+      return normalized;
+    }
+  }
+  return 'en';
+}
+
+/// Resolves a stored language name, tolerating a hand-edited store or schema
+/// drift by falling back to [defaultAppLanguage].
+AppLanguage appLanguageFromStorage(String? name) =>
+    AppLanguage.values.firstWhere(
+      (AppLanguage language) => language.name == name,
+      orElse: () => defaultAppLanguage,
+    );
+
 /// Which hosted service powers search and category browse.
 ///
 /// All sit behind the `SearchService` port, so switching changes nothing in
@@ -47,6 +110,7 @@ class AppSettings {
   const AppSettings({
     this.unit = DistanceUnit.metric,
     this.theme = AppThemeMode.system,
+    this.language = defaultAppLanguage,
     this.showOsmTags = false,
     this.searchBackend = SearchBackend.mapbox,
     this.pinnedCategoryIds = defaultPinnedCategoryIds,
@@ -56,6 +120,9 @@ class AppSettings {
 
   final DistanceUnit unit;
   final AppThemeMode theme;
+
+  /// The interface language (and the language sent to map/routing/search).
+  final AppLanguage language;
 
   /// Developer option: list every OpenStreetMap tag on the place sheet.
   final bool showOsmTags;
@@ -83,6 +150,7 @@ class AppSettings {
   AppSettings copyWith({
     DistanceUnit? unit,
     AppThemeMode? theme,
+    AppLanguage? language,
     bool? showOsmTags,
     SearchBackend? searchBackend,
     List<String>? pinnedCategoryIds,
@@ -91,6 +159,7 @@ class AppSettings {
   }) => AppSettings(
     unit: unit ?? this.unit,
     theme: theme ?? this.theme,
+    language: language ?? this.language,
     showOsmTags: showOsmTags ?? this.showOsmTags,
     searchBackend: searchBackend ?? this.searchBackend,
     pinnedCategoryIds: pinnedCategoryIds ?? this.pinnedCategoryIds,
@@ -103,6 +172,7 @@ class AppSettings {
       other is AppSettings &&
       other.unit == unit &&
       other.theme == theme &&
+      other.language == language &&
       other.showOsmTags == showOsmTags &&
       other.searchBackend == searchBackend &&
       other.pushTransport == pushTransport &&
@@ -113,6 +183,7 @@ class AppSettings {
   int get hashCode => Object.hash(
     unit,
     theme,
+    language,
     showOsmTags,
     searchBackend,
     pushTransport,

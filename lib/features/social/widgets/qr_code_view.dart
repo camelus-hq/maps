@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:qr/qr.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../design/play.dart';
 
 /// Draws a QR code for [data] with the `qr` encoder and our own painter.
@@ -39,7 +40,7 @@ class QrCodeView extends StatelessWidget {
           color: colors.surfaceSunken,
           borderRadius: BorderRadius.circular(PlayRadii.md),
         ),
-        child: const Text('No code to show yet'),
+        child: Text(context.l10n.qrNoCode),
       );
     }
     return SizedBox(

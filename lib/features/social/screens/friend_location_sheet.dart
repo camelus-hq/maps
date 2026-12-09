@@ -10,6 +10,7 @@ import '../../../domain/entities/friend.dart';
 import '../../../domain/entities/friend_location.dart';
 import '../../../domain/entities/lat_lon.dart';
 import '../../../domain/entities/place.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/ports.dart';
 import '../../../state/route.dart';
 import '../../../state/search.dart';
@@ -106,7 +107,9 @@ class FriendLocationSheet extends ConsumerWidget {
             children: <Widget>[
               Text(label, style: PlayType.title.copyWith(color: colors.ink)),
               Text(
-                live ? 'Updated just now' : 'Not sharing right now',
+                live
+                    ? context.l10n.friendUpdatedJustNow
+                    : context.l10n.friendNotSharing,
                 style: PlayType.caption.copyWith(color: colors.inkMuted),
               ),
             ],
@@ -117,7 +120,7 @@ class FriendLocationSheet extends ConsumerWidget {
           icon: PlayIcons.close,
           variant: PlayIconButtonVariant.plain,
           size: 40,
-          semanticLabel: 'Close',
+          semanticLabel: context.l10n.close,
           onPressed: () => ref.read(selectedFriendProvider.notifier).clear(),
         ),
       ],
@@ -144,8 +147,8 @@ class FriendLocationSheet extends ConsumerWidget {
         const SizedBox(width: PlaySpace.xs),
         Expanded(
           child: Text(
-            '${formatDistance(meters, imperial: imperial)} away'
-            '${walkMinutes > 0 ? ' · About $walkMinutes min walk' : ''}',
+            '${context.l10n.friendDistanceAway(formatDistance(meters, imperial: imperial))}'
+            '${walkMinutes > 0 ? context.l10n.friendAboutMinWalk(walkMinutes) : ''}',
             style: PlayType.body.copyWith(color: colors.ink),
           ),
         ),
@@ -170,8 +173,8 @@ class FriendLocationSheet extends ConsumerWidget {
           const SizedBox(width: PlaySpace.sm),
           Expanded(
             child: Text(
-              'Sharing until ${formatClockTime(location.expiresAt)}'
-              ' · ${minutes == 1 ? '1 min left' : '$minutes min left'}',
+              '${context.l10n.friendSharingUntil(formatClockTime(location.expiresAt))}'
+              ' · ${context.l10n.friendMinLeft(minutes)}',
               style: PlayType.body.copyWith(color: colors.ink),
             ),
           ),
@@ -190,17 +193,18 @@ class FriendLocationSheet extends ConsumerWidget {
       children: <Widget>[
         Expanded(
           child: PlayButton(
-            label: 'Directions',
+            label: context.l10n.directions,
             icon: PlayIcons.directions,
             variant: PlayButtonVariant.soft,
             expand: true,
-            onPressed: () => unawaited(_directions(ref, label, location)),
+            onPressed: () =>
+                unawaited(_directions(context, ref, label, location)),
           ),
         ),
         const SizedBox(width: PlaySpace.sm),
         Expanded(
           child: PlayButton(
-            label: 'Message $label',
+            label: context.l10n.friendMessageName(label),
             icon: PhosphorIconsRegular.chatCircle,
             variant: PlayButtonVariant.ghost,
             expand: true,
@@ -212,18 +216,19 @@ class FriendLocationSheet extends ConsumerWidget {
   }
 
   Widget _messageHint(BuildContext context) => Text(
-    'Messages are sent as private (gift-wrapped) Nostr direct messages.',
+    context.l10n.friendMessageHint,
     style: PlayType.caption.copyWith(color: PlayColors.of(context).inkMuted),
   );
 
-  Widget _staleNotice(BuildContext context) => const PlayRow(
+  Widget _staleNotice(BuildContext context) => PlayRow(
     icon: PlayIcons.locationLost,
-    label: 'This friend has stopped sharing',
-    subtitle: 'Their location is no longer visible.',
+    label: context.l10n.friendStoppedSharingTitle,
+    subtitle: context.l10n.friendStoppedSharingBody,
     showChevron: false,
   );
 
   Future<void> _directions(
+    BuildContext context,
     WidgetRef ref,
     String label,
     FriendLocation location,
@@ -240,7 +245,7 @@ class FriendLocationSheet extends ConsumerWidget {
             id: 'friend:$pubkey',
             name: label,
             position: position,
-            category: 'Live location',
+            category: context.l10n.friendLiveLocationCategory,
           ),
           suggestMode: true,
         );
@@ -263,7 +268,7 @@ class FriendLocationSheet extends ConsumerWidget {
           .read(socialServiceProvider)
           .sendDirectMessage(recipientPubkey: pubkey, text: text);
       if (context.mounted) {
-        showPlayToast(context, 'Message sent to $label');
+        showPlayToast(context, context.l10n.friendMessageSent(label));
       }
     } on AppException catch (error) {
       if (context.mounted) {
@@ -303,7 +308,7 @@ class _LivePill extends StatelessWidget {
           ),
           const SizedBox(width: PlaySpace.xs),
           Text(
-            'Live',
+            context.l10n.live,
             style: PlayType.caption.copyWith(
               color: colors.onPrimarySoft,
               fontWeight: FontWeight.w600,
@@ -349,13 +354,13 @@ class _MessageSheetState extends State<_MessageSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            'Message ${widget.label}',
+            context.l10n.friendMessageName(widget.label),
             style: PlayType.title.copyWith(color: colors.ink),
           ),
           const SizedBox(height: PlaySpace.md),
           PlayTextField(
             controller: _controller,
-            hint: 'Write a message',
+            hint: context.l10n.friendMessageFieldHint,
             autofocus: true,
           ),
           const SizedBox(height: PlaySpace.md),
@@ -363,7 +368,7 @@ class _MessageSheetState extends State<_MessageSheet> {
             children: <Widget>[
               Expanded(
                 child: PlayButton(
-                  label: 'Cancel',
+                  label: context.l10n.cancel,
                   variant: PlayButtonVariant.ghost,
                   expand: true,
                   onPressed: () => Navigator.of(context).pop(),
@@ -372,7 +377,7 @@ class _MessageSheetState extends State<_MessageSheet> {
               const SizedBox(width: PlaySpace.sm),
               Expanded(
                 child: PlayButton(
-                  label: 'Send',
+                  label: context.l10n.send,
                   expand: true,
                   onPressed: () => Navigator.of(context).pop(_controller.text),
                 ),

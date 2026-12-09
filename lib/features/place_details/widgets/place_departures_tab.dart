@@ -5,8 +5,10 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../domain/entities/transit.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/transit_stop_board.dart';
+import '../../common/entity_labels.dart';
 import '../../common/error_text.dart';
 import '../../common/shimmer.dart';
 import '../../design/play.dart';
@@ -93,7 +95,7 @@ class PlaceDeparturesTab extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Center(
           child: Text(
-            'No departures found for this stop',
+            context.l10n.noDeparturesForStop,
             style: PlayType.body.copyWith(color: colors.ink),
           ),
         ),
@@ -104,7 +106,7 @@ class PlaceDeparturesTab extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _LoadControl(
-          label: 'Earlier departures',
+          label: context.l10n.earlierDepartures,
           icon: PhosphorIconsRegular.caretUp,
           loading: state.loadingEarlier,
           visible: state.hasEarlier,
@@ -120,7 +122,7 @@ class PlaceDeparturesTab extends ConsumerWidget {
                       .openTrip(departure),
           ),
         _LoadControl(
-          label: 'Later departures',
+          label: context.l10n.laterDepartures,
           icon: PhosphorIconsRegular.caretDown,
           loading: state.loadingLater,
           visible: state.hasLater,
@@ -205,7 +207,7 @@ class _TripDetail extends ConsumerWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: PlayButton(
-            label: 'Back to departures',
+            label: context.l10n.backToDepartures,
             icon: PlayIcons.back,
             variant: PlayButtonVariant.ghost,
             size: PlayButtonSize.sm,
@@ -226,7 +228,7 @@ class _TripDetail extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: Text(
-              '${line.stops.length} stops',
+              context.l10n.transitStopsCount(line.stops.length),
               style: PlayType.caption.copyWith(color: colors.inkMuted),
             ),
           ),
@@ -275,7 +277,7 @@ class _TripHeader extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'to $destination',
+                  context.l10n.transitToDestination(destination),
                   style: PlayType.title.copyWith(color: colors.ink),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -286,7 +288,7 @@ class _TripHeader extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             <String>[
-              line.route.mode.label,
+              transitModeLabel(context.l10n, line.route.mode),
               if (line.route.agencyName != null) line.route.agencyName!,
             ].join(' · '),
             style: PlayType.caption.copyWith(color: colors.inkMuted),
@@ -315,6 +317,7 @@ class _TripHeader extends StatelessWidget {
                               ?relativeTimeLabel(
                                 when.toLocal(),
                                 now: DateTime.now(),
+                                l10n: context.l10n,
                               ),
                             ].join(' · '),
                       style: PlayType.body.copyWith(color: colors.ink),
@@ -322,7 +325,7 @@ class _TripHeader extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  transitDepartureStatus(dep),
+                  transitDepartureStatus(dep, l10n: context.l10n),
                   style: PlayType.caption.copyWith(
                     color: dep.cancelled ? colors.coral : colors.inkFaint,
                   ),
@@ -404,7 +407,7 @@ class _TripStopRow extends StatelessWidget {
                 ),
                 if (track != null)
                   Text(
-                    'Platform $track',
+                    context.l10n.platformTrack(track),
                     style: PlayType.caption.copyWith(color: colors.inkFaint),
                   ),
               ],
@@ -427,7 +430,8 @@ class _TripError extends ConsumerWidget {
     final PlayColors colors = PlayColors.of(context);
     final ({IconData icon, String text}) presentation = errorPresentation(
       state.tripError,
-      fallback: 'Could not load the train',
+      fallback: context.l10n.couldNotLoadTrain,
+      l10n: context.l10n,
     );
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -442,7 +446,7 @@ class _TripError extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           PlayButton(
-            label: 'Retry',
+            label: context.l10n.retry,
             icon: PlayIcons.refresh,
             variant: PlayButtonVariant.ghost,
             size: PlayButtonSize.sm,
@@ -469,7 +473,8 @@ class _ErrorState extends ConsumerWidget {
     final PlayColors colors = PlayColors.of(context);
     final ({IconData icon, String text}) presentation = errorPresentation(
       error,
-      fallback: 'Could not load departures',
+      fallback: context.l10n.couldNotLoadDepartures,
+      l10n: context.l10n,
     );
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -484,7 +489,7 @@ class _ErrorState extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           PlayButton(
-            label: 'Retry',
+            label: context.l10n.retry,
             icon: PlayIcons.refresh,
             variant: PlayButtonVariant.ghost,
             size: PlayButtonSize.sm,

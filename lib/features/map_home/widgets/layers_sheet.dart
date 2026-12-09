@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/map_style.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/map_layers.dart';
 import '../../design/play.dart';
@@ -37,7 +38,10 @@ class LayersSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text('Map type', style: PlayType.title.copyWith(color: colors.ink)),
+          Text(
+            context.l10n.mapType,
+            style: PlayType.title.copyWith(color: colors.ink),
+          ),
           const SizedBox(height: PlaySpace.md),
           Wrap(
             spacing: PlaySpace.sm,
@@ -45,7 +49,7 @@ class LayersSheet extends ConsumerWidget {
             children: <Widget>[
               for (final BaseMapStyle option in BaseMapStyle.values)
                 PlayChip(
-                  label: _label(option),
+                  label: _label(context.l10n, option),
                   icon: _icon(option),
                   selected: option == style,
                   onTap: () => unawaited(
@@ -61,12 +65,12 @@ class LayersSheet extends ConsumerWidget {
           const PlayDivider(),
           PlayRow(
             icon: PlayIcons.traffic,
-            label: 'Traffic',
-            subtitle: 'Realtime conditions overlay',
+            label: context.l10n.traffic,
+            subtitle: context.l10n.trafficSubtitle,
             showChevron: false,
             trailing: PlaySwitch(
               value: traffic,
-              semanticLabel: 'Traffic overlay',
+              semanticLabel: context.l10n.trafficOverlay,
               onChanged: (bool value) => unawaited(
                 ref.read(commandRegistryProvider).dispatch(
                   'map.traffic',
@@ -80,11 +84,12 @@ class LayersSheet extends ConsumerWidget {
     );
   }
 
-  static String _label(BaseMapStyle style) => switch (style) {
-    BaseMapStyle.standard => 'Default',
-    BaseMapStyle.satellite => 'Satellite',
-    BaseMapStyle.terrain => 'Terrain',
-  };
+  static String _label(AppLocalizations l10n, BaseMapStyle style) =>
+      switch (style) {
+        BaseMapStyle.standard => l10n.mapStyleDefault,
+        BaseMapStyle.satellite => l10n.mapStyleSatellite,
+        BaseMapStyle.terrain => l10n.mapStyleTerrain,
+      };
 
   static IconData _icon(BaseMapStyle style) => switch (style) {
     BaseMapStyle.standard => PlayIcons.mapStandard,

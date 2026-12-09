@@ -42,6 +42,7 @@ class LocalSettingsRepository implements SettingsRepository {
   static const String _pinnedCategoriesKey = 'settings.pinnedCategories';
   static const String _pushTransportKey = 'settings.pushTransport';
   static const String _recentTripsLimitKey = 'settings.recentTripsLimit';
+  static const String _languageKey = 'settings.language';
   static const String _migratedFromPrefsKey = 'settings.migratedFromPrefs';
 
   Future<SharedPreferences>? _prefs;
@@ -75,6 +76,7 @@ class LocalSettingsRepository implements SettingsRepository {
     return AppSettings(
       unit: unit,
       theme: theme,
+      language: appLanguageFromStorage(await database.readString(_languageKey)),
       showOsmTags: await database.readBool(_showOsmTagsKey) ?? false,
       searchBackend: searchBackend,
       pinnedCategoryIds: await _pinnedCategories(),
@@ -127,6 +129,7 @@ class LocalSettingsRepository implements SettingsRepository {
       _recentTripsLimitKey,
       sanitizeRecentTripsLimit(settings.recentTripsLimit),
     );
+    await database.writeString(_languageKey, settings.language.name);
     final SharedPreferences prefs = await _instance();
     await prefs.setString(_themeKey, settings.theme.name);
   }

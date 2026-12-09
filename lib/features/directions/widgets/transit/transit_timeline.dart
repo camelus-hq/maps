@@ -6,6 +6,8 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/format.dart';
 import '../../../../domain/entities/transit.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../common/entity_labels.dart';
 import '../../../design/play.dart';
 import 'transit_common.dart';
 import 'transit_line_badge.dart';
@@ -113,7 +115,7 @@ class _TransitTimelineState extends State<TransitTimeline> {
               above: dotted,
               below: dotted,
               child: Text(
-                'Wait ${formatDuration(wait)}',
+                context.l10n.transitWait(formatDuration(wait)),
                 style: PlayType.caption.copyWith(color: colors.inkFaint),
               ),
             ),
@@ -583,7 +585,7 @@ class _LiveNode extends StatelessWidget {
           PlayIcons.navigation,
           size: 12,
           color: colors.onPrimary,
-          semanticLabel: 'Current position',
+          semanticLabel: context.l10n.transitCurrentPosition,
         ),
       ),
     );
@@ -655,7 +657,8 @@ class _WalkLegRow extends StatelessWidget {
       children: <Widget>[
         Expanded(
           child: Text(
-            '${leg.mode.label} ${formatDuration(leg.duration)} '
+            '${transitModeLabel(context.l10n, leg.mode)} '
+            '${formatDuration(leg.duration)} '
             '(${formatDistance(leg.distanceMeters, imperial: imperial)})',
           ),
         ),
@@ -700,8 +703,8 @@ class _RideDetailsState extends State<_RideDetails> {
     final Duration? delay = leg.departureDelay;
     final bool delayed = delay != null && delay.inMinutes.abs() >= 1;
     final String? status = delayed
-        ? transitDelayLabel(delay)
-        : (leg.realTime ? 'On time' : null);
+        ? transitDelayLabel(delay, l10n: context.l10n)
+        : (leg.realTime ? context.l10n.transitOnTime : null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -712,8 +715,9 @@ class _RideDetailsState extends State<_RideDetails> {
             Expanded(
               child: Text(
                 leg.headsign?.isNotEmpty == true
-                    ? 'to ${leg.headsign}'
-                    : leg.routeLongName ?? leg.mode.label,
+                    ? context.l10n.transitToHeadsign(leg.headsign!)
+                    : leg.routeLongName ??
+                          transitModeLabel(context.l10n, leg.mode),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -745,8 +749,7 @@ class _RideDetailsState extends State<_RideDetails> {
             ),
             if (stops.isNotEmpty)
               PlayButton(
-                label:
-                    '${stops.length} ${stops.length == 1 ? 'stop' : 'stops'}',
+                label: context.l10n.transitStopsCount(stops.length),
                 icon: _expanded
                     ? PhosphorIconsRegular.caretUp
                     : PhosphorIconsRegular.caretDown,
@@ -849,7 +852,7 @@ class _TrackChip extends StatelessWidget {
         border: Border.all(color: colors.line),
       ),
       child: Text(
-        'Platform $track',
+        context.l10n.platformTrack(track),
         style: PlayType.caption.copyWith(color: colors.inkMuted),
       ),
     );

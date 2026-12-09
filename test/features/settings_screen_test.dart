@@ -13,6 +13,7 @@ import 'package:openmaps/domain/entities/app_update.dart';
 import 'package:openmaps/domain/entities/push.dart';
 import 'package:openmaps/features/design/play.dart';
 import 'package:openmaps/features/settings/screens/settings_screen.dart';
+import 'package:openmaps/l10n/l10n.dart';
 import 'package:openmaps/state/ports.dart';
 import 'package:openmaps/state/settings.dart';
 import 'package:openmaps/state/update.dart';
@@ -140,7 +141,7 @@ void main() {
     );
 
     final Finder choice = find.text('OpenStreetMap');
-    await tester.ensureVisible(choice);
+    await tester.scrollUntilVisible(choice, 200);
     await tester.pumpAndSettle();
     await tester.tap(choice);
     await tester.pumpAndSettle();
@@ -166,7 +167,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final Finder choice = find.text('Camelus');
-    await tester.ensureVisible(choice);
+    await tester.scrollUntilVisible(choice, 200);
     await tester.pumpAndSettle();
     await tester.tap(choice);
     await tester.pumpAndSettle();
@@ -429,5 +430,43 @@ void main() {
 
     expect(container.read(settingsProvider).recentTripsLimit, 0);
     expect(container.read(settingsProvider).tripRecordingEnabled, isFalse);
+  });
+
+  testWidgets('the language setting switches the whole app language', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: Consumer(
+          builder: (BuildContext context, WidgetRef ref, Widget? child) {
+            return MaterialApp(
+              locale: ref.watch(appLocaleProvider),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const SettingsScreen(),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+
+    // Choose German from the Language section.
+    final Finder german = find.text('German');
+    await tester.scrollUntilVisible(german, 200);
+    await tester.pumpAndSettle();
+    await tester.tap(german);
+    await tester.pumpAndSettle();
+
+    expect(container.read(settingsProvider).language, AppLanguage.german);
+    // The app is now German: the settings title and the rows follow.
+    expect(find.text('Einstellungen'), findsOneWidget);
+    expect(find.text('Deutsch'), findsOneWidget);
+    expect(find.text('German'), findsNothing);
   });
 }

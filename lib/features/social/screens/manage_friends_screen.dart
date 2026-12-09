@@ -7,6 +7,7 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../domain/entities/friend.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/ports.dart';
 import '../../../state/social.dart';
@@ -33,21 +34,21 @@ class _ManageFriendsScreenState extends ConsumerState<ManageFriendsScreen> {
       appBar: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const PlayAppBar(title: 'Manage friends'),
+          PlayAppBar(title: context.l10n.manageFriendsTitle),
           if (signedIn)
             PlayTabs(
-              tabs: const <String>['Friends', 'Following'],
+              tabs: <String>[context.l10n.friends, context.l10n.following],
               selectedIndex: _tab,
               onSelected: (int index) => setState(() => _tab = index),
             ),
         ],
       ),
       child: !signedIn
-          ? const Center(
+          ? Center(
               child: Padding(
-                padding: EdgeInsets.all(PlaySpace.xl),
+                padding: const EdgeInsets.all(PlaySpace.xl),
                 child: Text(
-                  'Sign in with Nostr to manage your friends.',
+                  context.l10n.manageFriendsSignIn,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -59,7 +60,7 @@ class _ManageFriendsScreenState extends ConsumerState<ManageFriendsScreen> {
                   right: PlaySpace.lg,
                   bottom: PlaySpace.lg,
                   child: PlayButton(
-                    label: 'Add friend',
+                    label: context.l10n.addFriendTitle,
                     icon: PhosphorIconsRegular.qrCode,
                     onPressed: () => context.push('/friends/add'),
                   ),
@@ -79,7 +80,7 @@ class _FriendsTab extends ConsumerWidget {
     return friends.when(
       loading: () => const Center(child: PlaySpinner()),
       error: (Object error, StackTrace stack) => _ErrorState(
-        message: 'Could not load your friends',
+        message: context.l10n.couldNotLoadYourFriends,
         onRetry: () => ref.invalidate(friendsProvider),
       ),
       data: (List<Friend> list) {
@@ -89,13 +90,10 @@ class _FriendsTab extends ConsumerWidget {
             const _PrivacyNote(),
             Expanded(
               child: list.isEmpty
-                  ? const _EmptyState(
+                  ? _EmptyState(
                       icon: PlayIcons.friends,
-                      title: 'No friends yet',
-                      body:
-                          'Add people from the people you follow, or scan their '
-                          'npub QR code. Only these people can see your live '
-                          'location.',
+                      title: context.l10n.noFriendsYet,
+                      body: context.l10n.manageFriendsEmptyBody,
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.only(bottom: 96),
@@ -114,7 +112,7 @@ class _FriendsTab extends ConsumerWidget {
                             icon: PhosphorIconsRegular.userMinus,
                             variant: PlayIconButtonVariant.plain,
                             size: 40,
-                            semanticLabel: 'Remove',
+                            semanticLabel: context.l10n.remove,
                             onPressed: () =>
                                 unawaited(_remove(context, ref, friend)),
                           ),
@@ -149,7 +147,7 @@ class _FriendsTab extends ConsumerWidget {
         <String, Object?>{'pubkey': friend.pubkey},
       );
       if (context.mounted) {
-        showPlayToast(context, 'Removed ${friend.label}');
+        showPlayToast(context, context.l10n.manageFriendsRemoved(friend.label));
       }
     } on AppException catch (error) {
       if (context.mounted) {
@@ -180,12 +178,12 @@ class _RemoveConfirm extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            'Remove $label?',
+            context.l10n.manageFriendsRemoveConfirm(label),
             style: PlayType.title.copyWith(color: colors.ink),
           ),
           const SizedBox(height: PlaySpace.sm),
           Text(
-            'They will no longer be able to see your live location.',
+            context.l10n.manageFriendsRemoveBody,
             style: PlayType.body.copyWith(color: colors.inkMuted),
           ),
           const SizedBox(height: PlaySpace.lg),
@@ -193,7 +191,7 @@ class _RemoveConfirm extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: PlayButton(
-                  label: 'Cancel',
+                  label: context.l10n.cancel,
                   variant: PlayButtonVariant.ghost,
                   expand: true,
                   onPressed: () => Navigator.of(context).pop(false),
@@ -202,7 +200,7 @@ class _RemoveConfirm extends StatelessWidget {
               const SizedBox(width: PlaySpace.sm),
               Expanded(
                 child: PlayButton(
-                  label: 'Remove',
+                  label: context.l10n.remove,
                   expand: true,
                   onPressed: () => Navigator.of(context).pop(true),
                 ),
@@ -253,7 +251,7 @@ class _FollowingTabState extends ConsumerState<_FollowingTab> {
           ),
           child: PlayTextField(
             controller: _filter,
-            hint: 'Filter people you follow',
+            hint: context.l10n.followingFilterHint,
             leading: const Icon(PlayIcons.search),
             onChanged: (String _) => setState(() {}),
           ),
@@ -262,7 +260,7 @@ class _FollowingTabState extends ConsumerState<_FollowingTab> {
           child: followings.when(
             loading: () => const Center(child: PlaySpinner()),
             error: (Object error, StackTrace stack) => _ErrorState(
-              message: 'Could not load who you follow',
+              message: context.l10n.couldNotLoadFollowing,
               onRetry: () => ref.invalidate(followingsProvider),
             ),
             data: (List<Friend> list) {
@@ -277,11 +275,11 @@ class _FollowingTabState extends ConsumerState<_FollowingTab> {
                 return _EmptyState(
                   icon: PhosphorIconsRegular.users,
                   title: list.isEmpty
-                      ? 'You do not follow anyone yet'
-                      : 'No matches',
+                      ? context.l10n.followingEmptyTitle
+                      : context.l10n.followingNoMatches,
                   body: list.isEmpty
-                      ? 'Follow people on Nostr first, then add them here.'
-                      : 'Try a different name or key.',
+                      ? context.l10n.followingEmptyBody
+                      : context.l10n.followingNoMatchesBody,
                 );
               }
               return ListView.builder(
@@ -300,7 +298,7 @@ class _FollowingTabState extends ConsumerState<_FollowingTab> {
                     showChevron: false,
                     trailing: added
                         ? Text(
-                            'Added',
+                            context.l10n.followingAdded,
                             style: PlayType.caption.copyWith(
                               color: PlayColors.of(context).inkMuted,
                             ),
@@ -308,7 +306,7 @@ class _FollowingTabState extends ConsumerState<_FollowingTab> {
                         : _busy.contains(friend.pubkey)
                         ? const PlaySpinner(size: 20, strokeWidth: 2)
                         : PlayButton(
-                            label: 'Add',
+                            label: context.l10n.add,
                             variant: PlayButtonVariant.soft,
                             size: PlayButtonSize.sm,
                             onPressed: () => unawaited(_add(context, friend)),
@@ -331,7 +329,7 @@ class _FollowingTabState extends ConsumerState<_FollowingTab> {
         <String, Object?>{'pubkey': friend.pubkey},
       );
       if (context.mounted) {
-        showPlayToast(context, 'Added ${friend.label}');
+        showPlayToast(context, context.l10n.followingAddedName(friend.label));
       }
     } on AppException catch (error) {
       if (context.mounted) {
@@ -365,8 +363,7 @@ class _PrivacyNote extends StatelessWidget {
           const SizedBox(width: PlaySpace.sm),
           Expanded(
             child: Text(
-              'Only you can see this list. It is stored encrypted in your own '
-              'Nostr set, so relays never learn who your friends are.',
+              context.l10n.manageFriendsPrivacyNote,
               style: PlayType.caption.copyWith(color: colors.inkMuted),
             ),
           ),
@@ -432,7 +429,7 @@ class _ErrorState extends StatelessWidget {
             Text(message, style: PlayType.body.copyWith(color: colors.ink)),
             const SizedBox(height: PlaySpace.md),
             PlayButton(
-              label: 'Retry',
+              label: context.l10n.retry,
               variant: PlayButtonVariant.ghost,
               onPressed: onRetry,
             ),

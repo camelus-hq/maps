@@ -9,8 +9,10 @@ import '../../../core/utils/currency.dart';
 import '../../../core/utils/format.dart';
 import '../../../domain/entities/price_range.dart';
 import '../../../domain/entities/review.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/reviews.dart';
+import '../../common/entity_labels.dart';
 import '../../design/play.dart';
 import '../../social/widgets/friend_avatar.dart';
 import 'star_rating.dart';
@@ -101,7 +103,11 @@ class _ReviewTileState extends ConsumerState<ReviewTile> {
                         if (priceBand != null) ...<Widget>[
                           const SizedBox(width: AppSpacing.xs),
                           Text(
-                            priceBand.shortLabel(reviewCurrency.symbol),
+                            priceRangeShortLabel(
+                              context.l10n,
+                              priceBand,
+                              reviewCurrency.symbol,
+                            ),
                             style: PlayType.caption.copyWith(
                               color: colors.inkMuted,
                             ),
@@ -140,7 +146,7 @@ class _ReviewTileState extends ConsumerState<ReviewTile> {
                 icon: _helpful
                     ? PhosphorIconsFill.thumbsUp
                     : PhosphorIconsRegular.thumbsUp,
-                label: 'Helpful',
+                label: context.l10n.helpful,
                 selected: _helpful,
                 onTap: () => unawaited(
                   ref.read(commandRegistryProvider).dispatch(
@@ -153,7 +159,7 @@ class _ReviewTileState extends ConsumerState<ReviewTile> {
               _pillAction(
                 context,
                 icon: PlayIcons.share,
-                label: 'Share review',
+                label: context.l10n.shareReview,
                 onTap: () => unawaited(_share(review)),
               ),
             ],
@@ -200,7 +206,7 @@ class _ReviewTileState extends ConsumerState<ReviewTile> {
 
   Widget _menu(BuildContext context, Review review) {
     return PlayMenuButton<String>(
-      semanticLabel: 'Review options',
+      semanticLabel: context.l10n.reviewOptions,
       icon: PlayIcons.more,
       onSelected: (String value) {
         if (value == 'edit') {
@@ -208,14 +214,14 @@ class _ReviewTileState extends ConsumerState<ReviewTile> {
         } else if (value == 'share') {
           unawaited(_share(review));
         } else if (value == 'report') {
-          showPlayToast(context, 'Thanks — this review was reported');
+          showPlayToast(context, context.l10n.reviewReported);
         }
       },
       items: <PlayMenuItem<String>>[
         if (widget.onEdit != null)
-          const PlayMenuItem<String>(value: 'edit', label: 'Edit review'),
-        const PlayMenuItem<String>(value: 'share', label: 'Share review'),
-        const PlayMenuItem<String>(value: 'report', label: 'Report'),
+          PlayMenuItem<String>(value: 'edit', label: context.l10n.editReview),
+        PlayMenuItem<String>(value: 'share', label: context.l10n.shareReview),
+        PlayMenuItem<String>(value: 'report', label: context.l10n.report),
       ],
     );
   }
@@ -252,14 +258,14 @@ class _ReviewTileState extends ConsumerState<ReviewTile> {
   Future<void> _share(Review review) async {
     final String name = review.authorName ?? _shorten(review.authorPubkey);
     final String text = review.bodyText.isEmpty
-        ? '$name reviewed this place'
+        ? context.l10n.reviewedByShort(name)
         : '$name: ${review.bodyText}';
     await ref.read(commandRegistryProvider).dispatch(
       'review.copy',
       <String, Object?>{'text': text},
     );
     if (mounted) {
-      showPlayToast(context, 'Review copied');
+      showPlayToast(context, context.l10n.reviewCopied);
     }
   }
 
@@ -280,7 +286,7 @@ class _FriendBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        'Friend',
+        context.l10n.friendLabel,
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,

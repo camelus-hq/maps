@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../../domain/entities/cycling_options.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/route.dart';
+import '../../common/entity_labels.dart';
 import '../../design/play.dart';
 import 'route_options_common.dart';
 
@@ -37,15 +39,15 @@ class CycleOptionsPanel extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.xs),
           child: Text(
-            'Bike',
+            context.l10n.cycleOptionBike,
             style: PlayType.bodyStrong.copyWith(color: colors.primary),
           ),
         ),
         PlayOptionChooser<BicycleType>(
-          label: 'Type',
+          label: context.l10n.cycleOptionType,
           value: options.bicycleType,
           options: BicycleType.values,
-          labelOf: (BicycleType type) => type.label,
+          labelOf: (BicycleType type) => bicycleTypeLabel(context.l10n, type),
           // Follow the new type's default cruising speed (Valhalla does the
           // same); the rider can still override it afterwards.
           onChanged: (BicycleType type) => commit(
@@ -53,14 +55,18 @@ class CycleOptionsPanel extends ConsumerWidget {
           ),
         ),
         PlayOptionSlider(
-          label: 'Hills',
-          hint: _weightHint(options.useHills, low: 'Avoid', high: 'Prefer'),
+          label: context.l10n.cycleOptionHills,
+          hint: _weightHint(
+            options.useHills,
+            low: context.l10n.weightAvoid,
+            high: context.l10n.weightPrefer,
+          ),
           value: options.useHills,
           onChanged: (double v) => preview(options.copyWith(useHills: v)),
           onChangeEnd: (double v) => commit(options.copyWith(useHills: v)),
         ),
         PlayOptionSlider(
-          label: 'Avoid bad surfaces',
+          label: context.l10n.cycleOptionAvoidBadSurfaces,
           hint: '${(options.avoidBadSurfaces * 100).round()}%',
           value: options.avoidBadSurfaces,
           onChanged: (double v) =>
@@ -69,14 +75,18 @@ class CycleOptionsPanel extends ConsumerWidget {
               commit(options.copyWith(avoidBadSurfaces: v)),
         ),
         PlayOptionSlider(
-          label: 'Roads',
-          hint: _weightHint(options.useRoads, low: 'Paths', high: 'Roads'),
+          label: context.l10n.cycleOptionRoads,
+          hint: _weightHint(
+            options.useRoads,
+            low: context.l10n.weightPaths,
+            high: context.l10n.cycleOptionRoads,
+          ),
           value: options.useRoads,
           onChanged: (double v) => preview(options.copyWith(useRoads: v)),
           onChangeEnd: (double v) => commit(options.copyWith(useRoads: v)),
         ),
         PlayOptionSlider(
-          label: 'Speed',
+          label: context.l10n.cycleOptionSpeed,
           hint: '${options.effectiveCyclingSpeed.round()} km/h',
           value: options.effectiveCyclingSpeed.clamp(_minSpeed, _maxSpeed),
           min: _minSpeed,
@@ -86,8 +96,8 @@ class CycleOptionsPanel extends ConsumerWidget {
           onChangeEnd: (double v) => commit(options.copyWith(cyclingSpeed: v)),
         ),
         PlayOptionSwitch(
-          label: 'Avoid edges',
-          subtitle: 'Skip dead-end roads',
+          label: context.l10n.cycleOptionAvoidEdges,
+          subtitle: context.l10n.cycleOptionAvoidEdgesSubtitle,
           value: options.avoidEdges,
           onChanged: (bool value) =>
               commit(options.copyWith(avoidEdges: value)),
@@ -96,7 +106,7 @@ class CycleOptionsPanel extends ConsumerWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: PlayButton(
-            label: 'Reset to defaults',
+            label: context.l10n.resetToDefaults,
             icon: PlayIcons.refresh,
             variant: PlayButtonVariant.ghost,
             size: PlayButtonSize.sm,

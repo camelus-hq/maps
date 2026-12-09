@@ -22,6 +22,7 @@ class MapboxSearchService implements SearchService {
     required this.accessToken,
     this.baseUrl = defaultBaseUrl,
     this.searchBoxBaseUrl = defaultSearchBoxBaseUrl,
+    this.language = 'en',
   });
 
   static const String defaultBaseUrl =
@@ -35,6 +36,10 @@ class MapboxSearchService implements SearchService {
   final String accessToken;
   final String baseUrl;
   final String searchBoxBaseUrl;
+
+  /// The result language sent to Mapbox (`language`), so place names come back
+  /// in the app's language.
+  final String language;
 
   @override
   Future<List<Place>> search(
@@ -52,7 +57,7 @@ class MapboxSearchService implements SearchService {
             'access_token': accessToken,
             'limit': '$_limit',
             'types': 'poi,address,place,locality,neighborhood',
-            'language': 'en',
+            'language': language,
             if (proximity != null)
               'proximity': '${proximity.longitude},${proximity.latitude}',
             // Mapbox bbox order is minLon,minLat,maxLon,maxLat.
@@ -126,7 +131,7 @@ class MapboxSearchService implements SearchService {
               queryParameters: <String, String>{
                 'access_token': accessToken,
                 'limit': '$limit',
-                'language': 'en',
+                'language': language,
                 'proximity': '${proximity.longitude},${proximity.latitude}',
               },
             );

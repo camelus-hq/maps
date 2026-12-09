@@ -1,0 +1,1322 @@
+{
+  "@@locale": "en",
+  "appTitle": "Maps",
+  "settingsLanguageSection": "Language",
+  "languageSystem": "System default",
+  "languageSystemSubtitle": "Uses your device language when it is supported",
+  "languageEnglish": "English",
+  "languageGerman": "German",
+  "languagePolish": "Polish",
+  "onboardingWelcome": "Welcome to Camelus Maps",
+  "onboardingTagline": "A private, open map for exploring the places around you.",
+  "onboardingAccept": "Accept & continue",
+  "onboardingLocationTitle": "Turn on location",
+  "onboardingLocationBody": "See your area on the map, search for places and get turn-by-turn directions.",
+  "onboardingLocationPrivacy": "Your location stays on your device.",
+  "onboardingAllowLocation": "Allow location & continue",
+  "onboardingNotNow": "Not now",
+  "onboardingLegalPrefix": "By continuing, you accept our ",
+  "onboardingLegalAnd": " and ",
+  "legalTerms": "Terms of Service",
+  "legalPrivacy": "Privacy Policy",
+  "searchHere": "Search here",
+  "voiceSearchComingSoon": "Voice search (coming soon)",
+  "you": "You",
+  "layers": "Layers",
+  "compassNorthUpFollowing": "North up — tap to follow the direction you face",
+  "compassDirectionUp": "Direction up — tap to keep north up",
+  "compassResetBearing": "Reset bearing",
+  "locationUnavailableLastKnown": "Location unavailable — showing your last known location",
+  "followingLocation": "Following your location",
+  "showMyLocation": "Show my location",
+  "chooseCategories": "Choose categories",
+  "mapType": "Map type",
+  "mapStyleDefault": "Default",
+  "mapStyleSatellite": "Satellite",
+  "mapStyleTerrain": "Terrain",
+  "traffic": "Traffic",
+  "trafficSubtitle": "Realtime conditions overlay",
+  "trafficOverlay": "Traffic overlay",
+  "searchThisArea": "Search this area",
+  "nearby": "Nearby",
+  "close": "Close",
+  "couldNotLoadPlaces": "Could not load places",
+  "noPlacesFoundWithin": "No places found within {limit}",
+  "tapToSearchNearbyHint": "Tap to search nearby · long press to pin to the top ({pinned}/{max})",
+  "pinLimitReached": "You can pin up to {max} categories",
+  "categoryPinned": "{category} pinned",
+  "categoryUnpinned": "{category} unpinned",
+  "@noPlacesFoundWithin": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "@tapToSearchNearbyHint": {
+    "placeholders": {
+      "pinned": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@pinLimitReached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@categoryPinned": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "@categoryUnpinned": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "setHome": "Set home",
+  "setWork": "Set work",
+  "back": "Back",
+  "searchUnavailable": "Search is unavailable right now.",
+  "noResults": "No results",
+  "showOnMap": "Show on map",
+  "noRecentSearches": "No recent searches yet",
+  "savedHome": "Home",
+  "savedWork": "Work",
+  "add": "Add",
+  "removeNamed": "Remove {name}",
+  "recent": "Recent",
+  "clearRecents": "Clear recents",
+  "search": "Search",
+  "directions": "Directions",
+  "more": "More",
+  "removeFromRecent": "Remove from recent",
+  "retry": "Retry",
+  "tabExplore": "Explore",
+  "tabContribute": "Contribute",
+  "@removeNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friends": "Friends",
+  "recentTrips": "Recent trips",
+  "savedPlacesTitle": "Saved",
+  "savedPlaces": "Saved places",
+  "loadingSavedPlaces": "Loading saved places…",
+  "couldNotLoadSavedPlaces": "Could not load saved places",
+  "noSavedPlaces": "No saved places yet",
+  "contributionsUnavailable": "Contributions are not available yet",
+  "contributionsSubtitle": "Place suggestions and edits come later",
+  "mapSurfacePlaceholder": "Map surface (Mapbox lands in M2)",
+  "offlineMessage": "You're offline. Check your connection and try again.",
+  "unsupportedCategoryProvider": "This search provider can't browse that category. Pick another provider in Settings.",
+  "friendReviewPlaces": "{count, plural, =1{1 place} other{{count} places}}",
+  "friendReviewLabel": "Friend's review",
+  "friendReviewsLabel": "Friend's reviews",
+  "@friendReviewPlaces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "save": "Save",
+  "saved": "Saved",
+  "share": "Share",
+  "writeReview": "Write a review",
+  "freeOfCharge": "Free of charge",
+  "priceTooltip": "{short} · about {value} per person",
+  "call": "Call",
+  "website": "Website",
+  "tabDepartures": "Departures",
+  "tabOverview": "Overview",
+  "tabReviews": "Reviews",
+  "tabPhotos": "Photos",
+  "copyAddress": "Copy address",
+  "wheelchairAccessible": "Wheelchair accessible",
+  "notWheelchairAccessible": "Not wheelchair accessible",
+  "noMoreDetails": "No more details yet",
+  "removed": "Removed",
+  "addressCopied": "Address copied",
+  "noDialler": "No dialler available",
+  "noEmailApp": "No e-mail app available",
+  "noBrowser": "No browser available",
+  "shareTextCopied": "Share text copied",
+  "takeawayAvailable": "Takeaway available",
+  "takeawayOnly": "Takeaway only",
+  "noTakeaway": "No takeaway",
+  "takeawayNamed": "Takeaway: {value}",
+  "@priceTooltip": {
+    "placeholders": {
+      "short": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@takeawayNamed": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTargetHint": "Long-press the map to set the {target}.",
+  "modeCycle": "Cycle",
+  "modeTransit": "Transit",
+  "modeWalk": "Walk",
+  "modeDrive": "Drive",
+  "start": "Start",
+  "simulateGuidance": "Simulate guidance",
+  "couldNotFindRoute": "Could not find a route",
+  "arrivesAt": "Arrives {time}",
+  "routeNumbered": "Route {number} · {duration}",
+  "endpointStart": "start",
+  "endpointDestination": "destination",
+  "endpointStop": "stop",
+  "endpointNewStop": "new stop",
+  "@pickTargetHint": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "@arrivesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@routeNumbered": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseStart": "Choose a start",
+  "chooseDestination": "Choose a destination",
+  "addStop": "Add a stop",
+  "changeStop": "Change stop",
+  "yourLocation": "Your location",
+  "chooseOnMap": "Choose on map",
+  "longPressMap": "Long-press the map",
+  "clear": "Clear",
+  "exitDirections": "Exit directions",
+  "routeOptions": "Route options",
+  "swapStartDestination": "Swap start and destination",
+  "clearRoute": "Clear route",
+  "removeStop": "Remove stop",
+  "done": "Done",
+  "exit": "Exit",
+  "tripComplete": "Trip complete",
+  "locationUnavailable": "Location unavailable",
+  "routeOverview": "Route overview",
+  "recenter": "Re-center",
+  "searchAlongRoute": "Search along route",
+  "showTrafficOnMap": "Show traffic on map",
+  "showSatelliteMap": "Show satellite map",
+  "youHaveArrived": "You have arrived",
+  "rerouting": "Rerouting…",
+  "arrived": "Arrived",
+  "walkTo": "Walk to {destination}",
+  "yourDestination": "your destination",
+  "getOffAt": "Get off at {stop}",
+  "rideTo": "Ride to {stop}",
+  "boardLineTo": "Board {line} to {headsign}",
+  "statDistance": "Distance",
+  "statSpeed": "Speed",
+  "statToEnd": "To end",
+  "statAverageSpeed": "Average speed",
+  "statElapsed": "Elapsed",
+  "statTimeLeft": "Time left",
+  "statArrives": "Arrives",
+  "statTotalDistance": "Total distance",
+  "statTotal": "Total",
+  "transitToGo": "Public transport • {value} {unit} to go",
+  "@walkTo": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "@getOffAt": {
+    "placeholders": {
+      "stop": {
+        "type": "String"
+      }
+    }
+  },
+  "@rideTo": {
+    "placeholders": {
+      "stop": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardLineTo": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "headsign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitToGo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "atDestination": "at {destination}",
+  "@atDestination": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "destination": "Destination",
+  "settings": "Settings",
+  "settingsAccount": "Account",
+  "settingsNotSignedIn": "Not signed in",
+  "settingsSignInSubtitle": "Sign in to share your live location",
+  "settingsSignedIn": "Signed in",
+  "signOut": "Sign out",
+  "signedOut": "Signed out",
+  "settingsDistanceUnits": "Distance units",
+  "unitMetric": "Metric",
+  "unitImperial": "Imperial",
+  "settingsTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsSearchProvider": "Search provider",
+  "settingsMapboxSubtitle": "Mapbox Geocoding and Search Box",
+  "settingsMapboxNoToken": "Needs an access token — OpenStreetMap is used instead",
+  "settingsOsmSubtitle": "Photon search and Overpass places (no account)",
+  "settingsCamelusSubtitle": "Photon, Overpass, Valhalla and transit via camelus.app",
+  "settingsCamelusNoKey": "Needs an API key — OpenStreetMap is used instead",
+  "settingsNotifications": "Notifications",
+  "off": "Off",
+  "settingsPushStatus": "Push status",
+  "settingsPushNoBackend": "No push backend configured in this build",
+  "settingsPushNotSupported": "Not supported on this platform",
+  "settingsPushRegisteredFirebase": "Registered over Firebase",
+  "settingsPushPermissionDenied": "Notifications are not allowed in system settings",
+  "settingsPushWaitingServer": "Registered, waiting for the server (Firebase)",
+  "settingsPushNotRegistered": "Not registered yet",
+  "settingsTripsToKeep": "Trips to keep",
+  "settingsTripsKeepSubtitle": "The oldest recorded trips are deleted automatically",
+  "settingsTripsRecordingOff": "Recording is off — new trips are not saved",
+  "settingsDeveloper": "Developer",
+  "settingsShowOsmTags": "Show all OpenStreetMap tags",
+  "settingsShowOsmTagsSubtitle": "List every raw OSM tag on the place details sheet",
+  "settingsAppUpdate": "App update",
+  "settingsVersionCode": "Version code {code}",
+  "settingsVersionName": "{version} ({code})",
+  "settingsInstallingUpdate": "Installing the update…",
+  "settingsInstallLatest": "Install the latest version now.",
+  "settingsChangesMore": "{first}  (+{count} more)",
+  "settingsUpdateAvailable": "Update available — {version}",
+  "settingsUpdate": "Update",
+  "settingsUpdateCheckFailed": "Could not check for updates",
+  "settingsTryAgain": "Try again later.",
+  "settingsCheckingUpdates": "Checking for updates…",
+  "settingsUpToDate": "You are up to date",
+  "settingsCheckUpdates": "Check for updates",
+  "settingsData": "Data",
+  "settingsClearRecentSearches": "Clear recent searches",
+  "settingsRecentCleared": "Recent searches cleared",
+  "settingsAbout": "About OpenMaps",
+  "settingsOffline": "Offline",
+  "settingsOfflineSubtitle": "Searches and directions need a connection",
+  "settingsLegal": "Legal",
+  "aboutVersion": "Version {version}",
+  "aboutMapData": "Map data © Mapbox and OpenStreetMap contributors (ODbL). Search by Mapbox or OpenStreetMap (Photon + Overpass). Routing by Valhalla and public transport by Transitous (transitous.org/sources) or the Camelus map services.",
+  "aboutCamelus": "Camelus Maps, open map data with social features, built for exploring.",
+  "@settingsVersionCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@settingsVersionName": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@settingsChangesMore": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@settingsUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "unknown": "Unknown",
+  "installedVersion": "Installed version",
+  "addStopMenu": "Add stop",
+  "openNow": "Open now",
+  "closingSoon": "Closing soon",
+  "openingSoon": "Opening soon",
+  "closedNow": "Closed now",
+  "closesAt": "Closes {time}",
+  "opensAt": "Opens {time}",
+  "hoursNotListed": "Hours not listed",
+  "@closesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@opensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "addFriendTitle": "Add friend",
+  "addFriendTabMyCode": "My code",
+  "addFriendTabScan": "Scan",
+  "addFriendSignInTitle": "Sign in to show your code",
+  "addFriendSignInBody": "Your friends add you by scanning your Nostr public key.",
+  "signInWithNostr": "Sign in with Nostr",
+  "addFriendScanHint": "Let a friend scan this to add you",
+  "addFriendPublicKeyLabel": "YOUR PUBLIC KEY",
+  "addFriendCopyKey": "Copy my public key",
+  "addFriendPublicKeyNotice": "This is your public key — it is safe to share. Your private key never leaves this device.",
+  "addFriendPublicKeyCopied": "Public key copied",
+  "addFriendCameraHint": "Point the camera at your friend's Nostr public key (npub) QR code, or paste the key below.",
+  "addFriendKeyHint": "npub or hex public key",
+  "addFriendAddThis": "Add this friend",
+  "addFriendErrorEmpty": "Scan or paste a Nostr public key.",
+  "addFriendErrorInvalid": "That is not a Nostr public key (npub… or 64 hex characters).",
+  "addFriendAdded": "Friend added",
+  "addFriendCameraUnavailable": "Camera unavailable",
+  "addFriendCameraUnavailableBody": "This device has no usable camera. Paste the npub below instead.",
+  "editProfileTitle": "Edit profile",
+  "saveProfile": "Save profile",
+  "profileSaved": "Profile saved",
+  "couldNotLoadYourProfile": "Could not load your profile",
+  "relaysTitle": "Relays",
+  "relaysIntro": "Relays are the servers that carry your Nostr activity. NIP-65 relays can be used for your inbox (reading), your outbox (publishing) or both; DM relays receive your encrypted messages.",
+  "saveRelays": "Save relays",
+  "relaysSaved": "Relays saved",
+  "couldNotLoadYourRelays": "Could not load your relays",
+  "friendUpdatedJustNow": "Updated just now",
+  "friendNotSharing": "Not sharing right now",
+  "friendDistanceAway": "{distance} away",
+  "friendAboutMinWalk": " · About {minutes} min walk",
+  "friendSharingUntil": "Sharing until {time}",
+  "friendMinLeft": "{minutes, plural, =1{1 min left} other{{minutes} min left}}",
+  "friendMessageName": "Message {name}",
+  "friendMessageHint": "Messages are sent as private (gift-wrapped) Nostr direct messages.",
+  "friendStoppedSharingTitle": "This friend has stopped sharing",
+  "friendStoppedSharingBody": "Their location is no longer visible.",
+  "friendLiveLocationCategory": "Live location",
+  "friendMessageSent": "Message sent to {name}",
+  "live": "Live",
+  "friendMessageFieldHint": "Write a message",
+  "cancel": "Cancel",
+  "send": "Send",
+  "manageFriendsTitle": "Manage friends",
+  "shareLiveLocation": "Share live location",
+  "friendsSignedOutTitle": "See where your friends are",
+  "friendsSignedOutBody": "Sign in with Nostr to follow your friends and share your live location with them.",
+  "couldNotLoadYourFriends": "Could not load your friends",
+  "friendsSectionLiveNow": "LIVE NOW",
+  "friendsSectionAll": "ALL FRIENDS",
+  "noFriendsYet": "No friends yet",
+  "friendsEmptyBody": "Add people to your \"friends\" list to share your live location with them.",
+  "addFriends": "Add friends",
+  "friendLabel": "Friend",
+  "friendsLiveDistance": "Live · {distance} away",
+  "friendsNotSharingName": "{name} is not sharing right now",
+  "following": "Following",
+  "manageFriendsSignIn": "Sign in with Nostr to manage your friends.",
+  "manageFriendsEmptyBody": "Add people from the people you follow, or scan their npub QR code. Only these people can see your live location.",
+  "remove": "Remove",
+  "manageFriendsRemoved": "Removed {name}",
+  "manageFriendsRemoveConfirm": "Remove {name}?",
+  "manageFriendsRemoveBody": "They will no longer be able to see your live location.",
+  "couldNotLoadFollowing": "Could not load who you follow",
+  "followingFilterHint": "Filter people you follow",
+  "followingEmptyTitle": "You do not follow anyone yet",
+  "followingNoMatches": "No matches",
+  "followingEmptyBody": "Follow people on Nostr first, then add them here.",
+  "followingNoMatchesBody": "Try a different name or key.",
+  "followingAdded": "Added",
+  "followingAddedName": "Added {name}",
+  "manageFriendsPrivacyNote": "Only you can see this list. It is stored encrypted in your own Nostr set, so relays never learn who your friends are.",
+  "profileRowSubtitle": "Name, bio and picture",
+  "profileRelaysSubtitle": "Where your notes and messages are carried",
+  "profileFriendsSubtitle": "See who is sharing and share your location",
+  "profilePublicNotice": "Your profile and relay lists are public. Your live location is gift-wrap encrypted to the friends you pick — relays never see your coordinates, your name or who you are.",
+  "shareLiveTitle": "Let friends find you",
+  "shareLiveSubtitle": "You choose who sees it and for how long.",
+  "shareLiveWithLabel": "SHARE WITH",
+  "shareLiveDurationLabel": "FOR HOW LONG?",
+  "shareLiveStopAt": "Sharing will stop automatically at {time}.",
+  "shareLiveStop": "Stop sharing",
+  "shareLiveNoneSelected": "None selected",
+  "shareLiveSelectedCount": "{count} selected",
+  "shareLiveSelectFriends": "Select friends to share with",
+  "shareLiveWithFriends": "{count, plural, =1{Share live with 1 friend} other{Share live with {count} friends}}",
+  "checkConnection": "Check your connection and try again.",
+  "shareLiveNoFriendsBody": "Add people to your friends list to share your location with them.",
+  "shareLiveSharingWithYou": "Sharing live with you",
+  "shareLiveNobodyYet": "Nobody yet",
+  "shareLiveOnlyName": "Only {name}",
+  "shareLiveNameAnd": "{first} and {second}",
+  "shareLiveOnlyMore": "Only {names} and {count} more",
+  "shareLiveWhoCanSee": "{who} can see your location",
+  "shareLivePrivacyNote": "The share is gift-wrap encrypted to each friend, and your friends list is private. Anyone you do not select cannot see it.",
+  "shareLiveSignInTitle": "Sign in to share your location",
+  "shareLiveSignInBody": "Live location is shared with friends over Nostr, encrypted to each of them.",
+  "shareLiveStarted": "You are sharing your live location",
+  "signIn": "Sign in",
+  "signInFailedDefault": "Could not sign in. Try again.",
+  "signInTitle": "Sign in to Nostr",
+  "signInBody": "A Nostr identity lets you share your live location with friends, encrypted to each of them.",
+  "signInSignerAppLabel": "SIGNER APP",
+  "signInWithSignerApp": "Sign in with a signer app",
+  "signInSignerAppHint": "Approves a sign-in request in an installed Nostr signer app (for example Amber) — your key never enters Maps.",
+  "signInBunkerLabel": "BUNKER",
+  "signInWithBunker": "Connect with a bunker",
+  "signInPrivateKeyLabel": "PRIVATE KEY",
+  "signInPrivateKeyHint": "nsec… or 64-character hex key",
+  "signInWithPrivateKey": "Sign in with a private key",
+  "signInPrivateKeyNotice": "Your private key never leaves this device. Only paste it into apps you trust.",
+  "signInNewTitle": "New to Nostr?",
+  "signInNewBody": "Create a new identity — we generate the keys and walk you through your profile and relays.",
+  "signInCreateIdentity": "Create a new identity",
+  "signInApproveTitle": "Approve the connection",
+  "signInOpenLink": "Open link",
+  "signUpTitle": "Create your identity",
+  "signUpStep": "Step {step} of 3",
+  "signUpCreateFailed": "Could not create an identity. Try again.",
+  "signUpIdentityTitle": "Create a new Nostr identity",
+  "signUpIdentityBody": "We generate a key pair on this device. Your public key lets people find you; your private key (nsec) is how you sign in — nobody else should ever see it.",
+  "signUpCreateMyIdentity": "Create my identity",
+  "signUpSaveKeyTitle": "Save your private key",
+  "signUpSaveKeyBody": "This is the only time we show it. Store it somewhere safe — with it anyone can control your identity, and without it you cannot sign back in.",
+  "signUpSavedKeyContinue": "I saved my key — continue",
+  "signUpProfileTitle": "Your profile",
+  "signUpProfileBody": "Add a name, a short bio and a picture so friends recognise you. You can change all of this later.",
+  "signUpSaveAndContinue": "Save and continue",
+  "signUpSkip": "Skip for now",
+  "signUpRelaysTitle": "Your relays",
+  "signUpRelaysBody": "Relays are the servers that carry your notes and messages. We have filled in a good default for both lists; change them any time.",
+  "signUpFinish": "Finish",
+  "signUpSetUpLater": "Set up later",
+  "signUpDoneTitle": "You are all set",
+  "signUpDoneBody": "Your identity is ready. Find friends, share your live location and explore the map.",
+  "signUpGoToProfile": "Go to my profile",
+  "signUpPrivateKeyTitle": "Private key (nsec)",
+  "signUpHidePrivateKey": "Hide private key",
+  "signUpShowPrivateKey": "Show private key",
+  "signUpCopyKey": "Copy key",
+  "signUpPrivateKeyCopied": "Private key copied",
+  "friendsLiveCount": "{count, plural, =1{1 friend live} other{{count} friends live}}",
+  "friendsNoOneSharing": "No friend is sharing right now",
+  "liveShareFriendCount": "{count, plural, =1{1 friend} other{{count} friends}}",
+  "liveShareVisibleTo": "Visible to {friends} until {time} ({left} left)",
+  "liveShareChooseSubtitle": "Choose who sees it and for how long.",
+  "liveShareActiveTitle": "Sharing your live location",
+  "liveShareOffTitle": "Your live location is off",
+  "liveShareStop": "Stop",
+  "liveShareShareLive": "Share live",
+  "couldNotReadImage": "Could not read that image",
+  "imageFormatNotSupported": "That image format is not supported",
+  "couldNotOpenPhotoPicker": "Could not open the photo picker",
+  "avatarDragToMove": "Drag to move, slide to zoom",
+  "avatarTapToChange": "Tap a picture to change it",
+  "avatarAddPicture": "Add a profile picture",
+  "avatarOpening": "Opening…",
+  "avatarChangePhoto": "Change photo",
+  "avatarChoosePhoto": "Choose photo",
+  "couldNotReadImageRetry": "Could not read that image. Try another one.",
+  "couldNotSaveProfile": "Could not save your profile. Try again.",
+  "profileNameLabel": "Name",
+  "profileNameHint": "Your name",
+  "profileBioLabel": "Bio",
+  "profileBioHint": "A few words about you",
+  "profileFormPublicNotice": "Your name, bio and picture are public. Anyone can see them, and other apps may copy them — so do not put anything private here.",
+  "qrNoCode": "No code to show yet",
+  "relaysKeepOne": "Keep at least one relay.",
+  "couldNotSaveRelays": "Could not save your relays. Try again.",
+  "relaysNip65Title": "NIP-65 relays",
+  "relaysNip65Body": "Where you publish and read notes. Mark each one as your inbox (reading), your outbox (publishing) or both.",
+  "relayMarkerBoth": "Both",
+  "relayMarkerInbox": "Inbox",
+  "relayMarkerOutbox": "Outbox",
+  "relaysDmTitle": "Direct message relays",
+  "relaysDmBody": "Where friends send you encrypted (NIP-17) messages and live locations.",
+  "relaysPublicNotice": "Your relay lists are public. Anyone can see which relays you use — that is normal and how the network finds you.",
+  "relayErrorEnter": "Enter a relay URL.",
+  "relayErrorScheme": "A relay URL starts with wss:// or ws://",
+  "relayErrorInvalid": "That does not look like a valid relay URL.",
+  "removeRelay": "Remove relay",
+  "couldNotLoadReviews": "Could not load reviews",
+  "noReviewsYet": "No reviews yet",
+  "beFirstToReview": "Be the first to review",
+  "noFriendReviewsYet": "No reviews from friends yet",
+  "reviewsCount": "{count, plural, =1{1 review} other{{count} reviews}}",
+  "reviewAverageLabel": "Review average {stars} · {count}",
+  "friendReviewsShowing": "Showing your friends’ reviews",
+  "friendReviewsRecommended": "Recommended by your friends",
+  "friendsReviewedPlace": "{count, plural, =1{1 friend has reviewed this place} other{{count} friends have reviewed this place}}",
+  "helpful": "Helpful",
+  "shareReview": "Share review",
+  "reviewOptions": "Review options",
+  "reviewReported": "Thanks — this review was reported",
+  "editReview": "Edit review",
+  "report": "Report",
+  "reviewedByShort": "{name} reviewed this place",
+  "reviewCopied": "Review copied",
+  "reviewPublished": "Review published",
+  "reviewEditAnytime": "You can edit your review anytime.",
+  "reviewHowWasVisit": "How was your visit?",
+  "reviewOutOfFive": "{stars} out of 5",
+  "reviewPricePerPerson": "Price per person",
+  "reviewYourReview": "Your review",
+  "reviewPlaceholder": "Share details of your own experience at this place",
+  "reviewAddPhotos": "Add photos",
+  "reviewRemovePhoto": "Remove photo",
+  "reviewVisibilityFriends": "Share with friends",
+  "reviewVisibilityPublic": "Public review",
+  "reviewVisibilityFriendsBody": "Only your friends can see this review.",
+  "reviewVisibilityPublicBody": "Anyone can see this review.",
+  "reviewChoosePrice": "Choose a price range to publish.",
+  "reviewFriendsUnavailable": "Friends-only reviews are not available yet.",
+  "reviewPublish": "Publish review",
+  "couldNotReadPhoto": "Could not read that photo",
+  "reviewRatingPoor": "Poor",
+  "reviewRatingFair": "Fair",
+  "reviewRatingGood": "Good",
+  "reviewRatingGreat": "Great",
+  "reviewRatingExcellent": "Excellent",
+  "feedbackThanks": "Thanks! Your feedback was sent.",
+  "feedbackSend": "Send feedback",
+  "feedbackIntro": "Your report goes straight to the OpenMaps team end-to-end encrypted. Please describe your issue and add a user story.\n\n",
+  "feedbackExamplePrefix": "Example user story: ",
+  "feedbackExampleAsA": "“As a ",
+  "feedbackExampleUser": "user",
+  "feedbackExampleWant": ", I want to be able to ",
+  "feedbackExampleSeeLocation": "see my location on the map",
+  "feedbackExampleSoThat": " so that I can ",
+  "feedbackExampleNavigate": "navigate easily",
+  "feedbackExampleEnd": ".”",
+  "feedbackHint": "What happened?\nWhat did you expect?\nUser Story",
+  "feedbackNotConfigured": "Feedback isn't set up in this build — no recipient key was configured.",
+  "feedbackAnonymous": "You are not signed in, so this report is sent from an anonymous identity.",
+  "feedbackSending": "Sending…",
+  "feedbackScreenshot": "Screenshot",
+  "sendAlphaFeedback": "Send alpha feedback",
+  "tripDetailTitle": "Trip",
+  "tripDuration": "Duration",
+  "tripRecordedPoints": "Recorded points",
+  "tripExportGpx": "Export GPX",
+  "tripDelete": "Delete trip",
+  "tripGpxExported": "GPX exported to {path}",
+  "tripGpxClipboardFallback": "Saved to the clipboard (file export unavailable)",
+  "tripGpxCopied": "GPX copied to the clipboard",
+  "tripMissing": "This trip is no longer available",
+  "tripsEmptyRecordingOff": "No trips recorded yet. Turn recording on to save the routes you navigate.",
+  "tripsEmpty": "No trips yet. Start navigation and your route is recorded here.",
+  "tripsRecordingOffTitle": "Trip recording is off",
+  "tripsRecordingOffBody": "New trips are not saved. Turn recording back on to keep the routes you navigate.",
+  "tripsRecordingEnable": "Turn on trip recording",
+  "updateAvailableTitle": "Update available",
+  "updateReadyBody": "OpenMaps {version} is ready to install",
+  "updateRequired": "Required",
+  "updateWhatsNew": "What's new",
+  "updateDownloading": "Downloading the update…",
+  "updateLater": "Later",
+  "updateInstalling": "Installing…",
+  "resetToDefaults": "Reset to defaults",
+  "cycleOptionBike": "Bike",
+  "cycleOptionType": "Type",
+  "cycleOptionHills": "Hills",
+  "weightAvoid": "Avoid",
+  "weightPrefer": "Prefer",
+  "cycleOptionAvoidBadSurfaces": "Avoid bad surfaces",
+  "cycleOptionRoads": "Roads",
+  "weightPaths": "Paths",
+  "cycleOptionSpeed": "Speed",
+  "cycleOptionAvoidEdges": "Avoid edges",
+  "cycleOptionAvoidEdgesSubtitle": "Skip dead-end roads",
+  "walkOptionWalking": "Walking",
+  "walkOptionSpeed": "Walking Speed",
+  "walkOptionLit": "Use Lit Streets",
+  "walkOptionHills": "Use Hills",
+  "walkOptionMaxHiking": "Maximum Hiking Difficulty",
+  "walkOptionPedestrianType": "Pedestrian Type",
+  "walkTooltipSpeed": "Sets the ETA, not the route. Default 5.1 km/h; wheelchair 4.0.",
+  "walkTooltipLit": "After-dark preference. 0 ignores lighting; 1 avoids unlit streets.",
+  "walkTooltipHills": "Climb preference. 0 avoids hills; 1 takes the shorter hilly path.",
+  "walkTooltipHiking": "Roughest OSM trail grade allowed (sac_scale 0–6); 5 = demanding hiking.",
+  "walkTooltipType": "Routing profile: Foot, Wheelchair (step-free, slower) or Blind (extra crossing cues).",
+  "walkWillingness": "{value} willingness",
+  "walkDifficulty": "{value} difficulty",
+  "minutesEarly": "{minutes} min early",
+  "minutesLate": "{minutes} min late",
+  "transitCancelled": "Cancelled",
+  "transitOnTime": "On time",
+  "transitScheduled": "Scheduled",
+  "transitNow": "now",
+  "transitMinAgo": "{minutes} min ago",
+  "transitInMin": "in {minutes} min",
+  "transitLeaveNow": "Leave now",
+  "transitDepartAt": "Depart at",
+  "transitArriveBy": "Arrive by",
+  "transitChooseTime": "Choose a time",
+  "transitPreviousMonth": "Previous month",
+  "transitNextMonth": "Next month",
+  "transitSet": "Set",
+  "transitTime": "Time",
+  "transitEarlier": "Earlier",
+  "transitLater": "Later",
+  "transitPrefer": "Prefer",
+  "transitRoute": "Route",
+  "transitFewerTransfers": "Fewer transfers",
+  "transitLessWalking": "Less walking",
+  "transitBikeToStop": "Bike to stop",
+  "transitBikeFromStop": "Bike from stop",
+  "transitMaxBikeToStop": "Max bike time to stop",
+  "transitMaxBikeFromStop": "Max bike time from stop",
+  "transitMaxBikeBody": "The longest you will bike to or from a transit stop. Longer lets the planner pick a farther stop.",
+  "transitUpTo": "Up to",
+  "transitMinutes": "{minutes} min",
+  "transitLessTime": "Less time",
+  "transitMoreTime": "More time",
+  "couldNotFindJourney": "Could not find a journey",
+  "noJourneysFound": "No journeys found for this time.",
+  "transitDeparturesFrom": "From {stop}",
+  "couldNotLoadDepartures": "Could not load departures",
+  "noMoreDepartures": "No more departures today",
+  "transitDeparting": "Departing",
+  "transitDeparts": "Departs {time}",
+  "transitWait": "Wait {duration}",
+  "transitToHeadsign": "to {headsign}",
+  "transitStopsCount": "{count, plural, =1{1 stop} other{{count} stops}}",
+  "transitCurrentPosition": "Current position",
+  "platformTrack": "Platform {track}",
+  "transitToDestination": "to {destination}",
+  "noDeparturesForStop": "No departures found for this stop",
+  "earlierDepartures": "Earlier departures",
+  "laterDepartures": "Later departures",
+  "backToDepartures": "Back to departures",
+  "couldNotLoadTrain": "Could not load the train",
+  "transitMonthJanuary": "January",
+  "transitMonthFebruary": "February",
+  "transitMonthMarch": "March",
+  "transitMonthApril": "April",
+  "transitMonthMay": "May",
+  "transitMonthJune": "June",
+  "transitMonthJuly": "July",
+  "transitMonthAugust": "August",
+  "transitMonthSeptember": "September",
+  "transitMonthOctober": "October",
+  "transitMonthNovember": "November",
+  "transitMonthDecember": "December",
+  "transitWeekdayMon": "M",
+  "transitWeekdayTue": "T",
+  "transitWeekdayWed": "W",
+  "transitWeekdayThu": "T",
+  "transitWeekdayFri": "F",
+  "transitWeekdaySat": "S",
+  "transitWeekdaySun": "S",
+  "placeOpeningHours": "Opening hours",
+  "placeEveryDay": "Every day",
+  "placeOpen24Hours": "Open 24 hours",
+  "photosEmpty": "No photos yet",
+  "photoFromOsm": "Photo from OpenStreetMap",
+  "photoUnavailable": "Photo unavailable",
+  "osmTagsTitle": "OpenStreetMap tags ({count})",
+  "paymentSection": "Payment",
+  "paymentNotListed": "Payment options not listed",
+  "paymentNotAccepted": "Not accepted: {methods}",
+  "@friendDistanceAway": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "@friendAboutMinWalk": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@friendSharingUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@friendMinLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@friendMessageName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@friendMessageSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@friendsLiveDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "@friendsNotSharingName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@manageFriendsRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@manageFriendsRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@followingAddedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@shareLiveStopAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@shareLiveSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shareLiveWithFriends": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shareLiveOnlyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@shareLiveNameAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "@shareLiveOnlyMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@shareLiveWhoCanSee": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "@signUpStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "@friendsLiveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@liveShareFriendCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@liveShareVisibleTo": {
+    "placeholders": {
+      "friends": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewAverageLabel": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@friendsReviewedPlace": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@reviewedByShort": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@reviewOutOfFive": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "@tripGpxExported": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@updateReadyBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@walkWillingness": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@walkDifficulty": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@minutesEarly": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@minutesLate": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@transitMinAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@transitInMin": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@transitMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@transitDeparturesFrom": {
+    "placeholders": {
+      "stop": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDeparts": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitWait": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitToHeadsign": {
+    "placeholders": {
+      "headsign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitStopsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@platformTrack": {
+    "placeholders": {
+      "track": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitToDestination": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "@osmTagsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@paymentNotAccepted": {
+    "placeholders": {
+      "methods": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentCards": "Cards",
+  "paymentCreditCards": "Credit cards",
+  "paymentDebitCards": "Debit cards",
+  "paymentOnly": "{name} (only)",
+  "@paymentOnly": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catBar": "Bars",
+  "catBiergarten": "Biergarten",
+  "catCafe": "Cafes",
+  "catFastFood": "Fast food",
+  "catFoodCourt": "Food court",
+  "catIceCream": "Ice cream",
+  "catPub": "Pubs",
+  "catRestaurant": "Restaurants",
+  "catBicycleParking": "Bicycle parking",
+  "catBicycleRepairStation": "Bicycle repair station",
+  "catBicycleRental": "Bicycle rental",
+  "catBicycleWash": "Bicycle wash",
+  "catBoatRental": "Boat rental",
+  "catBoatSharing": "Boat sharing",
+  "catBoatStorage": "Boat storage",
+  "catBusStation": "Bus station",
+  "catCarRental": "Car rental",
+  "catCarSharing": "Car sharing",
+  "catCarWash": "Car wash",
+  "catChargingStation": "Charging station",
+  "catCompressedAir": "Compressed air",
+  "catDriverTraining": "Driver training",
+  "catFerryTerminal": "Ferry terminal",
+  "catFuel": "Gas stations",
+  "catGritBin": "Grit bin",
+  "catMotorcycleParking": "Motorcycle parking",
+  "catParking": "Parking",
+  "catParkingEntrance": "Parking entrance",
+  "catParkingSpace": "Parking space",
+  "catTaxi": "Taxi",
+  "catVehicleInspection": "Vehicle inspection",
+  "catWeighbridge": "Weighbridge",
+  "catBbq": "BBQ",
+  "catBench": "Benches",
+  "catCheckIn": "Check-in",
+  "catDogToilet": "Dog toilet",
+  "catDressingRoom": "Dressing room",
+  "catDrinkingWater": "Water fountain",
+  "catGiveBox": "Give box",
+  "catLounge": "Lounge",
+  "catMailroom": "Mailroom",
+  "catParcelLocker": "Parcel locker",
+  "catShelter": "Shelter",
+  "catShower": "Shower",
+  "catTelephone": "Telephone",
+  "catToilets": "Toilets",
+  "catWaterPoint": "Water point",
+  "catWateringPlace": "Watering place",
+  "catGrocery": "Groceries",
+  "catPark": "Parks",
+  "catHotel": "Hotels",
+  "catCollege": "College",
+  "catDancingSchool": "Dancing school",
+  "catDrivingSchool": "Driving school",
+  "catFirstAidSchool": "First aid school",
+  "catKindergarten": "Kindergarten",
+  "catLanguageSchool": "Language school",
+  "catLibrary": "Library",
+  "catMusicSchool": "Music school",
+  "catResearchInstitute": "Research institute",
+  "catSchool": "School",
+  "catSurfSchool": "Surf school",
+  "catToyLibrary": "Toy library",
+  "catTrafficPark": "Traffic park",
+  "catTraining": "Training",
+  "catUniversity": "University",
+  "catClinic": "Clinic",
+  "catDentist": "Dentist",
+  "catDoctors": "Doctors",
+  "catHospital": "Hospital",
+  "catNursingHome": "Nursing home",
+  "catPharmacy": "Pharmacy",
+  "catSocialFacility": "Social facility",
+  "catVeterinary": "Veterinary",
+  "catAtm": "ATM",
+  "catBank": "Banks",
+  "catBureauDeChange": "Bureau de change",
+  "catMoneyTransfer": "Money transfer",
+  "catPaymentCentre": "Payment centre",
+  "catPaymentTerminal": "Payment terminal",
+  "catArtsCentre": "Arts centre",
+  "catCasino": "Casino",
+  "catCinema": "Cinema",
+  "catCommunityCentre": "Community centre",
+  "catConferenceCentre": "Conference centre",
+  "catEventsVenue": "Events venue",
+  "catExhibitionCentre": "Exhibition centre",
+  "catFountain": "Fountains",
+  "catGambling": "Gambling",
+  "catMusicVenue": "Music venue",
+  "catNightclub": "Nightclub",
+  "catPlanetarium": "Planetarium",
+  "catPublicBookcase": "Public bookcase",
+  "catSocialCentre": "Social centre",
+  "catStage": "Stage",
+  "catStudio": "Studio",
+  "catTheatre": "Theatre",
+  "catCourthouse": "Courthouse",
+  "catFireStation": "Fire station",
+  "catPolice": "Police",
+  "catPostBox": "Post box",
+  "catPostDepot": "Post depot",
+  "catPostOffice": "Post office",
+  "catPrison": "Prison",
+  "catRangerStation": "Ranger station",
+  "catTownhall": "Town hall",
+  "catRecycling": "Recycling",
+  "catSanitaryDumpStation": "Sanitary dump station",
+  "catWasteBasket": "Waste basket",
+  "catWasteDisposal": "Waste disposal",
+  "catWasteTransferStation": "Waste transfer station",
+  "catAnimalBoarding": "Animal boarding",
+  "catAnimalShelter": "Animal shelter",
+  "catAnimalTraining": "Animal training",
+  "catBakingOven": "Baking oven",
+  "catClock": "Clock",
+  "catCrematorium": "Crematorium",
+  "catDiveCentre": "Dive centre",
+  "catFuneralHall": "Funeral hall",
+  "catGraveYard": "Grave yard",
+  "catHuntingStand": "Hunting stand",
+  "catHydrant": "Hydrant",
+  "catInternetCafe": "Internet cafe",
+  "catKitchen": "Kitchen",
+  "catKneippWaterCure": "Kneipp water cure",
+  "catLounger": "Lounger",
+  "catMarketplace": "Marketplace",
+  "catMonastery": "Monastery",
+  "catMortuary": "Mortuary",
+  "catPhotoBooth": "Photo booth",
+  "catPlaceOfWorship": "Place of worship",
+  "catPublicBath": "Public bath",
+  "catVendingMachine": "Vending machine",
+  "catGroupSustenance": "Sustenance",
+  "catGroupEducation": "Education",
+  "catGroupTransportation": "Transportation",
+  "catGroupFinancial": "Financial",
+  "catGroupHealthcare": "Healthcare",
+  "catGroupEntertainmentCulture": "Entertainment & culture",
+  "catGroupPublicService": "Public service",
+  "catGroupFacilities": "Facilities",
+  "catGroupWasteManagement": "Waste management",
+  "catGroupOtherAmenities": "Other amenities",
+  "catGroupShopsLeisure": "Shops & leisure",
+  "transitModeBike": "Bike",
+  "transitModeCar": "Car",
+  "transitModeBus": "Bus",
+  "transitModeCoach": "Coach",
+  "transitModeTrolleybus": "Trolleybus",
+  "transitModeTram": "Tram",
+  "transitModeSubway": "Subway",
+  "transitModeTrain": "Train",
+  "transitModeRegionalTrain": "Regional train",
+  "transitModeHighSpeedTrain": "High-speed train",
+  "transitModeLongDistanceTrain": "Long-distance train",
+  "transitModeNightTrain": "Night train",
+  "transitModeSuburbanTrain": "Suburban train",
+  "transitModeFerry": "Ferry",
+  "transitModeCableCar": "Cable car",
+  "transitModeAerialLift": "Aerial lift",
+  "transitModeFunicular": "Funicular",
+  "transitModeMonorail": "Monorail",
+  "pedestrianFoot": "Foot",
+  "pedestrianWheelchair": "Wheelchair",
+  "pedestrianBlind": "Blind",
+  "bicycleRoad": "Road",
+  "bicycleHybrid": "Hybrid",
+  "bicycleCross": "Cross",
+  "bicycleMountain": "Mountain",
+  "weekdayMon": "Mon",
+  "weekdayTue": "Tue",
+  "weekdayWed": "Wed",
+  "weekdayThu": "Thu",
+  "weekdayFri": "Fri",
+  "weekdaySat": "Sat",
+  "weekdaySun": "Sun",
+  "hoursClosed": "Closed",
+  "hours24": "24 hours",
+  "free": "Free",
+  "paymentCash": "Cash",
+  "paymentCoins": "Coins",
+  "paymentBanknotes": "Banknotes",
+  "paymentCheque": "Cheque",
+  "paymentContactless": "Contactless",
+  "paymentQrCode": "QR code",
+  "paymentMembershipCard": "Membership card",
+  "paymentElectronicPurse": "Electronic purse",
+  "paymentStoredValueCard": "Stored-value card",
+  "paymentFuelCards": "Fuel cards"
+}

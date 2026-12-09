@@ -10,6 +10,7 @@ import '../../../core/utils/format.dart';
 import '../../../domain/entities/friend.dart';
 import '../../../domain/entities/friend_location.dart';
 import '../../../domain/entities/live_share.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/ports.dart';
 import '../../../state/social.dart';
@@ -149,14 +150,14 @@ class _ShareLiveLocationSheetState
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Text(
-                  'Let friends find you',
+                  context.l10n.shareLiveTitle,
                   style: PlayType.headline.copyWith(
                     color: PlayColors.of(context).ink,
                   ),
                 ),
                 const SizedBox(height: PlaySpace.xs),
                 Text(
-                  'You choose who sees it and for how long.',
+                  context.l10n.shareLiveSubtitle,
                   style: PlayType.body.copyWith(
                     color: PlayColors.of(context).inkMuted,
                   ),
@@ -165,17 +166,24 @@ class _ShareLiveLocationSheetState
                 if (!signedIn)
                   _signedOutNotice(context)
                 else ...<Widget>[
-                  _sectionLabel(context, 'SHARE WITH', _selectionSummary()),
+                  _sectionLabel(
+                    context,
+                    context.l10n.shareLiveWithLabel,
+                    _selectionSummary(),
+                  ),
                   const SizedBox(height: PlaySpace.xs),
                   ..._friendRows(friends, livePubkeys),
                   const SizedBox(height: PlaySpace.md),
-                  _sectionLabel(context, 'FOR HOW LONG?', null),
+                  _sectionLabel(
+                    context,
+                    context.l10n.shareLiveDurationLabel,
+                    null,
+                  ),
                   const SizedBox(height: PlaySpace.sm),
                   _durationRow(),
                   const SizedBox(height: PlaySpace.md),
                   Text(
-                    'Sharing will stop automatically at '
-                    '${formatClockTime(stopAt)}.',
+                    context.l10n.shareLiveStopAt(formatClockTime(stopAt)),
                     style: PlayType.caption.copyWith(
                       color: PlayColors.of(context).inkMuted,
                     ),
@@ -213,7 +221,7 @@ class _ShareLiveLocationSheetState
                 if (share.isActive) ...<Widget>[
                   const SizedBox(height: PlaySpace.xs),
                   PlayButton(
-                    label: 'Stop sharing',
+                    label: context.l10n.shareLiveStop,
                     icon: PhosphorIconsRegular.stopCircle,
                     variant: PlayButtonVariant.ghost,
                     expand: true,
@@ -230,19 +238,17 @@ class _ShareLiveLocationSheetState
 
   String _selectionSummary() {
     if (_selected.isEmpty) {
-      return 'None selected';
+      return context.l10n.shareLiveNoneSelected;
     }
-    return '${_selected.length} selected';
+    return context.l10n.shareLiveSelectedCount(_selected.length);
   }
 
   String _startLabel() {
     final int count = _selected.length;
     if (count == 0) {
-      return 'Select friends to share with';
+      return context.l10n.shareLiveSelectFriends;
     }
-    return count == 1
-        ? 'Share live with 1 friend'
-        : 'Share live with $count friends';
+    return context.l10n.shareLiveWithFriends(count);
   }
 
   Widget _sectionLabel(BuildContext context, String text, String? trailing) {
@@ -272,22 +278,20 @@ class _ShareLiveLocationSheetState
         ),
       ],
       error: (Object error, StackTrace stack) => <Widget>[
-        const PlayRow(
+        PlayRow(
           icon: PlayIcons.error,
-          label: 'Could not load your friends',
-          subtitle: 'Check your connection and try again.',
+          label: context.l10n.couldNotLoadYourFriends,
+          subtitle: context.l10n.checkConnection,
           showChevron: false,
         ),
       ],
       data: (List<Friend> list) {
         if (list.isEmpty) {
           return <Widget>[
-            const PlayRow(
+            PlayRow(
               icon: PlayIcons.friends,
-              label: 'No friends yet',
-              subtitle:
-                  'Add people to your friends list to share your location with '
-                  'them.',
+              label: context.l10n.noFriendsYet,
+              subtitle: context.l10n.shareLiveNoFriendsBody,
               showChevron: false,
             ),
           ];
@@ -304,8 +308,8 @@ class _ShareLiveLocationSheetState
               ),
               label: friend.label,
               subtitle: livePubkeys.contains(friend.pubkey)
-                  ? 'Sharing live with you'
-                  : 'Friend',
+                  ? context.l10n.shareLiveSharingWithYou
+                  : context.l10n.friendLabel,
               showChevron: false,
               trailing: _SelectionDot(
                 selected: _selected.contains(friend.pubkey),
@@ -367,14 +371,14 @@ class _ShareLiveLocationSheetState
     ];
     final String who;
     if (names.isEmpty) {
-      who = 'Nobody yet';
+      who = context.l10n.shareLiveNobodyYet;
     } else if (names.length == 1) {
-      who = 'Only ${names.first}';
+      who = context.l10n.shareLiveOnlyName(names.first);
     } else {
-      final String head = names.take(2).join(' and ');
+      final String head = context.l10n.shareLiveNameAnd(names[0], names[1]);
       who = names.length > 2
-          ? 'Only $head and ${names.length - 2} more'
-          : 'Only $head';
+          ? context.l10n.shareLiveOnlyMore(head, names.length - 2)
+          : context.l10n.shareLiveOnlyName(head);
     }
     return PlaySurface(
       tone: PlayTone.sunken,
@@ -391,14 +395,12 @@ class _ShareLiveLocationSheetState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  '$who can see your location',
+                  context.l10n.shareLiveWhoCanSee(who),
                   style: PlayType.body.copyWith(color: colors.ink),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'The share is gift-wrap encrypted to each friend, and your '
-                  'friends list is private. Anyone you do not select cannot see '
-                  'it.',
+                  context.l10n.shareLivePrivacyNote,
                   style: PlayType.caption.copyWith(color: colors.inkMuted),
                 ),
               ],
@@ -413,16 +415,17 @@ class _ShareLiveLocationSheetState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const PlayRow(
+        PlayRow(
           icon: PlayIcons.lock,
-          label: 'Sign in to share your location',
-          subtitle:
-              'Live location is shared with friends over Nostr, encrypted to '
-              'each of them.',
+          label: context.l10n.shareLiveSignInTitle,
+          subtitle: context.l10n.shareLiveSignInBody,
           showChevron: false,
         ),
         const SizedBox(height: PlaySpace.sm),
-        PlayButton(label: 'Sign in with Nostr', onPressed: _openProfile),
+        PlayButton(
+          label: context.l10n.signInWithNostr,
+          onPressed: _openProfile,
+        ),
       ],
     );
   }
@@ -452,7 +455,7 @@ class _ShareLiveLocationSheetState
       if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
       }
-      showPlayToast(context, 'You are sharing your live location');
+      showPlayToast(context, context.l10n.shareLiveStarted);
     } on AppException catch (error) {
       if (!mounted) {
         return;

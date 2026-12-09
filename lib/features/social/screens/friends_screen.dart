@@ -9,6 +9,7 @@ import '../../../core/utils/format.dart';
 import '../../../domain/entities/friend.dart';
 import '../../../domain/entities/friend_location.dart';
 import '../../../domain/entities/lat_lon.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/ports.dart';
 import '../../../state/search.dart';
@@ -35,20 +36,20 @@ class FriendsScreen extends ConsumerWidget {
 
     return PlayScaffold(
       appBar: PlayAppBar(
-        title: 'Friends',
+        title: context.l10n.friends,
         actions: <Widget>[
           PlayIconButton(
             icon: PhosphorIconsRegular.userGear,
             variant: PlayIconButtonVariant.plain,
             size: 44,
-            semanticLabel: 'Manage friends',
+            semanticLabel: context.l10n.manageFriendsTitle,
             onPressed: () => context.push('/friends/manage'),
           ),
           PlayIconButton(
             icon: PlayIcons.person,
             variant: PlayIconButtonVariant.plain,
             size: 44,
-            semanticLabel: 'You',
+            semanticLabel: context.l10n.you,
             onPressed: () => context.push('/profile'),
           ),
         ],
@@ -73,7 +74,7 @@ class FriendsScreen extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.all(PlaySpace.lg),
                   child: PlayButton(
-                    label: 'Share live location',
+                    label: context.l10n.shareLiveLocation,
                     icon: PhosphorIconsRegular.broadcast,
                     expand: true,
                     onPressed: () =>
@@ -96,19 +97,18 @@ class FriendsScreen extends ConsumerWidget {
             Icon(PlayIcons.friends, size: 56, color: colors.primary),
             const SizedBox(height: PlaySpace.md),
             Text(
-              'See where your friends are',
+              context.l10n.friendsSignedOutTitle,
               style: PlayType.title.copyWith(color: colors.ink),
             ),
             const SizedBox(height: PlaySpace.sm),
             Text(
-              'Sign in with Nostr to follow your friends and share your live '
-              'location with them.',
+              context.l10n.friendsSignedOutBody,
               textAlign: TextAlign.center,
               style: PlayType.body.copyWith(color: colors.inkMuted),
             ),
             const SizedBox(height: PlaySpace.lg),
             PlayButton(
-              label: 'Sign in with Nostr',
+              label: context.l10n.signInWithNostr,
               onPressed: () => context.push('/profile'),
             ),
           ],
@@ -128,12 +128,12 @@ class FriendsScreen extends ConsumerWidget {
             Icon(PlayIcons.error, color: colors.ink),
             const SizedBox(height: PlaySpace.sm),
             Text(
-              'Could not load your friends',
+              context.l10n.couldNotLoadYourFriends,
               style: PlayType.body.copyWith(color: colors.ink),
             ),
             const SizedBox(height: PlaySpace.md),
             PlayButton(
-              label: 'Retry',
+              label: context.l10n.retry,
               variant: PlayButtonVariant.ghost,
               onPressed: onRetry,
             ),
@@ -167,7 +167,7 @@ class FriendsScreen extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: PlaySpace.lg),
       children: <Widget>[
         if (live.isNotEmpty) ...<Widget>[
-          _sectionLabel(context, 'LIVE NOW'),
+          _sectionLabel(context, context.l10n.friendsSectionLiveNow),
           for (final Friend friend in live)
             _row(
               context,
@@ -179,7 +179,7 @@ class FriendsScreen extends ConsumerWidget {
             ),
           const SizedBox(height: PlaySpace.md),
         ],
-        _sectionLabel(context, 'ALL FRIENDS'),
+        _sectionLabel(context, context.l10n.friendsSectionAll),
         for (final Friend friend in offline)
           _row(context, ref, friend, null, me, imperial),
       ],
@@ -200,19 +200,18 @@ class FriendsScreen extends ConsumerWidget {
             Icon(PlayIcons.friends, size: 48, color: colors.primary),
             const SizedBox(height: PlaySpace.md),
             Text(
-              'No friends yet',
+              context.l10n.noFriendsYet,
               style: PlayType.subtitle.copyWith(color: colors.ink),
             ),
             const SizedBox(height: PlaySpace.xs),
             Text(
-              'Add people to your "friends" list to share your live location '
-              'with them.',
+              context.l10n.friendsEmptyBody,
               textAlign: TextAlign.center,
               style: PlayType.caption.copyWith(color: colors.inkMuted),
             ),
             const SizedBox(height: PlaySpace.lg),
             PlayButton(
-              label: 'Add friends',
+              label: context.l10n.addFriends,
               icon: PhosphorIconsRegular.userPlus,
               variant: PlayButtonVariant.soft,
               onPressed: () => context.push('/friends/manage'),
@@ -241,11 +240,13 @@ class FriendsScreen extends ConsumerWidget {
   ) {
     final PlayColors colors = PlayColors.of(context);
     final LatLon? position = location?.position;
-    String subtitle = 'Friend';
+    String subtitle = context.l10n.friendLabel;
     if (position != null) {
       final String where = me == null
-          ? 'Live'
-          : 'Live · ${formatDistance(me.distanceTo(position), imperial: imperial)} away';
+          ? context.l10n.live
+          : context.l10n.friendsLiveDistance(
+              formatDistance(me.distanceTo(position), imperial: imperial),
+            );
       subtitle = where;
     }
     return PlayRow(
@@ -262,7 +263,10 @@ class FriendsScreen extends ConsumerWidget {
           : Icon(PlayIcons.nearby, size: 18, color: colors.primary),
       onTap: () {
         if (location == null) {
-          showPlayToast(context, '${friend.label} is not sharing right now');
+          showPlayToast(
+            context,
+            context.l10n.friendsNotSharingName(friend.label),
+          );
           return;
         }
         // Opens their card *and* moves the camera to where they are, then hands

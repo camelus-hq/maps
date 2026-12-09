@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/format.dart';
 import '../../../domain/entities/trip.dart';
 import '../../../domain/usecases/trip_gpx.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/settings.dart';
 import '../../../state/trips.dart';
@@ -26,7 +27,7 @@ class TripDetailScreen extends ConsumerWidget {
     final Trip? current = _tripById(trips, tripId);
     return PlayScaffold(
       appBar: PlayAppBar(
-        title: 'Trip',
+        title: context.l10n.tripDetailTitle,
         subtitle: current == null ? null : formatTimeAgo(current.startedAt),
       ),
       child: current == null ? const _Missing() : _TripBody(trip: current),
@@ -84,7 +85,7 @@ class _TripBody extends ConsumerWidget {
                     trip.distanceMeters,
                     imperial: imperial,
                   ),
-                  label: 'Distance',
+                  label: context.l10n.statDistance,
                   tone: PlayTone.mint,
                   icon: PlayIcons.route,
                 ),
@@ -93,7 +94,7 @@ class _TripBody extends ConsumerWidget {
               Expanded(
                 child: PlayStatCard(
                   value: formatDuration(trip.duration),
-                  label: 'Duration',
+                  label: context.l10n.tripDuration,
                   tone: PlayTone.soft,
                   icon: PlayIcons.clock,
                 ),
@@ -104,20 +105,20 @@ class _TripBody extends ConsumerWidget {
         const SizedBox(height: PlaySpace.md),
         PlayRow(
           icon: PlayIcons.route,
-          label: 'Recorded points',
+          label: context.l10n.tripRecordedPoints,
           subtitle: '${trip.track.length}',
           showChevron: false,
         ),
         const SizedBox(height: PlaySpace.lg),
         PlayButton(
-          label: 'Export GPX',
+          label: context.l10n.tripExportGpx,
           icon: PlayIcons.download,
           expand: true,
           onPressed: () => unawaited(_export(context, ref, trip)),
         ),
         const SizedBox(height: PlaySpace.sm),
         PlayButton(
-          label: 'Delete trip',
+          label: context.l10n.tripDelete,
           icon: PlayIcons.close,
           variant: PlayButtonVariant.ghost,
           expand: true,
@@ -155,14 +156,11 @@ class _TripBody extends ConsumerWidget {
       return;
     }
     if (path != null) {
-      showPlayToast(context, 'GPX exported to $path');
+      showPlayToast(context, context.l10n.tripGpxExported(path));
     } else if (error != null) {
-      showPlayToast(
-        context,
-        'Saved to the clipboard (file export unavailable)',
-      );
+      showPlayToast(context, context.l10n.tripGpxClipboardFallback);
     } else {
-      showPlayToast(context, 'GPX copied to the clipboard');
+      showPlayToast(context, context.l10n.tripGpxCopied);
     }
   }
 
@@ -182,7 +180,7 @@ class _Missing extends StatelessWidget {
     final PlayColors colors = PlayColors.of(context);
     return Center(
       child: Text(
-        'This trip is no longer available',
+        context.l10n.tripMissing,
         style: PlayType.body.copyWith(color: colors.inkMuted),
       ),
     );

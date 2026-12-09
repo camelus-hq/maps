@@ -1,0 +1,17 @@
+# Localization generation (task: app internationalization).
+#
+# English (`app_en.arb`) is the template and the fallback; German and Polish
+# are translations. `flutter gen-l10n` runs automatically on build/test, and the
+# generated files under `lib/l10n/gen/` are committed like the other generated
+# bindings in this repo.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+output-dir: lib/l10n/gen
+nullable-getter: true
+# English first, so an unsupported system language falls back to English rather
+# than to the alphabetically-first translation.
+preferred-supported-locales:
+  - en
+format: true

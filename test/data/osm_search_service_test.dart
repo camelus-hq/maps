@@ -80,6 +80,53 @@ void main() {
       expect(captured.queryParameters['bbox'], '13.39,52.51,13.42,52.53');
     });
 
+    test('sends the configured result language to Photon', () async {
+      late Uri captured;
+      final http.Client client = MockClient((http.Request request) async {
+        captured = request.url;
+        return http.Response('{"features":[]}', 200);
+      });
+      final OsmSearchService service = OsmSearchService(
+        client: client,
+        language: 'de',
+      );
+
+      await service.search('cafe');
+
+      expect(captured.queryParameters['lang'], 'de');
+    });
+
+    test('an unsupported Photon language falls back to English', () async {
+      late Uri captured;
+      final http.Client client = MockClient((http.Request request) async {
+        captured = request.url;
+        return http.Response('{"features":[]}', 200);
+      });
+      // Photon answers an empty result set for `lang=pl`, so we must not send
+      // it: Polish users still get results (in English) rather than nothing.
+      final OsmSearchService service = OsmSearchService(
+        client: client,
+        language: 'pl',
+      );
+
+      await service.search('cafe');
+
+      expect(captured.queryParameters['lang'], 'en');
+    });
+
+    test('defaults the Photon result language to English', () async {
+      late Uri captured;
+      final http.Client client = MockClient((http.Request request) async {
+        captured = request.url;
+        return http.Response('{"features":[]}', 200);
+      });
+      final OsmSearchService service = OsmSearchService(client: client);
+
+      await service.search('cafe');
+
+      expect(captured.queryParameters['lang'], 'en');
+    });
+
     test('an empty query does not touch the network', () async {
       final http.Client client = MockClient(
         (http.Request request) async => fail('network should not be called'),

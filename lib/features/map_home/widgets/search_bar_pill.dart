@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../domain/entities/friend.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/social.dart';
 import '../../design/play.dart';
 
@@ -38,7 +39,7 @@ class SearchBarPill extends ConsumerWidget {
           const SizedBox(width: PlaySpace.md),
           Expanded(
             child: Text(
-              'Search here',
+              context.l10n.searchHere,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: PlayType.body.copyWith(color: colors.inkMuted),
@@ -46,7 +47,7 @@ class SearchBarPill extends ConsumerWidget {
           ),
           const SizedBox(width: PlaySpace.xs),
           Semantics(
-            label: 'Voice search (coming soon)',
+            label: context.l10n.voiceSearchComingSoon,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: PlaySpace.sm),
               child: Icon(
@@ -77,8 +78,8 @@ class _AccountAvatar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final String? pubkey = ref.watch(nostrPubkeyProvider).value;
     if (pubkey == null) {
-      return const PlayAvatar(
-        label: 'You',
+      return PlayAvatar(
+        label: context.l10n.you,
         icon: PlayIcons.user,
         size: 36,
         tone: PlayTone.soft,
@@ -86,7 +87,7 @@ class _AccountAvatar extends ConsumerWidget {
     }
     final Friend? profile = ref.watch(myProfileProvider).value;
     return PlayAvatar(
-      label: profile?.label ?? 'You',
+      label: profile?.label ?? context.l10n.you,
       imageUrl: profile?.pictureUrl,
       size: 36,
       tone: PlayTone.soft,

@@ -305,6 +305,7 @@ List<Override> buildAppOverrides(
           baseUrl: camelus
               ? config.camelusValhallaBaseUrl
               : config.valhallaBaseUrl,
+          language: ref.watch(activeLanguageCodeProvider),
         );
       }),
     );
@@ -345,6 +346,7 @@ http.Client _httpClient(Ref ref, {String apiKey = ''}) {
 /// changes.
 SearchService buildSearchService(Ref ref, AppConfig config) {
   final SearchBackend requested = ref.watch(searchBackendProvider);
+  final String language = ref.watch(activeLanguageCodeProvider);
   final SearchBackend backend = switch (requested) {
     SearchBackend.mapbox when !config.hasMapboxToken =>
       SearchBackend.openstreetmap,
@@ -358,6 +360,7 @@ SearchService buildSearchService(Ref ref, AppConfig config) {
       return MapboxSearchService(
         client: _httpClient(ref),
         accessToken: config.mapboxAccessToken,
+        language: language,
       );
     case SearchBackend.camelus:
       // The Camelus service set: Photon + Overpass here, and the same host/key
@@ -367,6 +370,7 @@ SearchService buildSearchService(Ref ref, AppConfig config) {
         photonBaseUrl: config.camelusPhotonBaseUrl,
         overpassBaseUrl: config.camelusOverpassBaseUrl,
         userAgent: config.searchUserAgent,
+        language: language,
       );
     case SearchBackend.openstreetmap:
       return OsmSearchService(
@@ -374,6 +378,7 @@ SearchService buildSearchService(Ref ref, AppConfig config) {
         photonBaseUrl: config.photonBaseUrl,
         overpassBaseUrl: config.overpassBaseUrl,
         userAgent: config.searchUserAgent,
+        language: language,
       );
   }
 }

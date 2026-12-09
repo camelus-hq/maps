@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/format.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/navigation.dart';
 import '../../../state/settings.dart';
 import 'nav_sheet.dart';
@@ -53,10 +54,18 @@ class WalkNavBottomSheet extends ConsumerWidget {
       snapSizes: const <double>[0.12, 0.22, 0.62],
       body: NavStatsGrid(
         stats: <NavStat>[
-          NavStat(remainingText.$1, remainingText.$2, 'Distance'),
-          NavStat(timeText.$1, timeText.$2, 'Time left'),
-          NavStat(arrivalLabel(context, nav.remaining), '', 'Arrives'),
-          NavStat(totalText.$1, totalText.$2, 'Total'),
+          NavStat(
+            remainingText.$1,
+            remainingText.$2,
+            context.l10n.statDistance,
+          ),
+          NavStat(timeText.$1, timeText.$2, context.l10n.statTimeLeft),
+          NavStat(
+            arrivalLabel(context, nav.remaining),
+            '',
+            context.l10n.statArrives,
+          ),
+          NavStat(totalText.$1, totalText.$2, context.l10n.statTotal),
         ],
       ),
     );

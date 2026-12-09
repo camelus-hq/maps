@@ -6,6 +6,7 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../core/utils/format.dart';
 import '../../../domain/entities/live_share.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/social.dart';
 import '../../design/play.dart';
 import '../screens/share_live_location_sheet.dart';
@@ -30,13 +31,15 @@ class LiveShareCard extends ConsumerWidget {
     final String subtitle;
     if (active && expiresAt != null) {
       final int count = share.recipientCount;
-      final String friends = count == 1 ? '1 friend' : '$count friends';
+      final String friends = context.l10n.liveShareFriendCount(count);
       final Duration left = share.remainingAt(DateTime.now()) ?? Duration.zero;
-      subtitle =
-          'Visible to $friends until ${formatClockTime(expiresAt)} '
-          '(${formatDuration(left)} left)';
+      subtitle = context.l10n.liveShareVisibleTo(
+        friends,
+        formatClockTime(expiresAt),
+        formatDuration(left),
+      );
     } else {
-      subtitle = 'Choose who sees it and for how long.';
+      subtitle = context.l10n.liveShareChooseSubtitle;
     }
 
     return Padding(
@@ -66,8 +69,8 @@ class LiveShareCard extends ConsumerWidget {
                 children: <Widget>[
                   Text(
                     active
-                        ? 'Sharing your live location'
-                        : 'Your live location is off',
+                        ? context.l10n.liveShareActiveTitle
+                        : context.l10n.liveShareOffTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: PlayType.bodyStrong.copyWith(color: colors.ink),
@@ -91,7 +94,7 @@ class LiveShareCard extends ConsumerWidget {
               const PlaySpinner(size: 20, strokeWidth: 2)
             else if (active)
               PlayButton(
-                label: 'Stop',
+                label: context.l10n.liveShareStop,
                 variant: PlayButtonVariant.ghost,
                 size: PlayButtonSize.sm,
                 onPressed: () =>
@@ -99,7 +102,7 @@ class LiveShareCard extends ConsumerWidget {
               )
             else
               PlayButton(
-                label: 'Share live',
+                label: context.l10n.liveShareShareLive,
                 size: PlayButtonSize.sm,
                 onPressed: () => unawaited(showShareLiveLocationSheet(context)),
               ),

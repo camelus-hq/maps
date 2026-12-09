@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/ports.dart';
 import '../../../state/social.dart';
@@ -26,7 +27,7 @@ class FriendsChip extends ConsumerWidget {
       child: Row(
         children: <Widget>[
           PlayChip(
-            label: 'Friends',
+            label: context.l10n.friends,
             icon: PlayIcons.friends,
             onTap: () => context.push('/friends'),
           ),
@@ -42,7 +43,7 @@ class FriendsChip extends ConsumerWidget {
                       if (context.mounted) {
                         showPlayToast(
                           context,
-                          'No friend is sharing right now',
+                          context.l10n.friendsNoOneSharing,
                         );
                       }
                       return null;
@@ -53,7 +54,7 @@ class FriendsChip extends ConsumerWidget {
           if (!signedIn) ...<Widget>[
             const Spacer(),
             PlayButton(
-              label: 'Sign in',
+              label: context.l10n.signIn,
               variant: PlayButtonVariant.ghost,
               size: PlayButtonSize.sm,
               onPressed: () => context.push('/profile'),
@@ -97,7 +98,7 @@ class _LiveCountBadge extends StatelessWidget {
           ),
           const SizedBox(width: PlaySpace.xs),
           Text(
-            count == 1 ? '1 friend live' : '$count friends live',
+            context.l10n.friendsLiveCount(count),
             style: PlayType.caption.copyWith(
               color: colors.onPrimarySoft,
               fontWeight: FontWeight.w500,

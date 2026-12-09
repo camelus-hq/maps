@@ -9,10 +9,12 @@ import '../../../domain/entities/lat_lon.dart';
 import '../../../domain/entities/place.dart';
 import '../../../domain/entities/place_category.dart';
 import '../../../domain/entities/recent_search.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/saved_places.dart';
 import '../../../state/search.dart';
 import '../../../state/settings.dart';
+import '../../common/entity_labels.dart';
 import '../../common/error_text.dart';
 import '../../common/navigation.dart';
 import '../../common/place_result_icon.dart';
@@ -158,9 +160,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final SearchState state = ref.watch(searchControllerProvider);
     final SavedPlaceSlot? pick = ref.watch(savedPlacePickProvider);
     final String hint = switch (pick) {
-      SavedPlaceSlot.home => 'Set home',
-      SavedPlaceSlot.work => 'Set work',
-      null => 'Search here',
+      SavedPlaceSlot.home => context.l10n.setHome,
+      SavedPlaceSlot.work => context.l10n.setWork,
+      null => context.l10n.searchHere,
     };
     return PlayScaffold(
       child: Column(
@@ -178,7 +180,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   icon: PlayIcons.back,
                   variant: PlayIconButtonVariant.plain,
                   size: 44,
-                  semanticLabel: 'Back',
+                  semanticLabel: context.l10n.back,
                   onPressed: () {
                     ref.read(savedPlacePickProvider.notifier).clear();
                     popOrHome(context);
@@ -226,7 +228,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       case SearchStatus.error:
         final ({IconData icon, String text}) presentation = errorPresentation(
           state.error,
-          fallback: 'Search is unavailable right now.',
+          fallback: context.l10n.searchUnavailable,
+          l10n: context.l10n,
         );
         return _Message(
           icon: presentation.icon,
@@ -237,9 +240,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         return _recentList();
       case SearchStatus.data:
         if (state.results.isEmpty && _suggestedCategory(state, pick) == null) {
-          return const _Message(
+          return _Message(
             icon: PlayIcons.unsupported,
-            text: 'No results',
+            text: context.l10n.noResults,
           );
         }
         return _currentResults(state, pick);
@@ -261,7 +264,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget _showOnMapRow() {
     return PlayRow(
       leading: _resultLeading(PlayIcons.mapStandard),
-      label: 'Show on map',
+      label: context.l10n.showOnMap,
       onTap: () => unawaited(_showOnMap()),
     );
   }
@@ -334,7 +337,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               PlaySpace.xl,
             ),
             child: Text(
-              'No recent searches yet',
+              context.l10n.noRecentSearches,
               style: PlayType.body.copyWith(
                 color: PlayColors.of(context).inkMuted,
               ),
@@ -427,7 +430,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget _categoryTile(PlaceCategory category) {
     return PlayRow(
       icon: PlayIcons.search,
-      label: category.label,
+      label: placeCategoryLabel(context.l10n, category),
       onTap: () => unawaited(_browseCategory(category)),
     );
   }
@@ -510,17 +513,18 @@ class _SavedPlaceCard extends StatelessWidget {
   final ValueChanged<Place> onOpen;
   final ValueChanged<SavedPlaceSlot> onRemove;
 
-  String get _label => switch (slot) {
-    SavedPlaceSlot.home => 'Home',
-    SavedPlaceSlot.work => 'Work',
+  String _label(AppLocalizations l10n) => switch (slot) {
+    SavedPlaceSlot.home => l10n.savedHome,
+    SavedPlaceSlot.work => l10n.savedWork,
   };
 
   @override
   Widget build(BuildContext context) {
     final PlayColors colors = PlayColors.of(context);
     final Place? value = place;
+    final String label = _label(context.l10n);
     final String subtitle = value == null
-        ? 'Add'
+        ? context.l10n.add
         : (value.address ?? value.name);
     return PlayPressable(
       onTap: value == null ? () => onAdd(slot) : () => onOpen(value),
@@ -547,7 +551,7 @@ class _SavedPlaceCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    _label,
+                    label,
                     style: PlayType.subtitle.copyWith(color: colors.ink),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -563,12 +567,12 @@ class _SavedPlaceCard extends StatelessWidget {
             ),
             if (value != null)
               PlayMenuButton<String>(
-                semanticLabel: 'Remove $_label',
+                semanticLabel: context.l10n.removeNamed(label),
                 onSelected: (String _) => onRemove(slot),
                 items: <PlayMenuItem<String>>[
                   PlayMenuItem<String>(
                     value: 'remove',
-                    label: 'Remove $_label',
+                    label: context.l10n.removeNamed(label),
                   ),
                 ],
               )
@@ -602,12 +606,12 @@ class _RecentHeader extends StatelessWidget {
         children: <Widget>[
           Expanded(
             child: Text(
-              'Recent',
+              context.l10n.recent,
               style: PlayType.subtitle.copyWith(color: colors.ink),
             ),
           ),
           PlayButton(
-            label: 'Clear recents',
+            label: context.l10n.clearRecents,
             variant: PlayButtonVariant.soft,
             size: PlayButtonSize.sm,
             onPressed: clear,
@@ -669,17 +673,19 @@ class _RecentTile extends StatelessWidget {
             variant: PlayIconButtonVariant.plain,
             size: 40,
             iconSize: 18,
-            semanticLabel: target == null ? 'Search' : 'Directions',
+            semanticLabel: target == null
+                ? context.l10n.search
+                : context.l10n.directions,
             onPressed: () =>
                 target == null ? onOpen(entry) : onDirections(target),
           ),
           PlayMenuButton<String>(
-            semanticLabel: 'More',
+            semanticLabel: context.l10n.more,
             onSelected: (String _) => onRemove(entry),
-            items: const <PlayMenuItem<String>>[
+            items: <PlayMenuItem<String>>[
               PlayMenuItem<String>(
                 value: 'remove',
-                label: 'Remove from recent',
+                label: context.l10n.removeFromRecent,
               ),
             ],
           ),
@@ -717,7 +723,7 @@ class _Message extends StatelessWidget {
           if (retry != null) ...<Widget>[
             const SizedBox(height: PlaySpace.lg),
             PlayButton(
-              label: 'Retry',
+              label: context.l10n.retry,
               icon: PlayIcons.refresh,
               variant: PlayButtonVariant.ghost,
               onPressed: retry,

@@ -6,11 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/format.dart';
 import '../../../domain/entities/lat_lon.dart';
 import '../../../domain/entities/place.dart';
+import '../../../domain/entities/place_category.dart';
 import '../../../domain/usecases/browse_category.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/home.dart';
 import '../../../state/search.dart';
 import '../../../state/settings.dart';
+import '../../common/entity_labels.dart';
 import '../../common/error_text.dart';
 import '../../common/map_sheet.dart';
 import '../../common/navigation.dart';
@@ -30,8 +33,12 @@ class CategoryResultsSheet extends ConsumerWidget {
     final String? category = ref.watch(selectedCategoryProvider);
     final SearchState search = ref.watch(searchControllerProvider);
     // A chip browse is titled by its category; a text search shown on the map
-    // ("Show on map") by its query.
-    final String title = category ?? search.query.trim();
+    // ("Show on map") by its query. The provider stores the category's English
+    // label, so resolve it to the localized one.
+    final PlaceCategory? selectedCategory = placeCategoryByLabel(category);
+    final String title = selectedCategory != null
+        ? placeCategoryLabel(context.l10n, selectedCategory)
+        : (category ?? search.query.trim());
     return MapSheet(
       initialChildSize: 0.45,
       minChildSize: 0.35,
@@ -54,7 +61,7 @@ class CategoryResultsSheet extends ConsumerWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        title.isEmpty ? 'Nearby' : title,
+                        title.isEmpty ? context.l10n.nearby : title,
                         style: PlayType.title.copyWith(color: colors.ink),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -64,7 +71,7 @@ class CategoryResultsSheet extends ConsumerWidget {
                       icon: PlayIcons.close,
                       variant: PlayIconButtonVariant.plain,
                       size: 44,
-                      semanticLabel: 'Close',
+                      semanticLabel: context.l10n.close,
                       onPressed: () => unawaited(_close(ref, context)),
                     ),
                   ],
@@ -101,7 +108,8 @@ class CategoryResultsSheet extends ConsumerWidget {
       case SearchStatus.error:
         final ({IconData icon, String text}) presentation = errorPresentation(
           search.error,
-          fallback: 'Could not load places',
+          fallback: context.l10n.couldNotLoadPlaces,
+          l10n: context.l10n,
         );
         return _message(
           scrollController,
@@ -130,7 +138,7 @@ class CategoryResultsSheet extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.all(PlaySpace.lg),
               child: Text(
-                _emptyMessage(ref),
+                _emptyMessage(context, ref),
                 textAlign: TextAlign.center,
                 style: PlayType.body.copyWith(color: colors.inkMuted),
               ),
@@ -144,12 +152,12 @@ class CategoryResultsSheet extends ConsumerWidget {
   /// The empty-state copy: the browse widens its search up to
   /// [BrowseCategory.maxRadiusMeters] before giving up, so name that ceiling
   /// rather than claiming nothing is "nearby".
-  String _emptyMessage(WidgetRef ref) {
+  String _emptyMessage(BuildContext context, WidgetRef ref) {
     final bool imperial = ref.watch(imperialUnitsProvider);
     final String limit = imperial
         ? '${(BrowseCategory.maxRadiusMeters / 1609.344).round()} mi'
         : '${(BrowseCategory.maxRadiusMeters / 1000).round()} km';
-    return 'No places found within $limit';
+    return context.l10n.noPlacesFoundWithin(limit);
   }
 
   /// A centred [child] that still drives [scrollController].

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../core/errors/app_exception.dart';
+import '../../l10n/l10n.dart';
 import '../design/play_icons.dart';
 
 /// The user-facing line and icon for a failed request.
@@ -12,21 +13,22 @@ import '../design/play_icons.dart';
 /// the typed exception's own human-readable message.
 ///
 /// Icons come from the play kit (Phosphor), never Material.
+///
+/// [l10n] localizes the two built-in lines; without it (a unit test, say) the
+/// English catalog is used.
 ({String text, IconData icon}) errorPresentation(
   AppException? error, {
   required String fallback,
+  AppLocalizations? l10n,
 }) {
+  final AppLocalizations strings =
+      l10n ?? lookupAppLocalizations(const Locale('en'));
   if (error?.isOffline ?? false) {
-    return (
-      text: "You're offline. Check your connection and try again.",
-      icon: PlayIcons.offline,
-    );
+    return (text: strings.offlineMessage, icon: PlayIcons.offline);
   }
   if (error is UnsupportedException) {
     return (
-      text:
-          "This search provider can't browse that category. Pick another "
-          'provider in Settings.',
+      text: strings.unsupportedCategoryProvider,
       icon: PlayIcons.unsupported,
     );
   }

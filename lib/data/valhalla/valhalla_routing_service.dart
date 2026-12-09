@@ -17,10 +17,18 @@ import 'valhalla_height_mapper.dart';
 
 /// [RoutingService] backed by a Valhalla HTTP endpoint.
 class ValhallaRoutingService implements RoutingService {
-  ValhallaRoutingService({required this.client, required this.baseUrl});
+  ValhallaRoutingService({
+    required this.client,
+    required this.baseUrl,
+    this.language = 'en',
+  });
 
   final http.Client client;
   final String baseUrl;
+
+  /// The BCP-47 language for the turn-by-turn narration Valhalla returns
+  /// (`directions_options.language`), so guidance follows the app language.
+  final String language;
 
   static const Duration _timeout = Duration(seconds: 12);
   static const int _alternates = 2;
@@ -44,7 +52,12 @@ class ValhallaRoutingService implements RoutingService {
           <String, Object?>{'lat': point.latitude, 'lon': point.longitude},
       ],
       'costing': _costing(mode),
-      'directions_options': <String, Object?>{'units': 'kilometers'},
+      // The narration language for the instructions Valhalla returns; an empty
+      // value leaves the server default (English).
+      'directions_options': <String, Object?>{
+        'units': 'kilometers',
+        if (language.isNotEmpty) 'language': language,
+      },
       // Ask Valhalla for lane-level guidance (`maneuver.lanes`).
       'turn_lanes': true,
       'alternates': _alternates,

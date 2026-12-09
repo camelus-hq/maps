@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../domain/entities/place.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/home.dart';
 import '../../../state/place.dart';
@@ -56,28 +57,28 @@ class HomeFeedSheet extends ConsumerWidget {
       };
 
   List<Widget> _explore(BuildContext context) => <Widget>[
-    _heading(context, 'Explore'),
+    _heading(context, context.l10n.tabExplore),
     const SizedBox(height: PlaySpace.sm),
     const LiveShareCard(),
-    const PlayRow(icon: PlayIcons.nearby, label: 'Nearby'),
+    PlayRow(icon: PlayIcons.nearby, label: context.l10n.nearby),
     PlayRow(
       icon: PlayIcons.friends,
-      label: 'Friends',
+      label: context.l10n.friends,
       onTap: () => context.push('/friends'),
     ),
     PlayRow(
       icon: PlayIcons.recent,
-      label: 'Recent',
+      label: context.l10n.recent,
       onTap: () => context.push('/search'),
     ),
     PlayRow(
       icon: PlayIcons.route,
-      label: 'Recent trips',
+      label: context.l10n.recentTrips,
       onTap: () => context.push('/trips'),
     ),
     PlayRow(
       icon: PlayIcons.saved,
-      label: 'Saved',
+      label: context.l10n.savedPlacesTitle,
       onTap: () => context.push('/saved'),
     ),
   ];
@@ -85,26 +86,26 @@ class HomeFeedSheet extends ConsumerWidget {
   List<Widget> _you(BuildContext context, WidgetRef ref) {
     final AsyncValue<List<Place>> saved = ref.watch(bookmarksProvider);
     return <Widget>[
-      _heading(context, 'Saved places'),
+      _heading(context, context.l10n.savedPlaces),
       const SizedBox(height: PlaySpace.sm),
       ...saved.when(
         loading: () => <Widget>[
-          const PlayRow(
+          PlayRow(
             icon: PlayIcons.loading,
-            label: 'Loading saved places…',
+            label: context.l10n.loadingSavedPlaces,
           ),
         ],
         error: (Object error, StackTrace stack) => <Widget>[
-          const PlayRow(
+          PlayRow(
             icon: PlayIcons.error,
-            label: 'Could not load saved places',
+            label: context.l10n.couldNotLoadSavedPlaces,
           ),
         ],
         data: (List<Place> places) => places.isEmpty
             ? <Widget>[
-                const PlayRow(
+                PlayRow(
                   icon: PlayIcons.saved,
-                  label: 'No saved places yet',
+                  label: context.l10n.noSavedPlaces,
                 ),
               ]
             : <Widget>[
@@ -126,12 +127,12 @@ class HomeFeedSheet extends ConsumerWidget {
   }
 
   List<Widget> _contribute(BuildContext context) => <Widget>[
-    _heading(context, 'Contribute'),
+    _heading(context, context.l10n.tabContribute),
     const SizedBox(height: PlaySpace.sm),
-    const PlayRow(
+    PlayRow(
       icon: PlayIcons.contributePlace,
-      label: 'Contributions are not available yet',
-      subtitle: 'Place suggestions and edits come later',
+      label: context.l10n.contributionsUnavailable,
+      subtitle: context.l10n.contributionsSubtitle,
       enabled: false,
     ),
   ];

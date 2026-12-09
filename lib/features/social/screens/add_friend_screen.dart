@@ -9,6 +9,7 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../core/errors/app_exception.dart';
 import '../../../domain/entities/friend.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/ports.dart';
 import '../../../state/social.dart';
@@ -56,9 +57,12 @@ class _AddFriendScreenState extends State<AddFriendScreen> {
       appBar: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const PlayAppBar(title: 'Add friend'),
+          PlayAppBar(title: context.l10n.addFriendTitle),
           PlayTabs(
-            tabs: const <String>['My code', 'Scan'],
+            tabs: <String>[
+              context.l10n.addFriendTabMyCode,
+              context.l10n.addFriendTabScan,
+            ],
             selectedIndex: _tab,
             onSelected: _select,
           ),
@@ -102,18 +106,18 @@ class _MyCodeTab extends ConsumerWidget {
               ),
               const SizedBox(height: PlaySpace.md),
               Text(
-                'Sign in to show your code',
+                context.l10n.addFriendSignInTitle,
                 style: PlayType.subtitle.copyWith(color: colors.ink),
               ),
               const SizedBox(height: PlaySpace.xs),
               Text(
-                'Your friends add you by scanning your Nostr public key.',
+                context.l10n.addFriendSignInBody,
                 textAlign: TextAlign.center,
                 style: PlayType.caption.copyWith(color: colors.inkMuted),
               ),
               const SizedBox(height: PlaySpace.lg),
               PlayButton(
-                label: 'Sign in with Nostr',
+                label: context.l10n.signInWithNostr,
                 onPressed: () => context.push('/profile'),
               ),
             ],
@@ -123,7 +127,7 @@ class _MyCodeTab extends ConsumerWidget {
     }
 
     final Friend? profile = ref.watch(myProfileProvider).value;
-    final String name = profile?.label ?? 'You';
+    final String name = profile?.label ?? context.l10n.you;
 
     return ListView(
       padding: const EdgeInsets.all(PlaySpace.lg),
@@ -148,7 +152,7 @@ class _MyCodeTab extends ConsumerWidget {
                     style: PlayType.title.copyWith(color: colors.ink),
                   ),
                   Text(
-                    'Let a friend scan this to add you',
+                    context.l10n.addFriendScanHint,
                     style: PlayType.caption.copyWith(color: colors.inkMuted),
                   ),
                 ],
@@ -168,7 +172,7 @@ class _MyCodeTab extends ConsumerWidget {
         ),
         const SizedBox(height: PlaySpace.lg),
         Text(
-          'YOUR PUBLIC KEY',
+          context.l10n.addFriendPublicKeyLabel,
           style: PlayType.overline.copyWith(color: colors.inkMuted),
         ),
         const SizedBox(height: PlaySpace.xs),
@@ -184,15 +188,14 @@ class _MyCodeTab extends ConsumerWidget {
         ),
         const SizedBox(height: PlaySpace.sm),
         PlayButton(
-          label: 'Copy my public key',
+          label: context.l10n.addFriendCopyKey,
           icon: PlayIcons.copy,
           variant: PlayButtonVariant.ghost,
           onPressed: () => unawaited(_copy(context, npub)),
         ),
         const SizedBox(height: PlaySpace.md),
         Text(
-          'This is your public key — it is safe to share. Your private key never '
-          'leaves this device.',
+          context.l10n.addFriendPublicKeyNotice,
           style: PlayType.caption.copyWith(color: colors.inkMuted),
         ),
       ],
@@ -203,7 +206,7 @@ class _MyCodeTab extends ConsumerWidget {
     try {
       await Clipboard.setData(ClipboardData(text: npub));
       if (context.mounted) {
-        showPlayToast(context, 'Public key copied');
+        showPlayToast(context, context.l10n.addFriendPublicKeyCopied);
       }
     } catch (_) {
       // Clipboard is best-effort (unavailable in some test environments).
@@ -286,14 +289,13 @@ class _ScanTabState extends ConsumerState<_ScanTab>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Text(
-                'Point the camera at your friend\'s Nostr public key (npub) QR '
-                'code, or paste the key below.',
+                context.l10n.addFriendCameraHint,
                 style: PlayType.caption.copyWith(color: colors.inkMuted),
               ),
               const SizedBox(height: PlaySpace.sm),
               PlayTextField(
                 controller: _manual,
-                hint: 'npub or hex public key',
+                hint: context.l10n.addFriendKeyHint,
                 onSubmitted: (String value) => unawaited(_add(value)),
               ),
               if (_error != null) ...<Widget>[
@@ -305,7 +307,7 @@ class _ScanTabState extends ConsumerState<_ScanTab>
               ],
               const SizedBox(height: PlaySpace.sm),
               PlayButton(
-                label: 'Add this friend',
+                label: context.l10n.addFriendAddThis,
                 icon: PhosphorIconsRegular.userPlus,
                 expand: true,
                 onPressed: _adding ? null : () => unawaited(_add(_manual.text)),
@@ -355,8 +357,8 @@ class _ScanTabState extends ConsumerState<_ScanTab>
       setState(() {
         _handled = false;
         _error = input.trim().isEmpty
-            ? 'Scan or paste a Nostr public key.'
-            : 'That is not a Nostr public key (npub… or 64 hex characters).';
+            ? context.l10n.addFriendErrorEmpty
+            : context.l10n.addFriendErrorInvalid;
       });
       return;
     }
@@ -377,7 +379,7 @@ class _ScanTabState extends ConsumerState<_ScanTab>
         // Stop the button spinner before the screen leaves (and so a screen
         // that stays mounted settles instead of animating forever).
         setState(() => _adding = false);
-        showPlayToast(context, 'Friend added');
+        showPlayToast(context, context.l10n.addFriendAdded);
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop(true);
         }
@@ -417,14 +419,12 @@ class _CameraUnavailable extends StatelessWidget {
               ),
               const SizedBox(height: PlaySpace.sm),
               Text(
-                'Camera unavailable',
+                context.l10n.addFriendCameraUnavailable,
                 style: PlayType.bodyStrong.copyWith(color: colors.ink),
               ),
               const SizedBox(height: PlaySpace.xs),
               Text(
-                message ??
-                    'This device has no usable camera. Paste the npub below '
-                        'instead.',
+                message ?? context.l10n.addFriendCameraUnavailableBody,
                 textAlign: TextAlign.center,
                 style: PlayType.caption.copyWith(color: colors.inkMuted),
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/opening_hours.dart';
+import '../../../l10n/l10n.dart';
 import '../../design/play.dart';
 
 /// The place sheet's opening-hours line.
@@ -30,15 +31,23 @@ class PlaceHoursLine extends StatelessWidget {
 
     if (status != null) {
       final (Color color, String label) = switch (status.state) {
-        OpeningState.open => (AppColors.statusOpen, 'Open now'),
-        OpeningState.closingSoon => (AppColors.statusSoon, 'Closing soon'),
-        OpeningState.openingSoon => (AppColors.statusSoon, 'Opening soon'),
-        OpeningState.closed => (AppColors.statusClosed, 'Closed now'),
+        OpeningState.open => (AppColors.statusOpen, context.l10n.openNow),
+        OpeningState.closingSoon => (
+          AppColors.statusSoon,
+          context.l10n.closingSoon,
+        ),
+        OpeningState.openingSoon => (
+          AppColors.statusSoon,
+          context.l10n.openingSoon,
+        ),
+        OpeningState.closed => (AppColors.statusClosed, context.l10n.closedNow),
       };
       final int? changeMinutes = status.nextChangeMinutes;
       final String? change = changeMinutes == null
           ? null
-          : '${status.isOpen ? 'Closes' : 'Opens'} ${_clock(changeMinutes)}';
+          : status.isOpen
+          ? context.l10n.closesAt(_clock(changeMinutes))
+          : context.l10n.opensAt(_clock(changeMinutes));
       return Padding(
         padding: const EdgeInsets.only(top: PlaySpace.xs),
         child: Row(
@@ -87,7 +96,7 @@ class PlaceHoursLine extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: PlaySpace.xs),
       child: Text(
-        'Hours not listed',
+        context.l10n.hoursNotListed,
         style: base.copyWith(color: colors.inkMuted),
       ),
     );

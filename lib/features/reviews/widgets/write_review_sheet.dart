@@ -12,7 +12,9 @@ import '../../../domain/entities/place.dart';
 import '../../../domain/entities/price_range.dart';
 import '../../../domain/entities/review.dart';
 import '../../../domain/entities/review_draft.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/reviews.dart';
+import '../../common/entity_labels.dart';
 import '../../common/map_sheet.dart';
 import '../../design/play.dart';
 import '../widgets/star_rating.dart';
@@ -69,7 +71,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
     ) {
       if (next.isPublished) {
         ref.read(reviewComposerProvider.notifier).close();
-        showPlayToast(context, 'Review published');
+        showPlayToast(context, context.l10n.reviewPublished);
       }
     });
 
@@ -115,7 +117,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
                 const SizedBox(height: AppSpacing.sm),
                 Center(
                   child: Text(
-                    'You can edit your review anytime.',
+                    context.l10n.reviewEditAnytime,
                     style: PlayType.caption.copyWith(
                       color: PlayColors.of(context).inkMuted,
                     ),
@@ -162,7 +164,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
         ),
         PlayIconButton(
           icon: PlayIcons.close,
-          semanticLabel: 'Close',
+          semanticLabel: context.l10n.close,
           size: 40,
           onPressed: () => ref.read(reviewComposerProvider.notifier).close(),
         ),
@@ -177,7 +179,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'How was your visit?',
+          context.l10n.reviewHowWasVisit,
           style: PlayType.title.copyWith(color: colors.ink),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -203,7 +205,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
                     style: PlayType.bodyStrong.copyWith(color: colors.primary),
                   ),
                   Text(
-                    '$stars out of 5',
+                    context.l10n.reviewOutOfFive(stars),
                     style: PlayType.caption.copyWith(color: colors.inkMuted),
                   ),
                 ],
@@ -227,7 +229,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
       children: <Widget>[
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'Price per person',
+          context.l10n.reviewPricePerPerson,
           style: PlayType.title.copyWith(color: colors.ink),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -237,7 +239,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
           children: <Widget>[
             for (final PriceRange range in PriceRange.values)
               PlayChip(
-                label: range.valueLabel(currency),
+                label: priceRangeValueLabel(context.l10n, range, currency),
                 selected: selected == range,
                 onTap: composer.isPublishing
                     ? null
@@ -257,7 +259,10 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('Your review', style: PlayType.title.copyWith(color: colors.ink)),
+        Text(
+          context.l10n.reviewYourReview,
+          style: PlayType.title.copyWith(color: colors.ink),
+        ),
         const SizedBox(height: AppSpacing.sm),
         PlaySurface(
           radius: PlayRadii.md,
@@ -271,7 +276,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
                 children: <Widget>[
                   if (!hasText)
                     Text(
-                      'Share details of your own experience at this place',
+                      context.l10n.reviewPlaceholder,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: PlayType.body.copyWith(color: colors.inkFaint),
@@ -323,7 +328,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         PlayButton(
-          label: 'Add photos',
+          label: context.l10n.reviewAddPhotos,
           icon: _pickingPhotos
               ? PlayIcons.loading
               : PhosphorIconsRegular.camera,
@@ -401,7 +406,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
               variant: PlayIconButtonVariant.plain,
               size: 32,
               iconSize: 16,
-              semanticLabel: 'Remove photo',
+              semanticLabel: context.l10n.reviewRemovePhoto,
               onPressed: onRemove,
             ),
           ),
@@ -416,10 +421,12 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
     final bool friends = visibility == ReviewVisibility.friends;
     return PlayRow(
       icon: friends ? PlayIcons.friends : PlayIcons.globe,
-      label: friends ? 'Share with friends' : 'Public review',
+      label: friends
+          ? context.l10n.reviewVisibilityFriends
+          : context.l10n.reviewVisibilityPublic,
       subtitle: friends
-          ? 'Only your friends can see this review.'
-          : 'Anyone can see this review.',
+          ? context.l10n.reviewVisibilityFriendsBody
+          : context.l10n.reviewVisibilityPublicBody,
       onTap: composer.isPublishing ? null : () => _chooseVisibility(visibility),
     );
   }
@@ -439,15 +446,15 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
           children: <Widget>[
             PlayRow(
               leading: PlayRadio(selected: current == ReviewVisibility.public),
-              label: 'Public review',
-              subtitle: 'Anyone can see this review.',
+              label: context.l10n.reviewVisibilityPublic,
+              subtitle: context.l10n.reviewVisibilityPublicBody,
               showChevron: false,
               onTap: () => Navigator.of(context).pop(ReviewVisibility.public),
             ),
             PlayRow(
               leading: PlayRadio(selected: current == ReviewVisibility.friends),
-              label: 'Share with friends',
-              subtitle: 'Only your friends can see this review.',
+              label: context.l10n.reviewVisibilityFriends,
+              subtitle: context.l10n.reviewVisibilityFriendsBody,
               showChevron: false,
               onTap: () => Navigator.of(context).pop(ReviewVisibility.friends),
             ),
@@ -480,7 +487,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Text(
-              'Choose a price range to publish.',
+              context.l10n.reviewChoosePrice,
               textAlign: TextAlign.center,
               style: TextStyle(color: colors.coral, fontSize: 12),
             ),
@@ -489,7 +496,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Text(
-              'Friends-only reviews are not available yet.',
+              context.l10n.reviewFriendsUnavailable,
               textAlign: TextAlign.center,
               style: TextStyle(color: colors.coral, fontSize: 12),
             ),
@@ -504,7 +511,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
             ),
           ),
         PlayButton(
-          label: 'Publish review',
+          label: context.l10n.reviewPublish,
           icon: PlayIcons.check,
           size: PlayButtonSize.lg,
           expand: true,
@@ -548,11 +555,11 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
       }
       ref.read(reviewComposerProvider.notifier).addPhotos(photos);
       if (photos.isEmpty && files.isNotEmpty) {
-        showPlayToast(context, 'Could not read that photo');
+        showPlayToast(context, context.l10n.couldNotReadPhoto);
       }
     } catch (_) {
       if (mounted) {
-        showPlayToast(context, 'Could not open the photo picker');
+        showPlayToast(context, context.l10n.couldNotOpenPhotoPicker);
       }
     } finally {
       if (mounted) {
@@ -578,12 +585,12 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
     return 'image/jpeg';
   }
 
-  static String _ratingLabel(int stars) => switch (stars) {
-    1 => 'Poor',
-    2 => 'Fair',
-    3 => 'Good',
-    4 => 'Great',
-    _ => 'Excellent',
+  String _ratingLabel(int stars) => switch (stars) {
+    1 => context.l10n.reviewRatingPoor,
+    2 => context.l10n.reviewRatingFair,
+    3 => context.l10n.reviewRatingGood,
+    4 => context.l10n.reviewRatingGreat,
+    _ => context.l10n.reviewRatingExcellent,
   };
 
   static String _group(int value) {

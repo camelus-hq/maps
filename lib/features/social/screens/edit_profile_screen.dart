@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../domain/entities/user_profile.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/social.dart';
 import '../../design/play.dart';
 import '../widgets/profile_form.dart';
@@ -35,7 +36,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     );
     return PlayScaffold(
       appBar: PlayAppBar(
-        title: 'Edit profile',
+        title: context.l10n.editProfileTitle,
         onBackFallback: () => context.go('/'),
       ),
       child: profile.when(
@@ -46,7 +47,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           // profile changes, so the fields are prefilled.
           key: ValueKey<UserProfile>(value),
           profile: value,
-          submitLabel: 'Save profile',
+          submitLabel: context.l10n.saveProfile,
           onSubmit: (ProfileSubmission submission) async {
             await ref
                 .read(profileControllerProvider.notifier)
@@ -56,7 +57,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   pictureMimeType: submission.pictureMimeType,
                 );
             if (context.mounted) {
-              showPlayToast(context, 'Profile saved');
+              showPlayToast(context, context.l10n.profileSaved);
               context.pop();
             }
           },
@@ -76,12 +77,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             Icon(PlayIcons.error, color: colors.ink),
             const SizedBox(height: PlaySpace.sm),
             Text(
-              'Could not load your profile',
+              context.l10n.couldNotLoadYourProfile,
               style: PlayType.body.copyWith(color: colors.ink),
             ),
             const SizedBox(height: PlaySpace.md),
             PlayButton(
-              label: 'Retry',
+              label: context.l10n.retry,
               variant: PlayButtonVariant.ghost,
               onPressed: () =>
                   ref.read(profileControllerProvider.notifier).refresh(),

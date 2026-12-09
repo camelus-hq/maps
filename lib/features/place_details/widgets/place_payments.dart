@@ -3,20 +3,25 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/osm_payments.dart';
+import '../../../l10n/l10n.dart';
+import '../../common/entity_labels.dart';
 import '../../design/play.dart';
 import 'osm_payment_icons.dart';
 
 /// A label describing an accepted payment method, including OSM's qualifiers
 /// (`only`, or an `opening_hours` interval).
-String osmPaymentTooltip(OsmPaymentMethod method) {
+String osmPaymentTooltip(OsmPaymentMethod method, {AppLocalizations? l10n}) {
+  final AppLocalizations strings =
+      l10n ?? lookupAppLocalizations(const Locale('en'));
+  final String label = paymentMethodLabel(strings, method);
   final String value = method.value.toLowerCase();
   if (value == 'yes' || value.isEmpty) {
-    return method.label;
+    return label;
   }
   if (value == 'only') {
-    return '${method.label} (only)';
+    return strings.paymentOnly(label);
   }
-  return '${method.label} · ${method.value}';
+  return '$label · ${method.value}';
 }
 
 /// The Overview "Payment" section: accepted `payment:*` methods as icons, or a
@@ -31,30 +36,45 @@ class OsmPaymentMethods extends StatelessWidget {
   final List<OsmPaymentMethod> methods;
   final Map<String, String> tags;
 
-  bool get hasContent => methods.isNotEmpty || _notAcceptedCards.isNotEmpty;
+  /// The `payment:*` card tags this section reports on.
+  static const List<String> _cardMethodKeys = <String>[
+    'payment:cards',
+    'payment:credit_cards',
+    'payment:debit_cards',
+  ];
 
-  static const Map<String, String> _cardMethodLabels = <String, String>{
-    'payment:cards': 'Cards',
-    'payment:credit_cards': 'Credit cards',
-    'payment:debit_cards': 'Debit cards',
-  };
+  /// Whether there is anything to show. Context-free (the place sheet reads it
+  /// to decide whether to render the whole section), so it tests the tags
+  /// rather than the localised labels.
+  bool get hasContent =>
+      methods.isNotEmpty ||
+      _cardMethodKeys.any(
+        (String key) =>
+            tags.containsKey(key) && !OsmPaymentCatalog.isAccepted(tags[key]),
+      );
 
-  List<String> get _notAcceptedCards => _cardMethodLabels.entries
-      .where(
-        (MapEntry<String, String> entry) =>
-            tags.containsKey(entry.key) &&
-            !OsmPaymentCatalog.isAccepted(tags[entry.key]),
-      )
-      .map((MapEntry<String, String> entry) => entry.value)
-      .toList(growable: false);
+  List<String> _notAcceptedCards(AppLocalizations l10n) {
+    final Map<String, String> labels = <String, String>{
+      'payment:cards': l10n.paymentCards,
+      'payment:credit_cards': l10n.paymentCreditCards,
+      'payment:debit_cards': l10n.paymentDebitCards,
+    };
+    return _cardMethodKeys
+        .where(
+          (String key) =>
+              tags.containsKey(key) && !OsmPaymentCatalog.isAccepted(tags[key]),
+        )
+        .map((String key) => labels[key]!)
+        .toList(growable: false);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final List<String> notAcceptedCards = _notAcceptedCards(context.l10n);
     if (!hasContent) {
       return const SizedBox.shrink();
     }
     final PlayColors colors = PlayColors.of(context);
-    final List<String> notAcceptedCards = _notAcceptedCards;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Column(
@@ -70,7 +90,7 @@ class OsmPaymentMethods extends StatelessWidget {
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
-                  'Payment',
+                  context.l10n.paymentSection,
                   style: PlayType.body.copyWith(color: colors.ink),
                 ),
               ),
@@ -93,7 +113,7 @@ class OsmPaymentMethods extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: AppSpacing.md + 20),
               child: Text(
-                'Payment options not listed',
+                context.l10n.paymentNotListed,
                 style: PlayType.body.copyWith(color: colors.inkMuted),
               ),
             ),
@@ -128,7 +148,7 @@ class _NotAcceptedCardMethods extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              'Not accepted: ${methods.join(', ')}',
+              context.l10n.paymentNotAccepted(methods.join(', ')),
               style: PlayType.body.copyWith(color: colors.inkMuted),
             ),
           ),
@@ -150,7 +170,7 @@ class _PaymentIcon extends StatelessWidget {
     final PlayColors colors = PlayColors.of(context);
     return Semantics(
       container: true,
-      label: osmPaymentTooltip(method),
+      label: osmPaymentTooltip(method, l10n: context.l10n),
       child: Container(
         width: 42,
         height: 42,
@@ -194,7 +214,7 @@ class OsmCryptoBadges extends StatelessWidget {
           for (final OsmPaymentMethod method in methods)
             Semantics(
               container: true,
-              label: osmPaymentTooltip(method),
+              label: osmPaymentTooltip(method, l10n: context.l10n),
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.sm + 2,
@@ -214,7 +234,7 @@ class OsmCryptoBadges extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.xs + 2),
                     Text(
-                      method.label,
+                      paymentMethodLabel(context.l10n, method),
                       style: TextStyle(
                         color: colors.onPrimarySoft,
                         fontWeight: FontWeight.w600,

@@ -7,6 +7,7 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/format.dart';
 import '../../../domain/entities/transit.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/navigation.dart';
 import '../../../state/route.dart';
@@ -89,8 +90,12 @@ class TransitNavBottomSheet extends ConsumerWidget {
         children: <Widget>[
           NavStatsRow(
             stats: <NavStat>[
-              NavStat(arrivalLabel(context, nav.remaining), '', 'Arrives'),
-              NavStat(timeText.$1, timeText.$2, 'Time left'),
+              NavStat(
+                arrivalLabel(context, nav.remaining),
+                '',
+                context.l10n.statArrives,
+              ),
+              NavStat(timeText.$1, timeText.$2, context.l10n.statTimeLeft),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -100,8 +105,7 @@ class TransitNavBottomSheet extends ConsumerWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Public transport • ${remainingText.$1} ${remainingText.$2} '
-                  'to go',
+                  context.l10n.transitToGo(remainingText.$1, remainingText.$2),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: PlayType.caption.copyWith(color: colors.inkMuted),
@@ -153,11 +157,11 @@ class TransitNavBottomSheet extends ConsumerWidget {
             originName:
                 routeState.origin?.name ??
                 itinerary.originStop?.name ??
-                'Your location',
+                context.l10n.yourLocation,
             destinationName:
                 routeState.destination?.name ??
                 itinerary.destinationStop?.name ??
-                'Destination',
+                context.l10n.destination,
             imperial: imperial,
             liveLegIndex: progress?.legIndex,
             liveFraction: progress?.fractionInLeg,
@@ -202,13 +206,13 @@ class _TotalRow extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Text(
-            arrived ? 'Trip complete' : formatDuration(nav.remaining),
+            arrived ? context.l10n.tripComplete : formatDuration(nav.remaining),
             style: PlayType.subtitle.copyWith(color: colors.ink),
           ),
           const Spacer(),
           if (!arrived)
             Text(
-              'Arrives ${arrivalLabel(context, nav.remaining)}',
+              context.l10n.arrivesAt(arrivalLabel(context, nav.remaining)),
               style: PlayType.caption.copyWith(color: colors.inkMuted),
             ),
         ],

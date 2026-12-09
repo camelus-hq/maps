@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../../domain/entities/walking_options.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/route.dart';
+import '../../common/entity_labels.dart';
 import '../../design/play.dart';
 import 'route_options_common.dart';
 
@@ -39,12 +41,12 @@ class WalkOptionsPanel extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.xs),
           child: Text(
-            'Walking',
+            context.l10n.walkOptionWalking,
             style: PlayType.bodyStrong.copyWith(color: colors.primary),
           ),
         ),
         PlayOptionSlider(
-          label: 'Walking Speed',
+          label: context.l10n.walkOptionSpeed,
           hint: '${options.effectiveWalkingSpeed.toStringAsFixed(1)} km/h',
           value: options.effectiveWalkingSpeed.clamp(
             WalkingOptions.minWalkingSpeed,
@@ -58,47 +60,48 @@ class WalkOptionsPanel extends ConsumerWidget {
                           WalkingOptions.minWalkingSpeed) *
                       10)
                   .round(),
-          tooltip: _speedTooltip,
+          tooltip: context.l10n.walkTooltipSpeed,
           onChanged: (double v) => preview(options.copyWith(walkingSpeed: v)),
           onChangeEnd: (double v) => commit(options.copyWith(walkingSpeed: v)),
         ),
         PlayOptionSlider(
-          label: 'Use Lit Streets',
-          hint: '${_weight(options.useLit)} willingness',
+          label: context.l10n.walkOptionLit,
+          hint: context.l10n.walkWillingness(_weight(options.useLit)),
           value: options.useLit,
-          tooltip: _litTooltip,
+          tooltip: context.l10n.walkTooltipLit,
           onChanged: (double v) => preview(options.copyWith(useLit: v)),
           onChangeEnd: (double v) => commit(options.copyWith(useLit: v)),
         ),
         PlayOptionSlider(
-          label: 'Use Hills',
-          hint: '${_weight(options.useHills)} willingness',
+          label: context.l10n.walkOptionHills,
+          hint: context.l10n.walkWillingness(_weight(options.useHills)),
           value: options.useHills,
-          tooltip: _hillsTooltip,
+          tooltip: context.l10n.walkTooltipHills,
           onChanged: (double v) => preview(options.copyWith(useHills: v)),
           onChangeEnd: (double v) => commit(options.copyWith(useHills: v)),
         ),
         PlayOptionSlider(
-          label: 'Maximum Hiking Difficulty',
-          hint: '${options.maxHikingDifficulty} difficulty',
+          label: context.l10n.walkOptionMaxHiking,
+          hint: context.l10n.walkDifficulty('${options.maxHikingDifficulty}'),
           value: options.maxHikingDifficulty.toDouble(),
           min: WalkingOptions.minHikingDifficulty.toDouble(),
           max: WalkingOptions.maxHikingDifficultyLimit.toDouble(),
           divisions:
               WalkingOptions.maxHikingDifficultyLimit -
               WalkingOptions.minHikingDifficulty,
-          tooltip: _hikingTooltip,
+          tooltip: context.l10n.walkTooltipHiking,
           onChanged: (double v) =>
               preview(options.copyWith(maxHikingDifficulty: v.round())),
           onChangeEnd: (double v) =>
               commit(options.copyWith(maxHikingDifficulty: v.round())),
         ),
         PlayOptionChooser<PedestrianType>(
-          label: 'Pedestrian Type',
+          label: context.l10n.walkOptionPedestrianType,
           value: options.pedestrianType,
           options: PedestrianType.values,
-          labelOf: (PedestrianType type) => type.label,
-          tooltip: _typeTooltip,
+          labelOf: (PedestrianType type) =>
+              pedestrianTypeLabel(context.l10n, type),
+          tooltip: context.l10n.walkTooltipType,
           // Follow the new type's default walking speed (Valhalla does the
           // same); the walker can still override it afterwards.
           onChanged: (PedestrianType type) => commit(
@@ -109,7 +112,7 @@ class WalkOptionsPanel extends ConsumerWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: PlayButton(
-            label: 'Reset to defaults',
+            label: context.l10n.resetToDefaults,
             icon: PlayIcons.refresh,
             variant: PlayButtonVariant.ghost,
             size: PlayButtonSize.sm,
@@ -127,21 +130,4 @@ class WalkOptionsPanel extends ConsumerWidget {
   static String _weight(double value) => value == value.roundToDouble()
       ? value.toStringAsFixed(0)
       : value.toStringAsFixed(1);
-
-  static const String _speedTooltip =
-      'Sets the ETA, not the route. Default 5.1 km/h; wheelchair 4.0.';
-
-  static const String _litTooltip =
-      'After-dark preference. 0 ignores lighting; 1 avoids unlit streets.';
-
-  static const String _hillsTooltip =
-      'Climb preference. 0 avoids hills; 1 takes the shorter hilly path.';
-
-  static const String _hikingTooltip =
-      'Roughest OSM trail grade allowed (sac_scale 0–6); 5 = demanding '
-      'hiking.';
-
-  static const String _typeTooltip =
-      'Routing profile: Foot, Wheelchair (step-free, slower) or Blind (extra '
-      'crossing cues).';
 }

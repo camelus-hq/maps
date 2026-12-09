@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../domain/usecases/send_feedback.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/config.dart';
 import '../../../state/feedback.dart';
 import '../../../state/screenshot.dart';
@@ -102,7 +103,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       FeedbackState next,
     ) {
       if (next.isSent) {
-        showPlayToast(context, 'Thanks! Your feedback was sent.');
+        showPlayToast(context, context.l10n.feedbackThanks);
         popOrHome(context);
       }
     });
@@ -115,7 +116,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     final String? error = state.error;
 
     return PlayScaffold(
-      appBar: const PlayAppBar(title: 'Send feedback'),
+      appBar: PlayAppBar(title: context.l10n.feedbackSend),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
           PlaySpace.lg,
@@ -127,29 +128,25 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           Text.rich(
             TextSpan(
               style: PlayType.body.copyWith(color: colors.ink),
-              children: const <TextSpan>[
+              children: <TextSpan>[
+                TextSpan(text: context.l10n.feedbackIntro),
+                TextSpan(text: context.l10n.feedbackExamplePrefix),
+                TextSpan(text: context.l10n.feedbackExampleAsA),
                 TextSpan(
-                  text:
-                      'Your report goes straight to the OpenMaps team end-to-end encrypted. '
-                      'Please describe your issue and add a user story.\n\n',
+                  text: context.l10n.feedbackExampleUser,
+                  style: const TextStyle(fontStyle: FontStyle.italic),
                 ),
-                TextSpan(text: 'Example user story: '),
-                TextSpan(text: '“As a '),
+                TextSpan(text: context.l10n.feedbackExampleWant),
                 TextSpan(
-                  text: 'user',
-                  style: TextStyle(fontStyle: FontStyle.italic),
+                  text: context.l10n.feedbackExampleSeeLocation,
+                  style: const TextStyle(fontStyle: FontStyle.italic),
                 ),
-                TextSpan(text: ', I want to be able to '),
+                TextSpan(text: context.l10n.feedbackExampleSoThat),
                 TextSpan(
-                  text: 'see my location on the map',
-                  style: TextStyle(fontStyle: FontStyle.italic),
+                  text: context.l10n.feedbackExampleNavigate,
+                  style: const TextStyle(fontStyle: FontStyle.italic),
                 ),
-                TextSpan(text: ' so that I can '),
-                TextSpan(
-                  text: 'navigate easily',
-                  style: TextStyle(fontStyle: FontStyle.italic),
-                ),
-                TextSpan(text: '.”'),
+                TextSpan(text: context.l10n.feedbackExampleEnd),
               ],
             ),
           ),
@@ -162,26 +159,22 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
             maxLines: 8,
             maxLength: SendFeedback.maxMessageLength,
             textCapitalization: TextCapitalization.sentences,
-            hint: 'What happened?\nWhat did you expect?\nUser Story',
+            hint: context.l10n.feedbackHint,
             onChanged: (_) => setState(() {}),
           ),
           if (!configured) ...<Widget>[
             const SizedBox(height: PlaySpace.sm),
-            const _Notice(
+            _Notice(
               icon: PlayIcons.info,
-              text:
-                  'Feedback isn\'t set up in this build — no recipient key '
-                  'was configured.',
+              text: context.l10n.feedbackNotConfigured,
             ),
           ] else if (!signedIn) ...<Widget>[
             const SizedBox(height: PlaySpace.sm),
             _Notice(
               icon: PlayIcons.private,
-              text:
-                  'You are not signed in, so this report is sent from an '
-                  'anonymous identity.',
+              text: context.l10n.feedbackAnonymous,
               action: PlayButton(
-                label: 'Sign in',
+                label: context.l10n.signIn,
                 variant: PlayButtonVariant.ghost,
                 size: PlayButtonSize.sm,
                 onPressed: () => context.push('/profile'),
@@ -194,7 +187,9 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           ],
           const SizedBox(height: PlaySpace.lg),
           PlayButton(
-            label: state.isSending ? 'Sending…' : 'Send',
+            label: state.isSending
+                ? context.l10n.feedbackSending
+                : context.l10n.send,
             icon: PlayIcons.send,
             iconWidget: state.isSending
                 ? const PlaySpinner(size: 18, strokeWidth: 2)
@@ -223,7 +218,7 @@ class _ScreenshotPreview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'Screenshot',
+          context.l10n.feedbackScreenshot,
           style: PlayType.bodyStrong.copyWith(color: colors.ink),
         ),
         const SizedBox(height: PlaySpace.xs),

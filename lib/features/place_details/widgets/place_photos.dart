@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../common/shimmer.dart';
 import '../../design/play.dart';
 
@@ -33,7 +34,7 @@ class PlacePhotos extends StatelessWidget {
               height: 120,
               child: Center(
                 child: Text(
-                  'No photos yet',
+                  context.l10n.photosEmpty,
                   style: PlayType.caption.copyWith(color: colors.inkMuted),
                 ),
               ),
@@ -72,7 +73,7 @@ class PlacePhotos extends StatelessWidget {
           ),
           const SizedBox(height: PlaySpace.sm),
           Text(
-            'Photo from OpenStreetMap',
+            context.l10n.photoFromOsm,
             style: PlayType.caption.copyWith(color: colors.inkMuted),
           ),
           const SizedBox(height: PlaySpace.md),
@@ -100,7 +101,7 @@ class _Broken extends StatelessWidget {
             Icon(PlayIcons.brokenImage, color: colors.inkMuted),
             const SizedBox(height: PlaySpace.xs),
             Text(
-              'Photo unavailable',
+              context.l10n.photoUnavailable,
               style: PlayType.caption.copyWith(color: colors.inkMuted),
             ),
           ],

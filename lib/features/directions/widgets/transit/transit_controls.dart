@@ -6,7 +6,9 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../domain/entities/transit.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../state/route.dart';
+import '../../../common/entity_labels.dart';
 import '../../../common/error_text.dart';
 import '../../../common/shimmer.dart';
 import '../../../design/play.dart';
@@ -58,7 +60,7 @@ class _TimeChips extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.sm),
                 child: PlayChip(
-                  label: 'Leave now',
+                  label: context.l10n.transitLeaveNow,
                   selected: state.transitTimeMode == TransitTimeMode.leaveNow,
                   onTap: () => unawaited(
                     controller.setTransitTimeOfDay(
@@ -69,9 +71,9 @@ class _TimeChips extends ConsumerWidget {
                 ),
               ),
               for (final (TransitTimeMode mode, String label)
-                  in const <(TransitTimeMode, String)>[
-                    (TransitTimeMode.departAt, 'Depart at'),
-                    (TransitTimeMode.arriveBy, 'Arrive by'),
+                  in <(TransitTimeMode, String)>[
+                    (TransitTimeMode.departAt, context.l10n.transitDepartAt),
+                    (TransitTimeMode.arriveBy, context.l10n.transitArriveBy),
                   ])
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
@@ -148,30 +150,6 @@ class _PlayDateTimePicker extends StatefulWidget {
 }
 
 class _PlayDateTimePickerState extends State<_PlayDateTimePicker> {
-  static const List<String> _months = <String>[
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
-  static const List<String> _weekdays = <String>[
-    'M',
-    'T',
-    'W',
-    'T',
-    'F',
-    'S',
-    'S',
-  ];
-
   late DateTime _value = widget.initial;
   late int _year = widget.initial.year;
   late int _month = widget.initial.month;
@@ -197,12 +175,35 @@ class _PlayDateTimePickerState extends State<_PlayDateTimePicker> {
   @override
   Widget build(BuildContext context) {
     final PlayColors colors = PlayColors.of(context);
+    final List<String> months = <String>[
+      context.l10n.transitMonthJanuary,
+      context.l10n.transitMonthFebruary,
+      context.l10n.transitMonthMarch,
+      context.l10n.transitMonthApril,
+      context.l10n.transitMonthMay,
+      context.l10n.transitMonthJune,
+      context.l10n.transitMonthJuly,
+      context.l10n.transitMonthAugust,
+      context.l10n.transitMonthSeptember,
+      context.l10n.transitMonthOctober,
+      context.l10n.transitMonthNovember,
+      context.l10n.transitMonthDecember,
+    ];
+    final List<String> weekdays = <String>[
+      context.l10n.transitWeekdayMon,
+      context.l10n.transitWeekdayTue,
+      context.l10n.transitWeekdayWed,
+      context.l10n.transitWeekdayThu,
+      context.l10n.transitWeekdayFri,
+      context.l10n.transitWeekdaySat,
+      context.l10n.transitWeekdaySun,
+    ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          'Choose a time',
+          context.l10n.transitChooseTime,
           style: PlayType.title.copyWith(color: colors.ink),
         ),
         const SizedBox(height: PlaySpace.md),
@@ -212,12 +213,12 @@ class _PlayDateTimePickerState extends State<_PlayDateTimePicker> {
               icon: PlayIcons.back,
               variant: PlayIconButtonVariant.plain,
               size: 36,
-              semanticLabel: 'Previous month',
+              semanticLabel: context.l10n.transitPreviousMonth,
               onPressed: () => _shiftMonth(-1),
             ),
             Expanded(
               child: Text(
-                '${_months[_month - 1]} $_year',
+                '${months[_month - 1]} $_year',
                 textAlign: TextAlign.center,
                 style: PlayType.bodyStrong.copyWith(color: colors.ink),
               ),
@@ -226,7 +227,7 @@ class _PlayDateTimePickerState extends State<_PlayDateTimePicker> {
               icon: PlayIcons.next,
               variant: PlayIconButtonVariant.plain,
               size: 36,
-              semanticLabel: 'Next month',
+              semanticLabel: context.l10n.transitNextMonth,
               onPressed: () => _shiftMonth(1),
             ),
           ],
@@ -234,7 +235,7 @@ class _PlayDateTimePickerState extends State<_PlayDateTimePicker> {
         const SizedBox(height: PlaySpace.xs),
         Row(
           children: <Widget>[
-            for (final String weekday in _weekdays)
+            for (final String weekday in weekdays)
               Expanded(
                 child: Text(
                   weekday,
@@ -248,6 +249,9 @@ class _PlayDateTimePickerState extends State<_PlayDateTimePicker> {
         ..._weeks(colors),
         const SizedBox(height: PlaySpace.md),
         _TimeRow(
+          title: context.l10n.transitTime,
+          earlierSemanticLabel: context.l10n.transitEarlier,
+          laterSemanticLabel: context.l10n.transitLater,
           label: formatClockLabel(
             _value,
             use24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
@@ -260,7 +264,7 @@ class _PlayDateTimePickerState extends State<_PlayDateTimePicker> {
           children: <Widget>[
             Expanded(
               child: PlayButton(
-                label: 'Cancel',
+                label: context.l10n.cancel,
                 variant: PlayButtonVariant.ghost,
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -268,7 +272,7 @@ class _PlayDateTimePickerState extends State<_PlayDateTimePicker> {
             const SizedBox(width: PlaySpace.sm),
             Expanded(
               child: PlayButton(
-                label: 'Set',
+                label: context.l10n.transitSet,
                 onPressed: () => Navigator.of(context).pop(_value),
               ),
             ),
@@ -344,9 +348,9 @@ class _TimeRow extends StatelessWidget {
     required this.label,
     required this.onEarlier,
     required this.onLater,
-    this.title = 'Time',
-    this.earlierSemanticLabel = 'Earlier',
-    this.laterSemanticLabel = 'Later',
+    required this.title,
+    required this.earlierSemanticLabel,
+    required this.laterSemanticLabel,
   });
 
   /// The centre value shown between the steppers.
@@ -408,7 +412,7 @@ class _PreferRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return _LabelledChips(
-      label: 'Prefer',
+      label: context.l10n.transitPrefer,
       children: <Widget>[
         for (final TransitModeGroup group in const <TransitModeGroup>[
           TransitModeGroup.bus,
@@ -420,7 +424,7 @@ class _PreferRow extends ConsumerWidget {
             padding: const EdgeInsets.only(right: AppSpacing.sm),
             child: PlayChip(
               icon: transitModeIcon(group.modes.first),
-              label: group.label,
+              label: transitModeGroupLabel(context.l10n, group),
               selected: group.modes.every(state.transitModes.contains),
               onTap: () => unawaited(
                 ref
@@ -446,12 +450,12 @@ class _RoutePreferenceRow extends ConsumerWidget {
       routeControllerProvider.notifier,
     );
     return _LabelledChips(
-      label: 'Route',
+      label: context.l10n.transitRoute,
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.only(right: AppSpacing.sm),
           child: PlayChip(
-            label: 'Fewer transfers',
+            label: context.l10n.transitFewerTransfers,
             selected: state.fewerTransfers,
             onTap: () =>
                 unawaited(controller.setFewerTransfers(!state.fewerTransfers)),
@@ -460,7 +464,7 @@ class _RoutePreferenceRow extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(right: AppSpacing.sm),
           child: PlayChip(
-            label: 'Less walking',
+            label: context.l10n.transitLessWalking,
             selected: state.lessWalking,
             onTap: () =>
                 unawaited(controller.setLessWalking(!state.lessWalking)),
@@ -469,7 +473,7 @@ class _RoutePreferenceRow extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(right: AppSpacing.sm),
           child: PlayChip(
-            label: 'Bike to stop',
+            label: context.l10n.transitBikeToStop,
             selected: state.transitPreMode == TransitAccessMode.bike,
             onTap: () => unawaited(
               controller.setTransitAccessModes(
@@ -493,7 +497,7 @@ class _RoutePreferenceRow extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(right: AppSpacing.sm),
           child: PlayChip(
-            label: 'Bike from stop',
+            label: context.l10n.transitBikeFromStop,
             selected: state.transitPostMode == TransitAccessMode.bike,
             onTap: () => unawaited(
               controller.setTransitAccessModes(
@@ -535,7 +539,9 @@ class _RoutePreferenceRow extends ConsumerWidget {
         ),
         child: _PlayBikeTimeSheet(
           initial: initial,
-          title: pre ? 'Max bike time to stop' : 'Max bike time from stop',
+          title: pre
+              ? context.l10n.transitMaxBikeToStop
+              : context.l10n.transitMaxBikeFromStop,
         ),
       ),
     );
@@ -587,16 +593,15 @@ class _PlayBikeTimeSheetState extends State<_PlayBikeTimeSheet> {
         Text(widget.title, style: PlayType.title.copyWith(color: colors.ink)),
         const SizedBox(height: PlaySpace.xs),
         Text(
-          'The longest you will bike to or from a transit stop. Longer lets '
-          'the planner pick a farther stop.',
+          context.l10n.transitMaxBikeBody,
           style: PlayType.caption.copyWith(color: colors.inkMuted),
         ),
         const SizedBox(height: PlaySpace.md),
         _TimeRow(
-          title: 'Up to',
-          label: '$_minutes min',
-          earlierSemanticLabel: 'Less time',
-          laterSemanticLabel: 'More time',
+          title: context.l10n.transitUpTo,
+          label: context.l10n.transitMinutes(_minutes),
+          earlierSemanticLabel: context.l10n.transitLessTime,
+          laterSemanticLabel: context.l10n.transitMoreTime,
           onEarlier: () => _shift(-_step),
           onLater: () => _shift(_step),
         ),
@@ -605,7 +610,7 @@ class _PlayBikeTimeSheetState extends State<_PlayBikeTimeSheet> {
           children: <Widget>[
             Expanded(
               child: PlayButton(
-                label: 'Cancel',
+                label: context.l10n.cancel,
                 variant: PlayButtonVariant.ghost,
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -613,7 +618,7 @@ class _PlayBikeTimeSheetState extends State<_PlayBikeTimeSheet> {
             const SizedBox(width: PlaySpace.sm),
             Expanded(
               child: PlayButton(
-                label: 'Set',
+                label: context.l10n.transitSet,
                 onPressed: () => Navigator.of(context).pop(_minutes),
               ),
             ),
@@ -667,7 +672,8 @@ class _TransitBody extends ConsumerWidget {
       case RouteStatus.error:
         final ({IconData icon, String text}) presentation = errorPresentation(
           state.error,
-          fallback: 'Could not find a journey',
+          fallback: context.l10n.couldNotFindJourney,
+          l10n: context.l10n,
         );
         return _TransitError(
           icon: presentation.icon,
@@ -679,9 +685,9 @@ class _TransitBody extends ConsumerWidget {
         return const SizedBox.shrink();
       case RouteStatus.data:
         if (state.itineraries.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
-            child: Text('No journeys found for this time.'),
+          return Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Text(context.l10n.noJourneysFound),
           );
         }
         return Column(
@@ -727,7 +733,7 @@ class _TransitError extends StatelessWidget {
           Text(message, textAlign: TextAlign.center),
           const SizedBox(height: AppSpacing.sm),
           PlayButton(
-            label: 'Retry',
+            label: context.l10n.retry,
             icon: PlayIcons.refresh,
             variant: PlayButtonVariant.ghost,
             onPressed: onRetry,

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../../domain/entities/transit.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../design/play.dart';
 
 /// The transit mode's glyph (our own icon choice — Phosphor, no external
@@ -50,51 +51,68 @@ String formatClockLabel(DateTime time, {required bool use24HourFormat}) {
 }
 
 /// "2 min late" / "1 min early".
-String transitDelayLabel(Duration delay) {
+String transitDelayLabel(Duration delay, {AppLocalizations? l10n}) {
+  final AppLocalizations strings =
+      l10n ?? lookupAppLocalizations(const Locale('en'));
   final int minutes = delay.inMinutes.abs();
-  return delay.isNegative ? '$minutes min early' : '$minutes min late';
+  return delay.isNegative
+      ? strings.minutesEarly(minutes)
+      : strings.minutesLate(minutes);
 }
 
 /// A short punctuality label for a ride leg: "Cancelled", "3 min late",
 /// "1 min early", "On time" (a realtime feed) or "Scheduled" (timetable only).
-String transitRideStatus(TransitLeg leg) {
+String transitRideStatus(TransitLeg leg, {AppLocalizations? l10n}) {
+  final AppLocalizations strings =
+      l10n ?? lookupAppLocalizations(const Locale('en'));
   if (leg.cancelled) {
-    return 'Cancelled';
+    return strings.transitCancelled;
   }
   final Duration? delay = leg.departureDelay;
   if (delay != null && delay.inMinutes.abs() >= 1) {
-    return transitDelayLabel(delay);
+    return transitDelayLabel(delay, l10n: strings);
   }
-  return leg.realTime ? 'On time' : 'Scheduled';
+  return leg.realTime ? strings.transitOnTime : strings.transitScheduled;
 }
 
 /// The same punctuality label for a departure-board row.
-String transitDepartureStatus(TransitStopDeparture departure) {
+String transitDepartureStatus(
+  TransitStopDeparture departure, {
+  AppLocalizations? l10n,
+}) {
+  final AppLocalizations strings =
+      l10n ?? lookupAppLocalizations(const Locale('en'));
   if (departure.cancelled) {
-    return 'Cancelled';
+    return strings.transitCancelled;
   }
   final Duration? delay = departure.delay;
   if (delay != null && delay.inMinutes.abs() >= 1) {
-    return transitDelayLabel(delay);
+    return transitDelayLabel(delay, l10n: strings);
   }
-  return departure.realTime ? 'On time' : 'Scheduled';
+  return departure.realTime ? strings.transitOnTime : strings.transitScheduled;
 }
 
 /// A short relative label for a departure time: "now" (within a minute),
 /// "in 5 min" (up to an hour ahead) or "3 min ago" (up to ten minutes past).
 /// `null` when the time is too far away (or too long ago) for a relative label.
-String? relativeTimeLabel(DateTime target, {DateTime? now}) {
+String? relativeTimeLabel(
+  DateTime target, {
+  DateTime? now,
+  AppLocalizations? l10n,
+}) {
+  final AppLocalizations strings =
+      l10n ?? lookupAppLocalizations(const Locale('en'));
   final Duration diff = target.difference(now ?? DateTime.now());
   final int seconds = diff.inSeconds;
   if (seconds.abs() < 60) {
-    return 'now';
+    return strings.transitNow;
   }
   if (seconds < 0) {
     final int ago = (-seconds / 60).ceil();
-    return ago <= 10 ? '$ago min ago' : null;
+    return ago <= 10 ? strings.transitMinAgo(ago) : null;
   }
   final int ahead = seconds ~/ 60;
-  return ahead <= 60 ? 'in $ahead min' : null;
+  return ahead <= 60 ? strings.transitInMin(ahead) : null;
 }
 
 /// A small "Live" pill marking realtime (rather than timetable-only) data.
@@ -129,7 +147,7 @@ class TransitLiveBadge extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Text(
-            'Live',
+            context.l10n.live,
             style: PlayType.caption.copyWith(
               color: color,
               fontWeight: FontWeight.w600,
@@ -157,7 +175,7 @@ class TransitPlatformChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
-        'Platform $track',
+        context.l10n.platformTrack(track),
         style: PlayType.caption.copyWith(
           color: const Color(0xFF3C4043),
           fontWeight: FontWeight.w500,

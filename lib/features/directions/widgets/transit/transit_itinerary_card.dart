@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/format.dart';
 import '../../../../domain/entities/transit.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../design/play.dart';
 import 'transit_common.dart';
 import 'transit_line_badge.dart';
@@ -79,14 +80,14 @@ class TransitItineraryCard extends StatelessWidget {
     final DateTime now = DateTime.now();
     final String label;
     if (itinerary.isCancelled) {
-      label = 'Cancelled';
+      label = context.l10n.transitCancelled;
     } else if (!start.isAfter(now)) {
-      label = 'Departing';
+      label = context.l10n.transitDeparting;
     } else {
       final int minutes = start.difference(now).inMinutes;
       label = minutes <= 60
-          ? 'in $minutes min'
-          : 'Departs ${transitClock(context, start)}';
+          ? context.l10n.transitInMin(minutes)
+          : context.l10n.transitDeparts(transitClock(context, start));
     }
     final Color color = itinerary.isCancelled ? colors.coral : colors.primary;
     final Duration? delay = itinerary.departureDelay;
@@ -104,11 +105,14 @@ class TransitItineraryCard extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Icon(PlayIcons.dot, size: 8, color: colors.primary),
           const SizedBox(width: 4),
-          Text('Live', style: PlayType.caption.copyWith(color: colors.primary)),
+          Text(
+            context.l10n.live,
+            style: PlayType.caption.copyWith(color: colors.primary),
+          ),
           if (delay != null && delay.inMinutes.abs() >= 1) ...<Widget>[
             const SizedBox(width: AppSpacing.xs),
             Text(
-              transitDelayLabel(delay),
+              transitDelayLabel(delay, l10n: context.l10n),
               style: PlayType.caption.copyWith(color: colors.coral),
             ),
           ],

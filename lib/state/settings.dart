@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/entities/app_settings.dart';
@@ -43,6 +45,18 @@ class SettingsController extends Notifier<AppSettings> {
     }
     _modified = true;
     state = state.copyWith(theme: theme);
+    await ref.read(settingsRepositoryProvider).save(state);
+  }
+
+  /// Sets the interface language (see [AppLanguage]). Takes effect immediately:
+  /// the app rebuilds with the new locale and the map/routing/search adapters
+  /// are rebuilt so their content follows.
+  Future<void> setLanguage(AppLanguage language) async {
+    if (state.language == language) {
+      return;
+    }
+    _modified = true;
+    state = state.copyWith(language: language);
     await ref.read(settingsRepositoryProvider).save(state);
   }
 
@@ -155,6 +169,29 @@ enum PinResult { pinned, unpinned, limitReached, unchanged }
 
 final NotifierProvider<SettingsController, AppSettings> settingsProvider =
     NotifierProvider<SettingsController, AppSettings>(SettingsController.new);
+
+/// The locale the app renders in, or `null` to follow the device.
+///
+/// `MaterialApp`'s `supportedLocales` are ordered English-first, so a device
+/// language we do not support falls back to English.
+final Provider<Locale?> appLocaleProvider = Provider<Locale?>((Ref ref) {
+  return switch (ref.watch(settingsProvider).language) {
+    AppLanguage.system => null,
+    AppLanguage.english => const Locale('en'),
+    AppLanguage.german => const Locale('de'),
+    AppLanguage.polish => const Locale('pl'),
+  };
+});
+
+/// The effective language code (`en`/`de`/`pl`) handed to the map, routing and
+/// search services so their content follows the interface language.
+final Provider<String> activeLanguageCodeProvider = Provider<String>((Ref ref) {
+  final AppLanguage language = ref.watch(settingsProvider).language;
+  return resolveAppLanguageCode(
+    language,
+    PlatformDispatcher.instance.locales.map((Locale l) => l.languageCode),
+  );
+});
 
 /// Convenience: whether distances should be formatted in imperial units.
 final Provider<bool> imperialUnitsProvider = Provider<bool>(

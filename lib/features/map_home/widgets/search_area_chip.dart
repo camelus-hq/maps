@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/home.dart';
 import '../../../state/search.dart';
@@ -27,7 +28,7 @@ class SearchAreaChip extends ConsumerWidget {
       child: Align(
         alignment: Alignment.center,
         child: PlayChip(
-          label: 'Search this area',
+          label: context.l10n.searchThisArea,
           icon: PlayIcons.search,
           onTap: () => unawaited(_rerun(ref, query)),
         ),

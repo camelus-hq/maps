@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../domain/entities/transit.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../state/commands/commands_provider.dart';
 import '../../../../state/transit_departures.dart';
 import '../../../common/error_text.dart';
@@ -51,11 +52,13 @@ class TransitDeparturesSheet extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            'Departures',
+                            context.l10n.tabDepartures,
                             style: PlayType.title.copyWith(color: colors.ink),
                           ),
                           Text(
-                            'From ${state.stopName ?? state.stopId ?? ''}',
+                            context.l10n.transitDeparturesFrom(
+                              state.stopName ?? state.stopId ?? '',
+                            ),
                             style: PlayType.caption.copyWith(
                               color: colors.inkMuted,
                             ),
@@ -67,7 +70,7 @@ class TransitDeparturesSheet extends ConsumerWidget {
                       icon: PlayIcons.close,
                       variant: PlayIconButtonVariant.plain,
                       size: 40,
-                      semanticLabel: 'Close',
+                      semanticLabel: context.l10n.close,
                       onPressed: () => ref
                           .read(commandRegistryProvider)
                           .dispatch(
@@ -108,7 +111,8 @@ class TransitDeparturesSheet extends ConsumerWidget {
       case DeparturesStatus.error:
         final ({IconData icon, String text}) presentation = errorPresentation(
           state.error,
-          fallback: 'Could not load departures',
+          fallback: context.l10n.couldNotLoadDepartures,
+          l10n: context.l10n,
         );
         return <Widget>[
           Padding(
@@ -120,7 +124,7 @@ class TransitDeparturesSheet extends ConsumerWidget {
                 Text(presentation.text, textAlign: TextAlign.center),
                 const SizedBox(height: AppSpacing.sm),
                 PlayButton(
-                  label: 'Retry',
+                  label: context.l10n.retry,
                   icon: PlayIcons.refresh,
                   variant: PlayButtonVariant.ghost,
                   onPressed: () =>
@@ -137,7 +141,7 @@ class TransitDeparturesSheet extends ConsumerWidget {
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Center(
                 child: Text(
-                  'No more departures today',
+                  context.l10n.noMoreDepartures,
                   style: PlayType.body.copyWith(color: colors.ink),
                 ),
               ),
