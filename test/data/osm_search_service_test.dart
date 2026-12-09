@@ -88,12 +88,30 @@ void main() {
       });
       final OsmSearchService service = OsmSearchService(
         client: client,
+        language: 'de',
+      );
+
+      await service.search('cafe');
+
+      expect(captured.queryParameters['lang'], 'de');
+    });
+
+    test('an unsupported Photon language falls back to English', () async {
+      late Uri captured;
+      final http.Client client = MockClient((http.Request request) async {
+        captured = request.url;
+        return http.Response('{"features":[]}', 200);
+      });
+      // Photon answers an empty result set for `lang=pl`, so we must not send
+      // it: Polish users still get results (in English) rather than nothing.
+      final OsmSearchService service = OsmSearchService(
+        client: client,
         language: 'pl',
       );
 
       await service.search('cafe');
 
-      expect(captured.queryParameters['lang'], 'pl');
+      expect(captured.queryParameters['lang'], 'en');
     });
 
     test('defaults the Photon result language to English', () async {

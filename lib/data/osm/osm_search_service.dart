@@ -45,6 +45,21 @@ class OsmSearchService implements SearchService {
 
   static const int _searchLimit = 10;
 
+  /// The languages Photon can return names in. Photon answers an empty result
+  /// set for an unsupported `lang`, so anything else falls back to English —
+  /// never let a language choice break search.
+  static const Set<String> supportedPhotonLanguages = <String>{
+    'de',
+    'en',
+    'fr',
+    'it',
+  };
+
+  /// The `lang` sent to Photon: the requested language when Photon supports it,
+  /// English otherwise.
+  String get _photonLanguage =>
+      supportedPhotonLanguages.contains(language) ? language : 'en';
+
   /// How many POIs the Overpass query is allowed to yield before we sort by
   /// distance and trim to the requested `limit`.
   static const int _poiScanLimit = 200;
@@ -60,7 +75,9 @@ class OsmSearchService implements SearchService {
   final String userAgent;
 
   /// The result language sent to Photon (`lang`), so place names come back in
-  /// the app's language where Photon has a name for it.
+  /// the app's language where Photon has a name for it. Photon only supports a
+  /// few languages; an unsupported code falls back to English (see
+  /// [supportedPhotonLanguages]) instead of returning nothing.
   final String language;
 
   final Duration searchTimeout;
@@ -80,7 +97,7 @@ class OsmSearchService implements SearchService {
       queryParameters: <String, String>{
         'q': trimmed,
         'limit': '$_searchLimit',
-        'lang': language,
+        'lang': _photonLanguage,
         if (proximity != null) 'lat': '${proximity.latitude}',
         if (proximity != null) 'lon': '${proximity.longitude}',
         // Photon's bbox order is minLon,minLat,maxLon,maxLat.
