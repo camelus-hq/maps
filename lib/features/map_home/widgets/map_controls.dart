@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/follow.dart';
 import '../../../state/location.dart';
@@ -64,7 +65,7 @@ class MapControls extends ConsumerWidget {
               PlayIconButton(
                 icon: PlayIcons.layers,
                 size: 48,
-                semanticLabel: 'Layers',
+                semanticLabel: context.l10n.layers,
                 onPressed: () => unawaited(showLayersSheet(context)),
               ),
               const SizedBox(height: PlaySpace.sm),
@@ -75,9 +76,9 @@ class MapControls extends ConsumerWidget {
                   rotation: needle,
                   semanticLabel: following
                       ? (northLocked
-                            ? 'North up — tap to follow the direction you face'
-                            : 'Direction up — tap to keep north up')
-                      : 'Reset bearing',
+                            ? context.l10n.compassNorthUpFollowing
+                            : context.l10n.compassDirectionUp)
+                      : context.l10n.compassResetBearing,
                   onPressed: () => unawaited(
                     ref
                         .read(commandRegistryProvider)
@@ -98,10 +99,10 @@ class MapControls extends ConsumerWidget {
                 active: following && !gpsLost,
                 alert: gpsLost,
                 semanticLabel: gpsLost
-                    ? 'Location unavailable — showing your last known location'
+                    ? context.l10n.locationUnavailableLastKnown
                     : following
-                    ? 'Following your location'
-                    : 'Show my location',
+                    ? context.l10n.followingLocation
+                    : context.l10n.showMyLocation,
                 onPressed: () => unawaited(
                   ref
                       .read(commandRegistryProvider)

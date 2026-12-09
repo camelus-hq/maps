@@ -13,6 +13,7 @@ import '../../../domain/entities/price_range.dart';
 import '../../../domain/entities/review_place.dart';
 import '../../../domain/entities/review_summary.dart';
 import '../../../domain/entities/transit.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/place.dart';
 import '../../../state/reviews.dart';
@@ -303,21 +304,21 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
         PlayIconButton(
           icon: bookmarked ? PlayIcons.savedFilled : PlayIcons.saved,
           size: 40,
-          semanticLabel: bookmarked ? 'Saved' : 'Save',
+          semanticLabel: bookmarked ? context.l10n.saved : context.l10n.save,
           onPressed: () => unawaited(_toggleSave(bookmarked)),
         ),
         const SizedBox(width: PlaySpace.xs),
         PlayIconButton(
           icon: PlayIcons.share,
           size: 40,
-          semanticLabel: 'Share',
+          semanticLabel: context.l10n.share,
           onPressed: () => unawaited(_share()),
         ),
         const SizedBox(width: PlaySpace.xs),
         PlayIconButton(
           icon: PlayIcons.close,
           size: 40,
-          semanticLabel: 'Close',
+          semanticLabel: context.l10n.close,
           // Goes through the `place.clear` command so closing the sheet drops
           // the selection marker too (and, for a plain search, the last pin).
           onPressed: () => unawaited(
@@ -349,7 +350,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
       return Align(
         alignment: Alignment.centerLeft,
         child: PlayButton(
-          label: 'Write a review',
+          label: context.l10n.writeReview,
           icon: PlayIcons.review,
           variant: PlayButtonVariant.soft,
           size: PlayButtonSize.sm,
@@ -387,10 +388,11 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
                 const SizedBox(width: PlaySpace.sm),
                 PlayTooltip(
                   message: averagePrice.isFree
-                      ? 'Free of charge'
-                      : '${averagePrice.shortLabel(averageCurrency.symbol)} · '
-                            'about ${averagePrice.valueLabel(averageCurrency)} '
-                            'per person',
+                      ? context.l10n.freeOfCharge
+                      : context.l10n.priceTooltip(
+                          averagePrice.shortLabel(averageCurrency.symbol),
+                          averagePrice.valueLabel(averageCurrency),
+                        ),
                   child: PlayTag(
                     label: averagePrice.shortLabel(averageCurrency.symbol),
                     tone: PlayTone.soft,
@@ -432,7 +434,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
         children: <Widget>[
           PlayButton(
             icon: PlayIcons.directions,
-            label: 'Directions',
+            label: context.l10n.directions,
             size: PlayButtonSize.sm,
             onPressed: () => unawaited(
               ref
@@ -443,7 +445,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
           const SizedBox(width: PlaySpace.sm),
           PlayButton(
             icon: PlayIcons.phone,
-            label: 'Call',
+            label: context.l10n.call,
             size: PlayButtonSize.sm,
             variant: PlayButtonVariant.soft,
             onPressed: place.hasPhone ? () => unawaited(_call()) : null,
@@ -451,7 +453,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
           const SizedBox(width: PlaySpace.sm),
           PlayButton(
             icon: PlayIcons.globe,
-            label: 'Website',
+            label: context.l10n.website,
             size: PlayButtonSize.sm,
             variant: PlayButtonVariant.soft,
             onPressed: (place.website?.trim().isNotEmpty ?? false)
@@ -466,18 +468,21 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
   /// The play tab bar for the visible panes.
   Widget _tabBar(BuildContext context) {
     return PlayTabs(
-      tabs: <String>[for (final _PlaceTab tab in _visibleTabs) _tabLabel(tab)],
+      tabs: <String>[
+        for (final _PlaceTab tab in _visibleTabs) _tabLabel(context.l10n, tab),
+      ],
       selectedIndex: _selected,
       onSelected: (int index) => setState(() => _selected = index),
     );
   }
 
-  static String _tabLabel(_PlaceTab tab) => switch (tab) {
-    _PlaceTab.departures => 'Departures',
-    _PlaceTab.overview => 'Overview',
-    _PlaceTab.reviews => 'Reviews',
-    _PlaceTab.photos => 'Photos',
-  };
+  static String _tabLabel(AppLocalizations l10n, _PlaceTab tab) =>
+      switch (tab) {
+        _PlaceTab.departures => l10n.tabDepartures,
+        _PlaceTab.overview => l10n.tabOverview,
+        _PlaceTab.reviews => l10n.tabReviews,
+        _PlaceTab.photos => l10n.tabPhotos,
+      };
 
   Widget _tabBody(
     BuildContext context,
@@ -524,7 +529,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
             variant: PlayIconButtonVariant.plain,
             size: 36,
             iconSize: 18,
-            semanticLabel: 'Copy address',
+            semanticLabel: context.l10n.copyAddress,
             onPressed: () => unawaited(_copyAddress()),
           ),
         ),
@@ -587,16 +592,16 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
     }
     if (place.wheelchairAccessible == true) {
       rows.add(
-        const _InfoRow(
+        _InfoRow(
           icon: PlayIcons.wheelchair,
-          text: 'Wheelchair accessible',
+          text: context.l10n.wheelchairAccessible,
         ),
       );
     } else if (place.wheelchairAccessible == false) {
       rows.add(
-        const _InfoRow(
+        _InfoRow(
           icon: PlayIcons.wheelchairOff,
-          text: 'Not wheelchair accessible',
+          text: context.l10n.notWheelchairAccessible,
         ),
       );
     }
@@ -609,7 +614,10 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
     final String? takeaway = place.takeaway;
     if (takeaway != null) {
       rows.add(
-        _InfoRow(icon: PlayIcons.takeaway, text: _takeawayLabel(takeaway)),
+        _InfoRow(
+          icon: PlayIcons.takeaway,
+          text: _takeawayLabel(context.l10n, takeaway),
+        ),
       );
     }
     final List<OsmPaymentMethod> payments = place.paymentMethods;
@@ -632,7 +640,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
     if (!hasFacts) {
       rows.add(
         Text(
-          'No more details yet',
+          context.l10n.noMoreDetails,
           style: PlayType.body.copyWith(color: colors.inkMuted),
         ),
       );
@@ -665,7 +673,10 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
     if (!mounted) {
       return;
     }
-    showPlayToast(context, bookmarked ? 'Removed' : 'Saved');
+    showPlayToast(
+      context,
+      bookmarked ? context.l10n.removed : context.l10n.saved,
+    );
   }
 
   void _openComposer() => unawaited(
@@ -681,16 +692,16 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
       <String, Object?>{'id': widget.place.id},
     );
     if (mounted) {
-      showPlayToast(context, 'Address copied');
+      showPlayToast(context, context.l10n.addressCopied);
     }
   }
 
-  Future<void> _call() => _contact('place.call', 'No dialler available');
+  Future<void> _call() => _contact('place.call', context.l10n.noDialler);
 
-  Future<void> _email() => _contact('place.email', 'No e-mail app available');
+  Future<void> _email() => _contact('place.email', context.l10n.noEmailApp);
 
   Future<void> _openWebsite() =>
-      _contact('place.openWebsite', 'No browser available');
+      _contact('place.openWebsite', context.l10n.noBrowser);
 
   /// Dispatches a contact command and reports when nothing opened (a missing
   /// app on the device, or an unusable OSM value).
@@ -714,7 +725,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
       <String, Object?>{'id': widget.place.id},
     );
     if (mounted) {
-      showPlayToast(context, 'Share text copied');
+      showPlayToast(context, context.l10n.shareTextCopied);
     }
   }
 }
@@ -799,9 +810,10 @@ class _OverviewSkeleton extends StatelessWidget {
 }
 
 /// A readable label for OSM's `takeaway` tag.
-String _takeawayLabel(String value) => switch (value.trim().toLowerCase()) {
-  'yes' || 'true' || '1' => 'Takeaway available',
-  'only' => 'Takeaway only',
-  'no' || 'false' || '0' => 'No takeaway',
-  final String other => 'Takeaway: $other',
-};
+String _takeawayLabel(AppLocalizations l10n, String value) =>
+    switch (value.trim().toLowerCase()) {
+      'yes' || 'true' || '1' => l10n.takeawayAvailable,
+      'only' => l10n.takeawayOnly,
+      'no' || 'false' || '0' => l10n.noTakeaway,
+      final String other => l10n.takeawayNamed(other),
+    };

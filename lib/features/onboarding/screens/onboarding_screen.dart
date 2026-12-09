@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/config/legal_links.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/ports.dart';
 import '../../../state/settings.dart';
 import '../../design/play.dart';
@@ -50,19 +51,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     Icon(PlayIcons.brand, size: 72, color: colors.primary),
     const SizedBox(height: PlaySpace.xl),
     Text(
-      'Welcome to Camelus Maps',
+      context.l10n.onboardingWelcome,
       textAlign: TextAlign.center,
       style: PlayType.headline.copyWith(color: colors.ink),
     ),
     const SizedBox(height: PlaySpace.md),
     Text(
-      'A private, open map for exploring the places around you.',
+      context.l10n.onboardingTagline,
       textAlign: TextAlign.center,
       style: PlayType.body.copyWith(color: colors.ink),
     ),
     const SizedBox(height: PlaySpace.xxl),
     PlayButton(
-      label: 'Accept & continue',
+      label: context.l10n.onboardingAccept,
       icon: PlayIcons.arrowRight,
       size: PlayButtonSize.lg,
       expand: true,
@@ -77,26 +78,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     Icon(PlayIcons.locate, size: 72, color: colors.primary),
     const SizedBox(height: PlaySpace.xl),
     Text(
-      'Turn on location',
+      context.l10n.onboardingLocationTitle,
       textAlign: TextAlign.center,
       style: PlayType.headline.copyWith(color: colors.ink),
     ),
     const SizedBox(height: PlaySpace.md),
     Text(
-      'See your area on the map, search for places and get turn-by-turn '
-      'directions.',
+      context.l10n.onboardingLocationBody,
       textAlign: TextAlign.center,
       style: PlayType.body.copyWith(color: colors.ink),
     ),
     const SizedBox(height: PlaySpace.sm),
     Text(
-      'Your location stays on your device.',
+      context.l10n.onboardingLocationPrivacy,
       textAlign: TextAlign.center,
       style: PlayType.caption.copyWith(color: colors.inkMuted),
     ),
     const SizedBox(height: PlaySpace.xxl),
     PlayButton(
-      label: 'Allow location & continue',
+      label: context.l10n.onboardingAllowLocation,
       icon: PlayIcons.locate,
       size: PlayButtonSize.lg,
       expand: true,
@@ -104,7 +104,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ),
     const SizedBox(height: PlaySpace.sm),
     PlayButton(
-      label: 'Not now',
+      label: context.l10n.onboardingNotNow,
       variant: PlayButtonVariant.ghost,
       expand: true,
       onPressed: () => unawaited(_finish(requestLocation: false)),
@@ -140,16 +140,16 @@ class _LegalNotice extends ConsumerWidget {
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
-        Text('By continuing, you accept our ', style: base),
+        Text(context.l10n.onboardingLegalPrefix, style: base),
         _LegalLink(
-          label: 'Terms of Service',
+          label: context.l10n.legalTerms,
           style: link,
           onTap: () =>
               ref.read(externalActionsProvider).openWebsite(LegalLinks.terms),
         ),
-        Text(' and ', style: base),
+        Text(context.l10n.onboardingLegalAnd, style: base),
         _LegalLink(
-          label: 'Privacy Policy',
+          label: context.l10n.legalPrivacy,
           style: link,
           onTap: () =>
               ref.read(externalActionsProvider).openWebsite(LegalLinks.privacy),

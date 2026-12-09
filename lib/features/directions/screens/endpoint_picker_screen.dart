@@ -9,6 +9,7 @@ import '../../../core/utils/format.dart';
 import '../../../domain/entities/lat_lon.dart';
 import '../../../domain/entities/place.dart';
 import '../../../domain/entities/recent_search.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/place.dart';
 import '../../../state/route.dart';
 import '../../../state/saved_places.dart';
@@ -96,7 +97,7 @@ class _EndpointPickerScreenState extends ConsumerState<EndpointPickerScreen> {
         children: <Widget>[
           _SearchField(
             controller: _text,
-            hint: _hint(target),
+            hint: _hint(context.l10n, target),
             onChanged: ref.read(searchControllerProvider.notifier).queryChanged,
             onSubmitted: _submit,
             onBack: _close,
@@ -112,12 +113,13 @@ class _EndpointPickerScreenState extends ConsumerState<EndpointPickerScreen> {
     );
   }
 
-  static String _hint(RouteEndpointTarget target) => switch (target.field) {
-    RouteEndpointField.origin => 'Choose a start',
-    RouteEndpointField.destination => 'Choose a destination',
-    RouteEndpointField.stop =>
-      target.stopIndex == null ? 'Add a stop' : 'Change stop',
-  };
+  static String _hint(AppLocalizations l10n, RouteEndpointTarget target) =>
+      switch (target.field) {
+        RouteEndpointField.origin => l10n.chooseStart,
+        RouteEndpointField.destination => l10n.chooseDestination,
+        RouteEndpointField.stop =>
+          target.stopIndex == null ? l10n.addStop : l10n.changeStop,
+      };
 
   Widget _body(RouteEndpointTarget target, SearchState state) {
     switch (state.status) {
@@ -126,7 +128,8 @@ class _EndpointPickerScreenState extends ConsumerState<EndpointPickerScreen> {
       case SearchStatus.error:
         final ({IconData icon, String text}) presentation = errorPresentation(
           state.error,
-          fallback: 'Search is unavailable right now.',
+          fallback: context.l10n.searchUnavailable,
+          l10n: context.l10n,
         );
         return _Message(
           icon: presentation.icon,
@@ -137,9 +140,9 @@ class _EndpointPickerScreenState extends ConsumerState<EndpointPickerScreen> {
         return _emptyState(target);
       case SearchStatus.data:
         if (state.results.isEmpty) {
-          return const _Message(
+          return _Message(
             icon: PlayIcons.unsupported,
-            text: 'No results',
+            text: context.l10n.noResults,
           );
         }
         return _resultsList(target, state.results);
@@ -153,13 +156,13 @@ class _EndpointPickerScreenState extends ConsumerState<EndpointPickerScreen> {
       children: <Widget>[
         PlayRow(
           icon: PlayIcons.locate,
-          label: 'Your location',
+          label: context.l10n.yourLocation,
           onTap: () => _useCurrentLocation(target),
         ),
         PlayRow(
           icon: PlayIcons.place,
-          label: 'Choose on map',
-          subtitle: 'Long-press the map',
+          label: context.l10n.chooseOnMap,
+          subtitle: context.l10n.longPressMap,
           onTap: () => _chooseOnMap(target),
         ),
         const PlayDivider(),
@@ -167,7 +170,7 @@ class _EndpointPickerScreenState extends ConsumerState<EndpointPickerScreen> {
           data: (List<Place> places) => places.isEmpty
               ? const <Widget>[]
               : <Widget>[
-                  const _SectionHeader('Saved'),
+                  _SectionHeader(context.l10n.savedPlacesTitle),
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
@@ -188,16 +191,16 @@ class _EndpointPickerScreenState extends ConsumerState<EndpointPickerScreen> {
                 ],
           orElse: () => const <Widget>[],
         ),
-        const _SectionHeader('Recent'),
+        _SectionHeader(context.l10n.recent),
         if (recent.isEmpty)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
               0,
               AppSpacing.md,
               AppSpacing.md,
             ),
-            child: Text('No recent searches yet'),
+            child: Text(context.l10n.noRecentSearches),
           )
         else
           for (final RecentSearch entry in recent)
@@ -288,7 +291,7 @@ class _SearchField extends StatelessWidget {
           icon: PlayIcons.back,
           variant: PlayIconButtonVariant.plain,
           size: 40,
-          semanticLabel: 'Back',
+          semanticLabel: context.l10n.back,
           onPressed: onBack,
         ),
         trailing: showClear
@@ -297,7 +300,7 @@ class _SearchField extends StatelessWidget {
                 variant: PlayIconButtonVariant.plain,
                 size: 40,
                 iconSize: 18,
-                semanticLabel: 'Clear',
+                semanticLabel: context.l10n.clear,
                 onPressed: onClear,
               )
             : null,
@@ -411,7 +414,7 @@ class _Message extends StatelessWidget {
           if (onRetry != null) ...<Widget>[
             const SizedBox(height: AppSpacing.lg),
             PlayButton(
-              label: 'Retry',
+              label: context.l10n.retry,
               icon: PlayIcons.refresh,
               variant: PlayButtonVariant.ghost,
               onPressed: onRetry,

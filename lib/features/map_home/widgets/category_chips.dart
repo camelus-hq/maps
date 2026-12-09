@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/place_category.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/home.dart';
 import '../../../state/settings.dart';
@@ -100,7 +101,7 @@ class _CategorySettingsChip extends StatelessWidget {
         height: 24,
         child: Center(
           child: Semantics(
-            label: 'Choose categories',
+            label: context.l10n.chooseCategories,
             child: Icon(PlayIcons.tune, size: 18, color: colors.inkMuted),
           ),
         ),

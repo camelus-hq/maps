@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/place_category.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/settings.dart';
 import '../../common/navigation.dart';
@@ -48,13 +49,15 @@ class CategoryPickerSheet extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Choose categories',
+                context.l10n.chooseCategories,
                 style: PlayType.title.copyWith(color: colors.ink),
               ),
               const SizedBox(height: PlaySpace.xs),
               Text(
-                'Tap to search nearby · long press to pin to the top '
-                '(${pinned.length}/$maxPinnedCategories)',
+                context.l10n.tapToSearchNearbyHint(
+                  pinned.length,
+                  maxPinnedCategories,
+                ),
                 style: PlayType.caption.copyWith(color: colors.inkMuted),
               ),
             ],
@@ -145,10 +148,11 @@ class CategoryPickerSheet extends ConsumerWidget {
       return;
     }
     final String? message = switch (result) {
-      PinResult.limitReached =>
-        'You can pin up to $maxPinnedCategories categories',
-      PinResult.pinned => '${category.label} pinned',
-      PinResult.unpinned => '${category.label} unpinned',
+      PinResult.limitReached => context.l10n.pinLimitReached(
+        maxPinnedCategories,
+      ),
+      PinResult.pinned => context.l10n.categoryPinned(category.label),
+      PinResult.unpinned => context.l10n.categoryUnpinned(category.label),
       PinResult.unchanged => null,
     };
     if (message != null) {

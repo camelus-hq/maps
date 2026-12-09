@@ -25,6 +25,7 @@ class MapboxMapView extends StatefulWidget {
 
 class _MapboxMapViewState extends State<MapboxMapView> {
   bool? _lastDarkMode;
+  String? _lastLanguage;
 
   @override
   void didChangeDependencies() {
@@ -32,11 +33,17 @@ class _MapboxMapViewState extends State<MapboxMapView> {
     // Follows the app's effective theme (System/Light/Dark) — the Play palette
     // is resolved from the selected ThemeMode, so the map switches with it.
     final bool darkMode = PlayColors.of(context).brightness == Brightness.dark;
-    if (_lastDarkMode == darkMode) {
-      return;
+    if (_lastDarkMode != darkMode) {
+      _lastDarkMode = darkMode;
+      unawaited(widget.service.setDarkMode(darkMode));
     }
-    _lastDarkMode = darkMode;
-    unawaited(widget.service.setDarkMode(darkMode));
+    // Follows the app locale (System default or an explicit choice) so the
+    // map's place labels are shown in the same language as the UI.
+    final String language = Localizations.localeOf(context).languageCode;
+    if (_lastLanguage != language) {
+      _lastLanguage = language;
+      unawaited(widget.service.setLanguage(language));
+    }
   }
 
   @override

@@ -137,8 +137,8 @@ sync test fails if it drifts from the registry.
 | `app.onboarding` | Get or set the onboarding-seen flag (params: {seen?}); returns it. |
 | `app.pushStatus` | Return the push registration status (params: {refresh?: bool}); "refresh" re-runs the registration sync. |
 | `app.ready` | Return true once the app is running. |
-| `app.settings` | Return app settings (distance unit, theme, search provider, developer options). |
-| `app.settings.set` | Update app settings (params: {unit?: metric\|imperial, theme?: system\|light\|dark, showOsmTags?: bool, searchBackend?: mapbox\|openstreetmap\|camelus, recentTripsLimit?: 0\|10\|20\|50} — 0 turns trip recording off). |
+| `app.settings` | Return app settings (distance unit, theme, language, search provider, developer options). |
+| `app.settings.set` | Update app settings (params: {unit?: metric\|imperial, theme?: system\|light\|dark, language?: system\|english\|german\|polish, showOsmTags?: bool, searchBackend?: mapbox\|openstreetmap\|camelus, recentTripsLimit?: 0\|10\|20\|50} — 0 turns trip recording off). |
 | `app.state` | Dump serialisable app state. |
 | `app.tab` | Select the map-home bottom-nav tab (params: {tab: explore\|you\|contribute}). |
 | `app.update.check` | Check the update manifest for a newer release; returns the state. |

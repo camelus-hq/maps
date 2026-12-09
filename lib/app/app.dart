@@ -8,6 +8,7 @@ import '../core/theme/play/play_tokens.dart';
 import '../domain/entities/app_settings.dart';
 import '../features/feedback/widgets/alpha_banner.dart';
 import '../features/update/widgets/update_prompt.dart';
+import '../l10n/l10n.dart';
 import '../state/screenshot.dart';
 import '../state/settings.dart';
 import 'deep_link_bridge.dart';
@@ -38,9 +39,13 @@ class _OpenMapsAppState extends State<OpenMapsApp> {
       child: Consumer(
         builder: (BuildContext context, WidgetRef ref, Widget? child) {
           final AppThemeMode theme = ref.watch(settingsProvider).theme;
+          final Locale? locale = ref.watch(appLocaleProvider);
           return MaterialApp.router(
-            title: 'Maps',
+            onGenerateTitle: (BuildContext context) => context.l10n.appTitle,
             debugShowCheckedModeBanner: false,
+            locale: locale,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: switch (theme) {

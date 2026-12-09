@@ -100,6 +100,9 @@ class MapboxMapService implements MapService {
   Camera? _pending;
   Camera? _lastEmitted;
 
+  /// The ISO-639-1 language used for the map's labels (see [setLanguage]).
+  String _languageCode = 'en';
+
   /// Default animation length for an animated [moveCamera] (the platform's
   /// own default); callers may override it (see [moveCamera]).
   static const int _defaultAnimationMs = 600;
@@ -317,6 +320,29 @@ class MapboxMapService implements MapService {
     _syncContent();
   }
 
+  /// Sets the language for the map's labels (an ISO-639-1 code, e.g. `de`).
+  ///
+  /// The lookup happens in the SDK's own label localizer, which rewrites the
+  /// symbol layers to use `name_<language>` where the tiles provide it. Applied
+  /// to the live style at once when the map is ready, and re-applied on every
+  /// style (re)load.
+  Future<void> setLanguage(String languageCode) async {
+    final String code = languageCode.trim().toLowerCase();
+    if (code.isEmpty || code == _languageCode) {
+      return;
+    }
+    _languageCode = code;
+    await _syncLanguage();
+  }
+
+  Future<void> _syncLanguage() async {
+    final MapboxMap? map = _map;
+    if (map == null || !_gate.isOpen) {
+      return; // stashed; replayed by [onStyleLoaded]
+    }
+    await _guard(() => map.localizeLabels(_languageCode, null));
+  }
+
   /// Updates the Standard style's light preset without reloading the map.
   Future<void> setDarkMode(bool enabled) async {
     if (_darkMode == enabled) {
@@ -350,6 +376,7 @@ class MapboxMapService implements MapService {
   /// sources/layers and the location component all need a loaded style.
   void _syncContent() {
     unawaited(_ensureBearingPuck());
+    unawaited(_syncLanguage());
     unawaited(setMarkers(_markers));
     unawaited(setSavedMarkers(_savedMarkers));
     unawaited(setFriendMarkers(_friendMarkers));

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/l10n.dart';
 
 /// Stand-in for the map surface until the Mapbox adapter lands (M2).
 ///
@@ -16,7 +17,7 @@ class MapSurfacePlaceholder extends StatelessWidget {
         : AppColors.mapPlaceholder;
     return ColoredBox(
       color: background,
-      child: const Center(child: Text('Map surface (Mapbox lands in M2)')),
+      child: Center(child: Text(context.l10n.mapSurfacePlaceholder)),
     );
   }
 }

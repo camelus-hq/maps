@@ -16,6 +16,8 @@ analyzer:
     # are not held to the project's lints.
     - "**/*.g.dart"
     - "**/*.drift.dart"
+    # Generated localization catalogs (see l10n.yaml); regenerated on build.
+    - "lib/l10n/gen/**"
     - ios/**
     # The Serverpod backend workspace has its own analyzer and lints; it is not
     # part of this app's analysis context.

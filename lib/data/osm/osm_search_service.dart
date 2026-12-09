@@ -31,6 +31,7 @@ class OsmSearchService implements SearchService {
     this.photonBaseUrl = defaultPhotonBaseUrl,
     this.overpassBaseUrl = defaultOverpassBaseUrl,
     this.userAgent = defaultUserAgent,
+    this.language = 'en',
     this.searchTimeout = const Duration(seconds: 8),
     this.categoryTimeout = const Duration(seconds: 30),
   });
@@ -57,6 +58,11 @@ class OsmSearchService implements SearchService {
   final String photonBaseUrl;
   final String overpassBaseUrl;
   final String userAgent;
+
+  /// The result language sent to Photon (`lang`), so place names come back in
+  /// the app's language where Photon has a name for it.
+  final String language;
+
   final Duration searchTimeout;
   final Duration categoryTimeout;
 
@@ -74,7 +80,7 @@ class OsmSearchService implements SearchService {
       queryParameters: <String, String>{
         'q': trimmed,
         'limit': '$_searchLimit',
-        'lang': 'en',
+        'lang': language,
         if (proximity != null) 'lat': '${proximity.latitude}',
         if (proximity != null) 'lon': '${proximity.longitude}',
         // Photon's bbox order is minLon,minLat,maxLon,maxLat.

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/format.dart';
 import '../../../domain/entities/elevation.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/navigation.dart';
 import '../../../state/settings.dart';
 import 'cycle_gradient_profile.dart';
@@ -190,18 +191,26 @@ class _CycleNavBottomSheetState extends ConsumerState<CycleNavBottomSheet> {
     return <Widget>[
       NavStatsGrid(
         stats: <NavStat>[
-          NavStat(traveledText.$1, traveledText.$2, 'Distance'),
-          NavStat(speedText.$1, speedText.$2, 'Speed'),
-          NavStat(remainingText.$1, remainingText.$2, 'To end'),
-          NavStat(averageText.$1, averageText.$2, 'Average speed'),
+          NavStat(traveledText.$1, traveledText.$2, context.l10n.statDistance),
+          NavStat(speedText.$1, speedText.$2, context.l10n.statSpeed),
+          NavStat(remainingText.$1, remainingText.$2, context.l10n.statToEnd),
+          NavStat(
+            averageText.$1,
+            averageText.$2,
+            context.l10n.statAverageSpeed,
+          ),
         ],
       ),
       NavStatsGrid(
         stats: <NavStat>[
-          NavStat(elapsedText.$1, elapsedText.$2, 'Elapsed'),
-          NavStat(leftText.$1, leftText.$2, 'Time left'),
-          NavStat(arrivalLabel(context, nav.remaining), '', 'Arrives'),
-          NavStat(totalText.$1, totalText.$2, 'Total distance'),
+          NavStat(elapsedText.$1, elapsedText.$2, context.l10n.statElapsed),
+          NavStat(leftText.$1, leftText.$2, context.l10n.statTimeLeft),
+          NavStat(
+            arrivalLabel(context, nav.remaining),
+            '',
+            context.l10n.statArrives,
+          ),
+          NavStat(totalText.$1, totalText.$2, context.l10n.statTotalDistance),
         ],
       ),
       if (profile.isNotEmpty)

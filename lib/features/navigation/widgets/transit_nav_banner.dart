@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../../core/utils/format.dart';
 import '../../../domain/entities/route.dart';
 import '../../../domain/entities/transit.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/navigation.dart';
 import '../../design/play.dart';
 import '../../directions/widgets/maneuver_glyph.dart';
@@ -48,11 +49,11 @@ class TransitNavBanner extends StatelessWidget {
     // leads with the ride's remaining time (the reference's behaviour) — the
     // line status strip carries the stops left and the arrival clock.
     final String primaryText = arrived
-        ? 'Arrived'
+        ? context.l10n.arrived
         : (progress.onBoard && ride != null)
         ? formatDuration(rideRemaining(ride, progress))
         : formatDistance(distance, imperial: imperial);
-    final String instruction = _instruction();
+    final String instruction = _instruction(context);
     return PlayPressable(
       onTap: onTap,
       child: DecoratedBox(
@@ -119,21 +120,30 @@ class TransitNavBanner extends StatelessWidget {
     );
   }
 
-  String _instruction() {
+  String _instruction(BuildContext context) {
     if (nav.status == NavStatus.arrived ||
         progress.phase == TransitPhase.arrived) {
-      return 'at ${itinerary.destinationStop?.name ?? 'your destination'}';
+      return context.l10n.atDestination(
+        itinerary.destinationStop?.name ?? context.l10n.yourDestination,
+      );
     }
     final TransitLeg? ride = progress.ride;
     if (ride == null) {
       // The final walk to the destination.
-      return 'Walk to ${itinerary.destinationStop?.name ?? 'your destination'}';
+      return context.l10n.walkTo(
+        itinerary.destinationStop?.name ?? context.l10n.yourDestination,
+      );
     }
     if (progress.onBoard) {
       final String to = ride.to.name;
-      return progress.stopsRemaining <= 2 ? 'Get off at $to' : 'Ride to $to';
+      return progress.stopsRemaining <= 2
+          ? context.l10n.getOffAt(to)
+          : context.l10n.rideTo(to);
     }
-    return 'Board ${ride.lineLabel} to ${_headsign(ride, ride.to.name)}';
+    return context.l10n.boardLineTo(
+      ride.lineLabel,
+      _headsign(ride, ride.to.name),
+    );
   }
 
   static String _headsign(TransitLeg leg, String fallback) {

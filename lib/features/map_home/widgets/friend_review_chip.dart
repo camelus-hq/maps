@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/review_marker.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/reviews.dart';
 import '../../design/play.dart';
@@ -33,10 +34,10 @@ class FriendReviewChip extends ConsumerWidget {
       reviews += marker.reviewCount;
     }
     final double average = reviews == 0 ? 0 : sum / reviews;
+    final String places = context.l10n.friendReviewPlaces(friends.length);
     final String summary = reviews == 0
-        ? '${friends.length} places'
-        : '★ ${(average * 5).toStringAsFixed(1)} · '
-              '${friends.length} ${friends.length == 1 ? 'place' : 'places'}';
+        ? places
+        : '★ ${(average * 5).toStringAsFixed(1)} · $places';
     final PlayToneColors palette = colors.tone(
       friendOnly ? PlayTone.strong : PlayTone.neutral,
     );
@@ -46,7 +47,9 @@ class FriendReviewChip extends ConsumerWidget {
       child: Align(
         alignment: Alignment.centerLeft,
         child: PlayChip(
-          label: friendOnly ? "Friend's reviews" : "Friend's review",
+          label: friendOnly
+              ? context.l10n.friendReviewsLabel
+              : context.l10n.friendReviewLabel,
           icon: friendOnly ? PlayIcons.filter : PlayIcons.friends,
           selected: friendOnly,
           onTap: () => unawaited(

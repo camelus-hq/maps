@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../state/home.dart';
 import '../../design/play.dart';
 import 'home_feed_sheet.dart';
@@ -27,21 +28,21 @@ class HomeShell extends ConsumerWidget {
           selectedIndex: tab.index,
           onSelected: (int index) =>
               ref.read(homeTabProvider.notifier).select(HomeTab.values[index]),
-          destinations: const <PlayNavDestination>[
+          destinations: <PlayNavDestination>[
             PlayNavDestination(
               icon: PlayIcons.explore,
               selectedIcon: PlayIcons.exploreFilled,
-              label: 'Explore',
+              label: context.l10n.tabExplore,
             ),
             PlayNavDestination(
               icon: PlayIcons.person,
               selectedIcon: PlayIcons.personFilled,
-              label: 'You',
+              label: context.l10n.you,
             ),
             PlayNavDestination(
               icon: PlayIcons.contribute,
               selectedIcon: PlayIcons.contributeFilled,
-              label: 'Contribute',
+              label: context.l10n.tabContribute,
             ),
           ],
         ),

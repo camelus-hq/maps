@@ -10,6 +10,7 @@ import '../../../core/utils/format.dart';
 import '../../../domain/entities/map_style.dart';
 import '../../../domain/entities/route.dart';
 import '../../../domain/entities/travel_mode.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/location.dart';
 import '../../../state/map_layers.dart';
@@ -149,7 +150,7 @@ class NavEtaHeader extends ConsumerWidget {
           PlayIconButton(
             icon: arrived ? PlayIcons.check : PlayIcons.close,
             size: 44,
-            semanticLabel: arrived ? 'Done' : 'Exit',
+            semanticLabel: arrived ? context.l10n.done : context.l10n.exit,
             onPressed: onExit,
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -160,7 +161,7 @@ class NavEtaHeader extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Text(
-                        'Trip complete',
+                        context.l10n.tripComplete,
                         style: PlayType.subtitle.copyWith(color: colors.ink),
                       ),
                       Text(
@@ -202,7 +203,7 @@ class NavEtaHeader extends ConsumerWidget {
                       ),
                       Text(
                         '${formatDistance(remainingDistance, imperial: imperial, precise: precise)}'
-                        ' • Arrives ${arrivalLabel(context, nav.remaining)}',
+                        ' • ${context.l10n.arrivesAt(arrivalLabel(context, nav.remaining))}',
                         style: PlayType.caption.copyWith(
                           color: colors.inkMuted,
                         ),
@@ -218,7 +219,7 @@ class NavEtaHeader extends ConsumerWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              'Location unavailable',
+                              context.l10n.locationUnavailable,
                               style: PlayType.caption.copyWith(
                                 color: const Color(0xFFDD8500),
                               ),
@@ -233,7 +234,9 @@ class NavEtaHeader extends ConsumerWidget {
             PlayIconButton(
               icon: tracking ? PlayIcons.mapStandard : PlayIcons.navigation,
               size: 44,
-              semanticLabel: tracking ? 'Route overview' : 'Re-center',
+              semanticLabel: tracking
+                  ? context.l10n.routeOverview
+                  : context.l10n.recenter,
               onPressed: onToggleOverview,
             ),
         ],
@@ -261,12 +264,12 @@ class NavTripOptions extends ConsumerWidget {
       children: <Widget>[
         PlayRow(
           icon: PlayIcons.search,
-          label: 'Search along route',
+          label: context.l10n.searchAlongRoute,
           onTap: () => context.push('/search'),
         ),
         PlayRow(
           icon: PhosphorIconsRegular.listBullets,
-          label: 'Directions',
+          label: context.l10n.directions,
           onTap: () => showNavDirections(context, nav),
         ),
         const _TrafficToggle(),
@@ -577,11 +580,11 @@ class _TrafficToggle extends ConsumerWidget {
     final bool on = ref.watch(trafficProvider);
     return PlayRow(
       icon: PlayIcons.traffic,
-      label: 'Show traffic on map',
+      label: context.l10n.showTrafficOnMap,
       showChevron: false,
       trailing: PlaySwitch(
         value: on,
-        semanticLabel: 'Show traffic on map',
+        semanticLabel: context.l10n.showTrafficOnMap,
         onChanged: (bool value) => unawaited(
           ref.read(commandRegistryProvider).dispatch(
             'map.traffic',
@@ -602,11 +605,11 @@ class _SatelliteToggle extends ConsumerWidget {
     final bool on = style == BaseMapStyle.satellite;
     return PlayRow(
       icon: PlayIcons.mapSatellite,
-      label: 'Show satellite map',
+      label: context.l10n.showSatelliteMap,
       showChevron: false,
       trailing: PlaySwitch(
         value: on,
-        semanticLabel: 'Show satellite map',
+        semanticLabel: context.l10n.showSatelliteMap,
         onChanged: (bool value) => unawaited(
           ref.read(commandRegistryProvider).dispatch(
             'map.style.set',

@@ -217,13 +217,14 @@ List<Command> buildCommands(Ref ref) {
     Command(
       id: 'app.settings',
       description:
-          'Return app settings (distance unit, theme, search provider, '
-          'developer options).',
+          'Return app settings (distance unit, theme, language, search '
+          'provider, developer options).',
       handler: (CommandRequest request) async {
         final AppSettings settings = ref.read(settingsProvider);
         return <String, Object?>{
           'unit': settings.unit.name,
           'theme': settings.theme.name,
+          'language': settings.language.name,
           'showOsmTags': settings.showOsmTags,
           'searchBackend': settings.searchBackend.name,
           'pinnedCategories': settings.pinnedCategoryIds,
@@ -235,7 +236,8 @@ List<Command> buildCommands(Ref ref) {
       id: 'app.settings.set',
       description:
           'Update app settings (params: {unit?: metric|imperial, theme?: '
-          'system|light|dark, showOsmTags?: bool, searchBackend?: '
+          'system|light|dark, language?: system|english|german|polish, '
+          'showOsmTags?: bool, searchBackend?: '
           'mapbox|openstreetmap|camelus, recentTripsLimit?: 0|10|20|50} — 0 '
           'turns trip recording off).',
       handler: (CommandRequest request) async {
@@ -269,6 +271,23 @@ List<Command> buildCommands(Ref ref) {
             );
           }
           await ref.read(settingsProvider.notifier).setTheme(theme);
+        }
+        final Object? rawLanguage = request.params['language'];
+        if (rawLanguage != null) {
+          final AppLanguage? language = switch (rawLanguage) {
+            'system' => AppLanguage.system,
+            'english' || 'en' => AppLanguage.english,
+            'german' || 'de' => AppLanguage.german,
+            'polish' || 'pl' => AppLanguage.polish,
+            _ => null,
+          };
+          if (language == null) {
+            throw const CommandException(
+              'bad_params',
+              '"language" must be system|english|german|polish',
+            );
+          }
+          await ref.read(settingsProvider.notifier).setLanguage(language);
         }
         final Object? rawShowOsmTags = request.params['showOsmTags'];
         if (rawShowOsmTags != null) {
@@ -318,6 +337,7 @@ List<Command> buildCommands(Ref ref) {
         return <String, Object?>{
           'unit': settings.unit.name,
           'theme': settings.theme.name,
+          'language': settings.language.name,
           'showOsmTags': settings.showOsmTags,
           'searchBackend': settings.searchBackend.name,
           'pinnedCategories': settings.pinnedCategoryIds,

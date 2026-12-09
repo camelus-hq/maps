@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/format.dart';
 import '../../../domain/entities/route.dart';
 import '../../../domain/entities/travel_mode.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/navigation.dart';
 import '../../design/play.dart';
 import '../../directions/widgets/maneuver_glyph.dart';
@@ -54,9 +55,9 @@ class NavBanner extends StatelessWidget {
       NavUrgency.none => const Color(0x00000000),
     };
     final String primaryText = arrived
-        ? 'You have arrived'
+        ? context.l10n.youHaveArrived
         : rerouting
-        ? 'Rerouting…'
+        ? context.l10n.rerouting
         : formatDistance(distance, imperial: imperial);
     final String? street = arrived || rerouting ? null : maneuver?.streetName;
     final String? instruction = arrived || rerouting
@@ -370,7 +371,7 @@ class NavRecenterButton extends StatelessWidget {
             Icon(PlayIcons.navigation, size: 20, color: colors.primary),
             const SizedBox(width: PlaySpace.sm),
             Text(
-              'Re-center',
+              context.l10n.recenter,
               style: PlayType.bodyStrong.copyWith(color: colors.primary),
             ),
           ],
@@ -398,7 +399,9 @@ class NavSideControls extends StatelessWidget {
       children: <Widget>[
         _SideButton(
           icon: tracking ? PlayIcons.mapStandard : PlayIcons.navigation,
-          semanticLabel: tracking ? 'Route overview' : 'Re-center',
+          semanticLabel: tracking
+              ? context.l10n.routeOverview
+              : context.l10n.recenter,
           onPressed: onToggleOverview,
         ),
       ],

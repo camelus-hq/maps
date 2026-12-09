@@ -80,6 +80,35 @@ void main() {
       expect(captured.queryParameters['bbox'], '13.39,52.51,13.42,52.53');
     });
 
+    test('sends the configured result language to Photon', () async {
+      late Uri captured;
+      final http.Client client = MockClient((http.Request request) async {
+        captured = request.url;
+        return http.Response('{"features":[]}', 200);
+      });
+      final OsmSearchService service = OsmSearchService(
+        client: client,
+        language: 'pl',
+      );
+
+      await service.search('cafe');
+
+      expect(captured.queryParameters['lang'], 'pl');
+    });
+
+    test('defaults the Photon result language to English', () async {
+      late Uri captured;
+      final http.Client client = MockClient((http.Request request) async {
+        captured = request.url;
+        return http.Response('{"features":[]}', 200);
+      });
+      final OsmSearchService service = OsmSearchService(client: client);
+
+      await service.search('cafe');
+
+      expect(captured.queryParameters['lang'], 'en');
+    });
+
     test('an empty query does not touch the network', () async {
       final http.Client client = MockClient(
         (http.Request request) async => fail('network should not be called'),

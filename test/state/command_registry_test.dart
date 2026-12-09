@@ -388,12 +388,14 @@ void main() {
       <String, Object?>{
         'unit': 'imperial',
         'theme': 'dark',
+        'language': 'german',
         'showOsmTags': true,
         'searchBackend': 'openstreetmap',
       },
     ) as Map<String, Object?>;
     expect(result['unit'], 'imperial');
     expect(result['theme'], 'dark');
+    expect(result['language'], 'german');
     expect(result['showOsmTags'], isTrue);
     expect(result['searchBackend'], 'openstreetmap');
     expect(container.read(settingsProvider).unit, DistanceUnit.imperial);
@@ -402,6 +404,7 @@ void main() {
         .read(settingsRepositoryProvider)
         .load();
     expect(persisted.theme, AppThemeMode.dark);
+    expect(persisted.language, AppLanguage.german);
     expect(persisted.showOsmTags, isTrue);
     expect(persisted.searchBackend, SearchBackend.openstreetmap);
 

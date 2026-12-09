@@ -9,6 +9,7 @@ import '../../../core/utils/format.dart';
 import '../../../domain/entities/route.dart';
 import '../../../domain/entities/transit.dart';
 import '../../../domain/entities/travel_mode.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/ports.dart';
 import '../../../state/route.dart';
@@ -89,8 +90,9 @@ class DirectionsSheet extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                         child: Text(
-                          'Long-press the map to set the '
-                          '${_pickTargetLabel(state.pickTarget!)}.',
+                          context.l10n.pickTargetHint(
+                            _pickTargetLabel(context.l10n, state.pickTarget!),
+                          ),
                         ),
                       ),
                     Wrap(
@@ -98,11 +100,11 @@ class DirectionsSheet extends ConsumerWidget {
                       runSpacing: AppSpacing.sm,
                       children: <Widget>[
                         for (final (TravelMode mode, String label)
-                            in const <(TravelMode, String)>[
-                              (TravelMode.cycle, 'Cycle'),
-                              (TravelMode.transit, 'Transit'),
-                              (TravelMode.walk, 'Walk'),
-                              (TravelMode.drive, 'Drive'),
+                            in <(TravelMode, String)>[
+                              (TravelMode.cycle, context.l10n.modeCycle),
+                              (TravelMode.transit, context.l10n.modeTransit),
+                              (TravelMode.walk, context.l10n.modeWalk),
+                              (TravelMode.drive, context.l10n.modeDrive),
                             ])
                           PlayChip(
                             label: label,
@@ -129,7 +131,7 @@ class DirectionsSheet extends ConsumerWidget {
                     AppSpacing.md,
                     AppSpacing.md,
                   ),
-                  child: _actions(ref),
+                  child: _actions(context, ref),
                 ),
             ],
           ),
@@ -144,7 +146,7 @@ class DirectionsSheet extends ConsumerWidget {
       children: <Widget>[
         Expanded(
           child: Text(
-            _modeLabel(state.mode),
+            _modeLabel(context.l10n, state.mode),
             style: PlayType.title.copyWith(color: colors.ink),
           ),
         ),
@@ -152,7 +154,7 @@ class DirectionsSheet extends ConsumerWidget {
           icon: PlayIcons.close,
           variant: PlayIconButtonVariant.plain,
           size: 44,
-          semanticLabel: 'Close',
+          semanticLabel: context.l10n.close,
           onPressed: () => ref.read(routeControllerProvider.notifier).clear(),
         ),
       ],
@@ -161,13 +163,13 @@ class DirectionsSheet extends ConsumerWidget {
 
   /// The pinned action row (Google Maps-style): a prominent Start button for
   /// real guidance, plus a simulate and a share affordance.
-  Widget _actions(WidgetRef ref) {
+  Widget _actions(BuildContext context, WidgetRef ref) {
     final registry = ref.read(commandRegistryProvider);
     return Row(
       children: <Widget>[
         Expanded(
           child: PlayButton(
-            label: 'Start',
+            label: context.l10n.start,
             icon: PlayIcons.navigation,
             onPressed: () => unawaited(
               registry.dispatch('nav.start', const <String, Object?>{
@@ -180,7 +182,7 @@ class DirectionsSheet extends ConsumerWidget {
         PlayIconButton(
           icon: PhosphorIconsRegular.play,
           tone: PlayTone.soft,
-          semanticLabel: 'Simulate guidance',
+          semanticLabel: context.l10n.simulateGuidance,
           onPressed: () => unawaited(
             registry.dispatch('nav.start', const <String, Object?>{
               'auto': true,
@@ -188,10 +190,10 @@ class DirectionsSheet extends ConsumerWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        const PlayIconButton(
+        PlayIconButton(
           icon: PlayIcons.share,
           tone: PlayTone.soft,
-          semanticLabel: 'Share',
+          semanticLabel: context.l10n.share,
         ),
       ],
     );
@@ -206,7 +208,8 @@ class DirectionsSheet extends ConsumerWidget {
       case RouteStatus.error:
         final ({IconData icon, String text}) presentation = errorPresentation(
           state.error,
-          fallback: 'Could not find a route',
+          fallback: context.l10n.couldNotFindRoute,
+          l10n: context.l10n,
         );
         return _ErrorState(
           icon: presentation.icon,
@@ -231,7 +234,9 @@ class DirectionsSheet extends ConsumerWidget {
               style: PlayType.subtitle.copyWith(color: colors.ink),
             ),
             Text(
-              'Arrives ${_arrivalLabel(context, selected.duration, now)}',
+              context.l10n.arrivesAt(
+                _arrivalLabel(context, selected.duration, now),
+              ),
               style: PlayType.caption.copyWith(color: colors.inkMuted),
             ),
             if (state.routes.length > 1) ...<Widget>[
@@ -242,9 +247,10 @@ class DirectionsSheet extends ConsumerWidget {
                 children: <Widget>[
                   for (int i = 0; i < state.routes.length; i++)
                     PlayChip(
-                      label:
-                          'Route ${i + 1} · '
-                          '${formatDuration(state.routes[i].duration)}',
+                      label: context.l10n.routeNumbered(
+                        i + 1,
+                        formatDuration(state.routes[i].duration),
+                      ),
                       selected: state.selectedIndex == i,
                       onTap: () => ref
                           .read(routeControllerProvider.notifier)
@@ -291,20 +297,23 @@ class DirectionsSheet extends ConsumerWidget {
     }
   }
 
-  static String _modeLabel(TravelMode mode) => switch (mode) {
-    TravelMode.drive => 'Drive',
-    TravelMode.walk => 'Walk',
-    TravelMode.cycle => 'Cycle',
-    TravelMode.transit => 'Transit',
-  };
-
-  static String _pickTargetLabel(RouteEndpointTarget target) =>
-      switch (target.field) {
-        RouteEndpointField.origin => 'start',
-        RouteEndpointField.destination => 'destination',
-        RouteEndpointField.stop =>
-          target.stopIndex == null ? 'new stop' : 'stop',
+  static String _modeLabel(AppLocalizations l10n, TravelMode mode) =>
+      switch (mode) {
+        TravelMode.drive => l10n.modeDrive,
+        TravelMode.walk => l10n.modeWalk,
+        TravelMode.cycle => l10n.modeCycle,
+        TravelMode.transit => l10n.modeTransit,
       };
+
+  static String _pickTargetLabel(
+    AppLocalizations l10n,
+    RouteEndpointTarget target,
+  ) => switch (target.field) {
+    RouteEndpointField.origin => l10n.endpointStart,
+    RouteEndpointField.destination => l10n.endpointDestination,
+    RouteEndpointField.stop =>
+      target.stopIndex == null ? l10n.endpointNewStop : l10n.endpointStop,
+  };
 
   /// The projected arrival clock time, localised (respects 12/24-hour setting).
   static String _arrivalLabel(
@@ -353,7 +362,7 @@ class _ErrorState extends StatelessWidget {
           Text(message, textAlign: TextAlign.center),
           const SizedBox(height: AppSpacing.sm),
           PlayButton(
-            label: 'Retry',
+            label: context.l10n.retry,
             icon: PlayIcons.refresh,
             variant: PlayButtonVariant.ghost,
             onPressed: onRetry,

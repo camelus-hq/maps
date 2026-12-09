@@ -55,6 +55,55 @@ void main() {
     expect(body['turn_lanes'], isTrue);
   });
 
+  test('sends the narration language in directions_options', () async {
+    late http.Request captured;
+    final http.Client client = MockClient((http.Request request) async {
+      captured = request;
+      return http.Response(_routeBody(), 200);
+    });
+    final ValhallaRoutingService service = ValhallaRoutingService(
+      client: client,
+      baseUrl: 'https://valhalla.example.com/',
+      language: 'de',
+    );
+
+    await service.route(
+      waypoints: <LatLon>[const LatLon(1, 2), const LatLon(3, 4)],
+      mode: TravelMode.drive,
+    );
+
+    final Map<String, Object?> body =
+        jsonDecode(captured.body) as Map<String, Object?>;
+    final Map<String, Object?> options =
+        body['directions_options'] as Map<String, Object?>;
+    expect(options['language'], 'de');
+    expect(options['units'], 'kilometers');
+  });
+
+  test('omits the language when it is blank', () async {
+    late http.Request captured;
+    final http.Client client = MockClient((http.Request request) async {
+      captured = request;
+      return http.Response(_routeBody(), 200);
+    });
+    final ValhallaRoutingService service = ValhallaRoutingService(
+      client: client,
+      baseUrl: 'https://valhalla.example.com/',
+      language: '',
+    );
+
+    await service.route(
+      waypoints: <LatLon>[const LatLon(1, 2), const LatLon(3, 4)],
+      mode: TravelMode.drive,
+    );
+
+    final Map<String, Object?> body =
+        jsonDecode(captured.body) as Map<String, Object?>;
+    final Map<String, Object?> options =
+        body['directions_options'] as Map<String, Object?>;
+    expect(options.containsKey('language'), isFalse);
+  });
+
   test('only changed bicycle options are posted as costing_options', () async {
     late http.Request captured;
     final http.Client client = MockClient((http.Request request) async {

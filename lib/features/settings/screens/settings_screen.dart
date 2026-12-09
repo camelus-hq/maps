@@ -11,6 +11,7 @@ import '../../../domain/entities/app_settings.dart';
 import '../../../domain/entities/app_update.dart';
 import '../../../domain/entities/friend.dart';
 import '../../../domain/entities/push.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/config.dart';
 import '../../../state/ports.dart';
@@ -33,7 +34,7 @@ class SettingsScreen extends ConsumerWidget {
     final bool hasCamelusToken = config.hasCamelusToken;
     const EdgeInsets pad = EdgeInsets.symmetric(horizontal: PlaySpace.xs);
     return PlayScaffold(
-      appBar: const PlayAppBar(title: 'Settings'),
+      appBar: PlayAppBar(title: context.l10n.settings),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
           PlaySpace.md,
@@ -42,51 +43,70 @@ class SettingsScreen extends ConsumerWidget {
           PlaySpace.xxl,
         ),
         children: <Widget>[
-          const _Section('Account'),
+          _Section(context.l10n.settingsAccount),
           const _AccountTile(),
-          const _Section('Distance units'),
+          _Section(context.l10n.settingsDistanceUnits),
           Padding(
             padding: pad,
             child: PlaySegmented<DistanceUnit>(
               selected: settings.unit,
               onChanged: (DistanceUnit unit) =>
                   unawaited(ref.read(settingsProvider.notifier).setUnit(unit)),
-              segments: const <PlaySegment<DistanceUnit>>[
+              segments: <PlaySegment<DistanceUnit>>[
                 PlaySegment<DistanceUnit>(
                   value: DistanceUnit.metric,
-                  label: 'Metric',
+                  label: context.l10n.unitMetric,
                 ),
                 PlaySegment<DistanceUnit>(
                   value: DistanceUnit.imperial,
-                  label: 'Imperial',
+                  label: context.l10n.unitImperial,
                 ),
               ],
             ),
           ),
-          const _Section('Theme'),
+          _Section(context.l10n.settingsTheme),
           Padding(
             padding: pad,
             child: PlaySegmented<AppThemeMode>(
               selected: settings.theme,
               onChanged: (AppThemeMode mode) =>
                   unawaited(ref.read(settingsProvider.notifier).setTheme(mode)),
-              segments: const <PlaySegment<AppThemeMode>>[
+              segments: <PlaySegment<AppThemeMode>>[
                 PlaySegment<AppThemeMode>(
                   value: AppThemeMode.system,
-                  label: 'System',
+                  label: context.l10n.themeSystem,
                 ),
                 PlaySegment<AppThemeMode>(
                   value: AppThemeMode.light,
-                  label: 'Light',
+                  label: context.l10n.themeLight,
                 ),
                 PlaySegment<AppThemeMode>(
                   value: AppThemeMode.dark,
-                  label: 'Dark',
+                  label: context.l10n.themeDark,
                 ),
               ],
             ),
           ),
-          const _Section('Search provider'),
+          _Section(context.l10n.settingsLanguageSection),
+          Padding(
+            padding: pad,
+            child: Column(
+              children: <Widget>[
+                _LanguageRow(
+                  value: AppLanguage.system,
+                  label: context.l10n.languageSystem,
+                  subtitle: context.l10n.languageSystemSubtitle,
+                ),
+                for (final AppLanguage language in supportedAppLanguages)
+                  if (language != AppLanguage.system)
+                    _LanguageRow(
+                      value: language,
+                      label: _languageLabel(context.l10n, language),
+                    ),
+              ],
+            ),
+          ),
+          _Section(context.l10n.settingsSearchProvider),
           Padding(
             padding: pad,
             child: Column(
@@ -95,25 +115,25 @@ class SettingsScreen extends ConsumerWidget {
                   value: SearchBackend.mapbox,
                   label: 'Mapbox',
                   subtitle: hasMapboxToken
-                      ? 'Mapbox Geocoding and Search Box'
-                      : 'Needs an access token — OpenStreetMap is used instead',
+                      ? context.l10n.settingsMapboxSubtitle
+                      : context.l10n.settingsMapboxNoToken,
                 ),
                 _BackendRow(
                   value: SearchBackend.openstreetmap,
                   label: 'OpenStreetMap',
-                  subtitle: 'Photon search and Overpass places (no account)',
+                  subtitle: context.l10n.settingsOsmSubtitle,
                 ),
                 _BackendRow(
                   value: SearchBackend.camelus,
                   label: 'Camelus',
                   subtitle: hasCamelusToken
-                      ? 'Photon, Overpass, Valhalla and transit via camelus.app'
-                      : 'Needs an API key — OpenStreetMap is used instead',
+                      ? context.l10n.settingsCamelusSubtitle
+                      : context.l10n.settingsCamelusNoKey,
                 ),
               ],
             ),
           ),
-          const _Section('Notifications'),
+          _Section(context.l10n.settingsNotifications),
           Padding(
             padding: pad,
             child: PlaySegmented<PushTransport>(
@@ -126,9 +146,9 @@ class SettingsScreen extends ConsumerWidget {
                   value: PushTransport.firebase,
                   label: 'Firebase',
                 ),
-                const PlaySegment<PushTransport>(
+                PlaySegment<PushTransport>(
                   value: PushTransport.off,
-                  label: 'Off',
+                  label: context.l10n.off,
                 ),
               ],
             ),
@@ -137,8 +157,11 @@ class SettingsScreen extends ConsumerWidget {
             padding: pad,
             child: PlayRow(
               icon: PlayIcons.notifications,
-              label: 'Push status',
-              subtitle: _pushStatusText(ref.watch(pushStatusProvider)),
+              label: context.l10n.settingsPushStatus,
+              subtitle: _pushStatusText(
+                context.l10n,
+                ref.watch(pushStatusProvider),
+              ),
               subtitleMaxLines: 3,
               // Tapping re-runs the registration sync, so a transient failure
               // (no token yet, server unreachable) can be retried in place.
@@ -147,13 +170,13 @@ class SettingsScreen extends ConsumerWidget {
               showChevron: false,
             ),
           ),
-          const _Section('Recent trips'),
+          _Section(context.l10n.recentTrips),
           PlayRow(
             icon: PlayIcons.route,
-            label: 'Trips to keep',
+            label: context.l10n.settingsTripsToKeep,
             subtitle: settings.tripRecordingEnabled
-                ? 'The oldest recorded trips are deleted automatically'
-                : 'Recording is off — new trips are not saved',
+                ? context.l10n.settingsTripsKeepSubtitle
+                : context.l10n.settingsTripsRecordingOff,
             showChevron: false,
           ),
           Padding(
@@ -167,16 +190,16 @@ class SettingsScreen extends ConsumerWidget {
                 for (final int limit in recentTripsLimits)
                   PlaySegment<int>(
                     value: limit,
-                    label: limit == 0 ? 'Off' : '$limit',
+                    label: limit == 0 ? context.l10n.off : '$limit',
                   ),
               ],
             ),
           ),
-          const _Section('Developer'),
+          _Section(context.l10n.settingsDeveloper),
           PlayRow(
             icon: PlayIcons.code,
-            label: 'Show all OpenStreetMap tags',
-            subtitle: 'List every raw OSM tag on the place details sheet',
+            label: context.l10n.settingsShowOsmTags,
+            subtitle: context.l10n.settingsShowOsmTagsSubtitle,
             showChevron: false,
             onTap: () => unawaited(
               ref
@@ -185,43 +208,43 @@ class SettingsScreen extends ConsumerWidget {
             ),
             trailing: PlaySwitch(
               value: settings.showOsmTags,
-              semanticLabel: 'Show all OpenStreetMap tags',
+              semanticLabel: context.l10n.settingsShowOsmTags,
               onChanged: (bool value) => unawaited(
                 ref.read(settingsProvider.notifier).setShowOsmTags(value),
               ),
             ),
           ),
-          const _Section('App update'),
+          _Section(context.l10n.settingsAppUpdate),
           const _AppUpdateTile(),
-          const _Section('Data'),
+          _Section(context.l10n.settingsData),
           PlayRow(
             icon: PlayIcons.recent,
-            label: 'Clear recent searches',
+            label: context.l10n.settingsClearRecentSearches,
             showChevron: false,
             onTap: () async {
               await ref.read(placesRepositoryProvider).clearRecentSearches();
               if (context.mounted) {
-                showPlayToast(context, 'Recent searches cleared');
+                showPlayToast(context, context.l10n.settingsRecentCleared);
               }
             },
           ),
           PlayRow(
             icon: PlayIcons.info,
-            label: 'About OpenMaps',
+            label: context.l10n.settingsAbout,
             showChevron: false,
             onTap: () => _showAbout(context, ref),
           ),
-          const PlayRow(
+          PlayRow(
             icon: PlayIcons.cloudOff,
-            label: 'Offline',
-            subtitle: 'Searches and directions need a connection',
+            label: context.l10n.settingsOffline,
+            subtitle: context.l10n.settingsOfflineSubtitle,
             showChevron: false,
             enabled: false,
           ),
-          const _Section('Legal'),
+          _Section(context.l10n.settingsLegal),
           PlayRow(
             icon: PlayIcons.globe,
-            label: 'Terms of Service',
+            label: context.l10n.legalTerms,
             showChevron: false,
             onTap: () => unawaited(
               ref.read(externalActionsProvider).openWebsite(LegalLinks.terms),
@@ -229,7 +252,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           PlayRow(
             icon: PlayIcons.lock,
-            label: 'Privacy Policy',
+            label: context.l10n.legalPrivacy,
             showChevron: false,
             onTap: () => unawaited(
               ref.read(externalActionsProvider).openWebsite(LegalLinks.privacy),
@@ -283,6 +306,39 @@ class _BackendRow extends ConsumerWidget {
   }
 }
 
+/// A single language choice row.
+class _LanguageRow extends ConsumerWidget {
+  const _LanguageRow({required this.value, required this.label, this.subtitle});
+
+  final AppLanguage value;
+  final String label;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLanguage selected = ref.watch(
+      settingsProvider.select((AppSettings s) => s.language),
+    );
+    return PlayRow(
+      leading: PlayRadio(selected: value == selected),
+      label: label,
+      subtitle: subtitle,
+      showChevron: false,
+      onTap: () =>
+          unawaited(ref.read(settingsProvider.notifier).setLanguage(value)),
+    );
+  }
+}
+
+/// The display name of [language] in the current locale.
+String _languageLabel(AppLocalizations l10n, AppLanguage language) =>
+    switch (language) {
+      AppLanguage.system => l10n.languageSystem,
+      AppLanguage.english => l10n.languageEnglish,
+      AppLanguage.german => l10n.languageGerman,
+      AppLanguage.polish => l10n.languagePolish,
+    };
+
 /// The Nostr account: who is signed in (profile picture + name) and a way out.
 ///
 /// Signing in happens on `/profile`; this row shows the current identity and
@@ -297,14 +353,14 @@ class _AccountTile extends ConsumerWidget {
     if (pubkey == null) {
       return PlayRow(
         icon: PlayIcons.user,
-        label: 'Not signed in',
-        subtitle: 'Sign in to share your live location',
+        label: context.l10n.settingsNotSignedIn,
+        subtitle: context.l10n.settingsSignInSubtitle,
         onTap: () => context.push('/profile'),
       );
     }
     final Friend? profile = ref.watch(myProfileProvider).value;
     final NdkFlutter? ndkFlutter = ref.watch(ndkFlutterProvider);
-    final String name = profile?.label ?? 'Signed in';
+    final String name = profile?.label ?? context.l10n.settingsSignedIn;
     final String npub = ndkFlutter?.formatNpub(pubkey) ?? _shortPubkey(pubkey);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -330,7 +386,7 @@ class _AccountTile extends ConsumerWidget {
           child: Align(
             alignment: Alignment.centerLeft,
             child: PlayButton(
-              label: 'Sign out',
+              label: context.l10n.signOut,
               icon: PlayIcons.signOut,
               variant: PlayButtonVariant.ghost,
               size: PlayButtonSize.sm,
@@ -347,7 +403,7 @@ class _AccountTile extends ConsumerWidget {
         .read(commandRegistryProvider)
         .dispatch('social.logout', const <String, Object?>{});
     if (context.mounted) {
-      showPlayToast(context, 'Signed out');
+      showPlayToast(context, context.l10n.signedOut);
     }
   }
 
@@ -368,17 +424,20 @@ class _AppUpdateTile extends ConsumerWidget {
         ? update.installed
         : (installed.value ?? AppVersion.unknown);
     final String label = !version.isKnown
-        ? 'Unknown'
+        ? context.l10n.unknown
         : version.versionName.isEmpty
-        ? 'Version code ${version.versionCode}'
-        : '${version.versionName} (${version.versionCode})';
+        ? context.l10n.settingsVersionCode(version.versionCode)
+        : context.l10n.settingsVersionName(
+            version.versionName,
+            version.versionCode,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         PlayRow(
           icon: PlayIcons.device,
-          label: 'Installed version',
+          label: context.l10n.installedVersion,
           subtitle: label,
           showChevron: false,
         ),
@@ -397,7 +456,7 @@ class _AppUpdateTile extends ConsumerWidget {
       return <Widget>[
         PlayRow(
           icon: PlayIcons.download,
-          label: 'Installing the update…',
+          label: context.l10n.settingsInstallingUpdate,
           showChevron: false,
           trailing: SizedBox(
             width: 96,
@@ -416,18 +475,21 @@ class _AppUpdateTile extends ConsumerWidget {
       final String summary =
           error ??
           (changes.isEmpty
-              ? 'Install the latest version now.'
+              ? context.l10n.settingsInstallLatest
               : changes.length == 1
               ? changes.first
-              : '${changes.first}  (+${changes.length - 1} more)');
+              : context.l10n.settingsChangesMore(
+                  changes.first,
+                  changes.length - 1,
+                ));
       return <Widget>[
         PlayRow(
           icon: PlayIcons.download,
-          label: 'Update available — ${release.versionName}',
+          label: context.l10n.settingsUpdateAvailable(release.versionName),
           subtitle: summary,
           showChevron: false,
           trailing: PlayButton(
-            label: 'Update',
+            label: context.l10n.settingsUpdate,
             size: PlayButtonSize.sm,
             onPressed: () => unawaited(
               ref.read(updateControllerProvider.notifier).install(),
@@ -440,11 +502,11 @@ class _AppUpdateTile extends ConsumerWidget {
       return <Widget>[
         PlayRow(
           icon: PlayIcons.error,
-          label: 'Could not check for updates',
-          subtitle: update.error ?? 'Try again later.',
+          label: context.l10n.settingsUpdateCheckFailed,
+          subtitle: update.error ?? context.l10n.settingsTryAgain,
           showChevron: false,
           trailing: PlayButton(
-            label: 'Retry',
+            label: context.l10n.retry,
             variant: PlayButtonVariant.ghost,
             size: PlayButtonSize.sm,
             onPressed: () =>
@@ -454,20 +516,20 @@ class _AppUpdateTile extends ConsumerWidget {
       ];
     }
     if (update.status == UpdateStatus.checking) {
-      return const <Widget>[
+      return <Widget>[
         PlayRow(
           icon: PlayIcons.loading,
-          label: 'Checking for updates…',
+          label: context.l10n.settingsCheckingUpdates,
           showChevron: false,
-          trailing: PlaySpinner(size: 22, strokeWidth: 2),
+          trailing: const PlaySpinner(size: 22, strokeWidth: 2),
         ),
       ];
     }
     if (update.status == UpdateStatus.upToDate) {
-      return const <Widget>[
+      return <Widget>[
         PlayRow(
           icon: PlayIcons.check,
-          label: 'You are up to date',
+          label: context.l10n.settingsUpToDate,
           showChevron: false,
         ),
       ];
@@ -475,7 +537,7 @@ class _AppUpdateTile extends ConsumerWidget {
     return <Widget>[
       PlayRow(
         icon: PlayIcons.refresh,
-        label: 'Check for updates',
+        label: context.l10n.settingsCheckUpdates,
         showChevron: false,
         onTap: () =>
             unawaited(ref.read(updateControllerProvider.notifier).check()),
@@ -535,21 +597,17 @@ class _AboutSheet extends StatelessWidget {
           ),
           const SizedBox(height: PlaySpace.xs),
           Text(
-            'Version $version',
+            context.l10n.aboutVersion(version),
             style: PlayType.caption.copyWith(color: colors.inkMuted),
           ),
           const SizedBox(height: PlaySpace.lg),
           Text(
-            'Map data © Mapbox and OpenStreetMap contributors (ODbL). Search by '
-            'Mapbox or OpenStreetMap (Photon + Overpass). Routing by Valhalla and '
-            'public transport by Transitous (transitous.org/sources) or the '
-            'Camelus map services.',
+            context.l10n.aboutMapData,
             style: PlayType.body.copyWith(color: colors.ink),
           ),
           const SizedBox(height: PlaySpace.md),
           Text(
-            'Camelus Maps, open map data with social features, built for '
-            'exploring.',
+            context.l10n.aboutCamelus,
             style: PlayType.body.copyWith(color: colors.inkMuted),
           ),
         ],
@@ -559,18 +617,18 @@ class _AboutSheet extends StatelessWidget {
 }
 
 /// A short description of the current push state for the settings row.
-String _pushStatusText(PushStatus status) {
+String _pushStatusText(AppLocalizations l10n, PushStatus status) {
   if (!status.serverConfigured) {
-    return 'No push backend configured in this build';
+    return l10n.settingsPushNoBackend;
   }
   if (!status.supported) {
-    return 'Not supported on this platform';
+    return l10n.settingsPushNotSupported;
   }
   if (status.transport == PushTransport.off) {
-    return 'Off';
+    return l10n.off;
   }
   if (status.registered) {
-    return 'Registered over Firebase';
+    return l10n.settingsPushRegisteredFirebase;
   }
   // Prefer the concrete reason the bootstrap recorded (sign out, no token,
   // server refusal), so a failure is never hidden behind a generic line.
@@ -579,10 +637,10 @@ String _pushStatusText(PushStatus status) {
     return error;
   }
   if (!status.permissionGranted) {
-    return 'Notifications are not allowed in system settings';
+    return l10n.settingsPushPermissionDenied;
   }
   if (status.hasToken) {
-    return 'Registered, waiting for the server (Firebase)';
+    return l10n.settingsPushWaitingServer;
   }
-  return 'Not registered yet';
+  return l10n.settingsPushNotRegistered;
 }

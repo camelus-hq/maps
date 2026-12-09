@@ -34,6 +34,25 @@ void main() {
       expect(places.first.name, 'Coffee');
       expect(captured.queryParameters['access_token'], 'pk.test');
       expect(captured.path, contains('/mapbox.places/coffee.json'));
+      // The default result language is English.
+      expect(captured.queryParameters['language'], 'en');
+    });
+
+    test('sends the configured result language', () async {
+      late Uri captured;
+      final http.Client client = MockClient((http.Request request) async {
+        captured = request.url;
+        return http.Response('{"features":[]}', 200);
+      });
+      final MapboxSearchService service = MapboxSearchService(
+        client: client,
+        accessToken: 'pk.test',
+        language: 'de',
+      );
+
+      await service.search('coffee');
+
+      expect(captured.queryParameters['language'], 'de');
     });
 
     test('caps results at the limit', () async {

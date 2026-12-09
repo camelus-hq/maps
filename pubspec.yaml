@@ -9,8 +9,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_web_plugins:
     sdk: flutter
+  # Message formatting + plural/select helpers for the generated localizations
+  # (the `intl` version is pinned by flutter_localizations, so keep it open).
+  intl: any
   flutter_device_compass: ^2.2.0
   flutter_riverpod: ^3.4.3
   geolocator: ^14.1.2
@@ -100,6 +105,9 @@ objectbox:
 
 flutter:
   uses-material-design: true
+  # Enables `flutter gen-l10n` (see l10n.yaml) to generate the localized
+  # messages into lib/l10n/gen/.
+  generate: true
 
 
 

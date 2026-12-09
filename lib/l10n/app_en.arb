@@ -1,0 +1,430 @@
+{
+  "@@locale": "en",
+  "appTitle": "Maps",
+  "settingsLanguageSection": "Language",
+  "languageSystem": "System default",
+  "languageSystemSubtitle": "Uses your device language when it is supported",
+  "languageEnglish": "English",
+  "languageGerman": "German",
+  "languagePolish": "Polish",
+  "onboardingWelcome": "Welcome to Camelus Maps",
+  "onboardingTagline": "A private, open map for exploring the places around you.",
+  "onboardingAccept": "Accept & continue",
+  "onboardingLocationTitle": "Turn on location",
+  "onboardingLocationBody": "See your area on the map, search for places and get turn-by-turn directions.",
+  "onboardingLocationPrivacy": "Your location stays on your device.",
+  "onboardingAllowLocation": "Allow location & continue",
+  "onboardingNotNow": "Not now",
+  "onboardingLegalPrefix": "By continuing, you accept our ",
+  "onboardingLegalAnd": " and ",
+  "legalTerms": "Terms of Service",
+  "legalPrivacy": "Privacy Policy",
+  "searchHere": "Search here",
+  "voiceSearchComingSoon": "Voice search (coming soon)",
+  "you": "You",
+  "layers": "Layers",
+  "compassNorthUpFollowing": "North up — tap to follow the direction you face",
+  "compassDirectionUp": "Direction up — tap to keep north up",
+  "compassResetBearing": "Reset bearing",
+  "locationUnavailableLastKnown": "Location unavailable — showing your last known location",
+  "followingLocation": "Following your location",
+  "showMyLocation": "Show my location",
+  "chooseCategories": "Choose categories",
+  "mapType": "Map type",
+  "mapStyleDefault": "Default",
+  "mapStyleSatellite": "Satellite",
+  "mapStyleTerrain": "Terrain",
+  "traffic": "Traffic",
+  "trafficSubtitle": "Realtime conditions overlay",
+  "trafficOverlay": "Traffic overlay",
+  "searchThisArea": "Search this area",
+  "nearby": "Nearby",
+  "close": "Close",
+  "couldNotLoadPlaces": "Could not load places",
+  "noPlacesFoundWithin": "No places found within {limit}",
+  "tapToSearchNearbyHint": "Tap to search nearby · long press to pin to the top ({pinned}/{max})",
+  "pinLimitReached": "You can pin up to {max} categories",
+  "categoryPinned": "{category} pinned",
+  "categoryUnpinned": "{category} unpinned",
+  "@noPlacesFoundWithin": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "@tapToSearchNearbyHint": {
+    "placeholders": {
+      "pinned": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@pinLimitReached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@categoryPinned": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "@categoryUnpinned": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "setHome": "Set home",
+  "setWork": "Set work",
+  "back": "Back",
+  "searchUnavailable": "Search is unavailable right now.",
+  "noResults": "No results",
+  "showOnMap": "Show on map",
+  "noRecentSearches": "No recent searches yet",
+  "savedHome": "Home",
+  "savedWork": "Work",
+  "add": "Add",
+  "removeNamed": "Remove {name}",
+  "recent": "Recent",
+  "clearRecents": "Clear recents",
+  "search": "Search",
+  "directions": "Directions",
+  "more": "More",
+  "removeFromRecent": "Remove from recent",
+  "retry": "Retry",
+  "tabExplore": "Explore",
+  "tabContribute": "Contribute",
+  "@removeNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friends": "Friends",
+  "recentTrips": "Recent trips",
+  "savedPlacesTitle": "Saved",
+  "savedPlaces": "Saved places",
+  "loadingSavedPlaces": "Loading saved places…",
+  "couldNotLoadSavedPlaces": "Could not load saved places",
+  "noSavedPlaces": "No saved places yet",
+  "contributionsUnavailable": "Contributions are not available yet",
+  "contributionsSubtitle": "Place suggestions and edits come later",
+  "mapSurfacePlaceholder": "Map surface (Mapbox lands in M2)",
+  "offlineMessage": "You're offline. Check your connection and try again.",
+  "unsupportedCategoryProvider": "This search provider can't browse that category. Pick another provider in Settings.",
+  "friendReviewPlaces": "{count, plural, =1{1 place} other{{count} places}}",
+  "friendReviewLabel": "Friend's review",
+  "friendReviewsLabel": "Friend's reviews",
+  "@friendReviewPlaces": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "save": "Save",
+  "saved": "Saved",
+  "share": "Share",
+  "writeReview": "Write a review",
+  "freeOfCharge": "Free of charge",
+  "priceTooltip": "{short} · about {value} per person",
+  "call": "Call",
+  "website": "Website",
+  "tabDepartures": "Departures",
+  "tabOverview": "Overview",
+  "tabReviews": "Reviews",
+  "tabPhotos": "Photos",
+  "copyAddress": "Copy address",
+  "wheelchairAccessible": "Wheelchair accessible",
+  "notWheelchairAccessible": "Not wheelchair accessible",
+  "noMoreDetails": "No more details yet",
+  "removed": "Removed",
+  "addressCopied": "Address copied",
+  "noDialler": "No dialler available",
+  "noEmailApp": "No e-mail app available",
+  "noBrowser": "No browser available",
+  "shareTextCopied": "Share text copied",
+  "takeawayAvailable": "Takeaway available",
+  "takeawayOnly": "Takeaway only",
+  "noTakeaway": "No takeaway",
+  "takeawayNamed": "Takeaway: {value}",
+  "@priceTooltip": {
+    "placeholders": {
+      "short": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@takeawayNamed": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pickTargetHint": "Long-press the map to set the {target}.",
+  "modeCycle": "Cycle",
+  "modeTransit": "Transit",
+  "modeWalk": "Walk",
+  "modeDrive": "Drive",
+  "start": "Start",
+  "simulateGuidance": "Simulate guidance",
+  "couldNotFindRoute": "Could not find a route",
+  "arrivesAt": "Arrives {time}",
+  "routeNumbered": "Route {number} · {duration}",
+  "endpointStart": "start",
+  "endpointDestination": "destination",
+  "endpointStop": "stop",
+  "endpointNewStop": "new stop",
+  "@pickTargetHint": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "@arrivesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@routeNumbered": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseStart": "Choose a start",
+  "chooseDestination": "Choose a destination",
+  "addStop": "Add a stop",
+  "changeStop": "Change stop",
+  "yourLocation": "Your location",
+  "chooseOnMap": "Choose on map",
+  "longPressMap": "Long-press the map",
+  "clear": "Clear",
+  "exitDirections": "Exit directions",
+  "routeOptions": "Route options",
+  "swapStartDestination": "Swap start and destination",
+  "clearRoute": "Clear route",
+  "removeStop": "Remove stop",
+  "done": "Done",
+  "exit": "Exit",
+  "tripComplete": "Trip complete",
+  "locationUnavailable": "Location unavailable",
+  "routeOverview": "Route overview",
+  "recenter": "Re-center",
+  "searchAlongRoute": "Search along route",
+  "showTrafficOnMap": "Show traffic on map",
+  "showSatelliteMap": "Show satellite map",
+  "youHaveArrived": "You have arrived",
+  "rerouting": "Rerouting…",
+  "arrived": "Arrived",
+  "walkTo": "Walk to {destination}",
+  "yourDestination": "your destination",
+  "getOffAt": "Get off at {stop}",
+  "rideTo": "Ride to {stop}",
+  "boardLineTo": "Board {line} to {headsign}",
+  "statDistance": "Distance",
+  "statSpeed": "Speed",
+  "statToEnd": "To end",
+  "statAverageSpeed": "Average speed",
+  "statElapsed": "Elapsed",
+  "statTimeLeft": "Time left",
+  "statArrives": "Arrives",
+  "statTotalDistance": "Total distance",
+  "statTotal": "Total",
+  "transitToGo": "Public transport • {value} {unit} to go",
+  "@walkTo": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "@getOffAt": {
+    "placeholders": {
+      "stop": {
+        "type": "String"
+      }
+    }
+  },
+  "@rideTo": {
+    "placeholders": {
+      "stop": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardLineTo": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "headsign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitToGo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "atDestination": "at {destination}",
+  "@atDestination": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "destination": "Destination",
+  "settings": "Settings",
+  "settingsAccount": "Account",
+  "settingsNotSignedIn": "Not signed in",
+  "settingsSignInSubtitle": "Sign in to share your live location",
+  "settingsSignedIn": "Signed in",
+  "signOut": "Sign out",
+  "signedOut": "Signed out",
+  "settingsDistanceUnits": "Distance units",
+  "unitMetric": "Metric",
+  "unitImperial": "Imperial",
+  "settingsTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsSearchProvider": "Search provider",
+  "settingsMapboxSubtitle": "Mapbox Geocoding and Search Box",
+  "settingsMapboxNoToken": "Needs an access token — OpenStreetMap is used instead",
+  "settingsOsmSubtitle": "Photon search and Overpass places (no account)",
+  "settingsCamelusSubtitle": "Photon, Overpass, Valhalla and transit via camelus.app",
+  "settingsCamelusNoKey": "Needs an API key — OpenStreetMap is used instead",
+  "settingsNotifications": "Notifications",
+  "off": "Off",
+  "settingsPushStatus": "Push status",
+  "settingsPushNoBackend": "No push backend configured in this build",
+  "settingsPushNotSupported": "Not supported on this platform",
+  "settingsPushRegisteredFirebase": "Registered over Firebase",
+  "settingsPushPermissionDenied": "Notifications are not allowed in system settings",
+  "settingsPushWaitingServer": "Registered, waiting for the server (Firebase)",
+  "settingsPushNotRegistered": "Not registered yet",
+  "settingsTripsToKeep": "Trips to keep",
+  "settingsTripsKeepSubtitle": "The oldest recorded trips are deleted automatically",
+  "settingsTripsRecordingOff": "Recording is off — new trips are not saved",
+  "settingsDeveloper": "Developer",
+  "settingsShowOsmTags": "Show all OpenStreetMap tags",
+  "settingsShowOsmTagsSubtitle": "List every raw OSM tag on the place details sheet",
+  "settingsAppUpdate": "App update",
+  "settingsVersionCode": "Version code {code}",
+  "settingsVersionName": "{version} ({code})",
+  "settingsInstallingUpdate": "Installing the update…",
+  "settingsInstallLatest": "Install the latest version now.",
+  "settingsChangesMore": "{first}  (+{count} more)",
+  "settingsUpdateAvailable": "Update available — {version}",
+  "settingsUpdate": "Update",
+  "settingsUpdateCheckFailed": "Could not check for updates",
+  "settingsTryAgain": "Try again later.",
+  "settingsCheckingUpdates": "Checking for updates…",
+  "settingsUpToDate": "You are up to date",
+  "settingsCheckUpdates": "Check for updates",
+  "settingsData": "Data",
+  "settingsClearRecentSearches": "Clear recent searches",
+  "settingsRecentCleared": "Recent searches cleared",
+  "settingsAbout": "About OpenMaps",
+  "settingsOffline": "Offline",
+  "settingsOfflineSubtitle": "Searches and directions need a connection",
+  "settingsLegal": "Legal",
+  "aboutVersion": "Version {version}",
+  "aboutMapData": "Map data © Mapbox and OpenStreetMap contributors (ODbL). Search by Mapbox or OpenStreetMap (Photon + Overpass). Routing by Valhalla and public transport by Transitous (transitous.org/sources) or the Camelus map services.",
+  "aboutCamelus": "Camelus Maps, open map data with social features, built for exploring.",
+  "@settingsVersionCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@settingsVersionName": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "@settingsChangesMore": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@settingsUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "unknown": "Unknown",
+  "installedVersion": "Installed version",
+  "addStopMenu": "Add stop",
+  "openNow": "Open now",
+  "closingSoon": "Closing soon",
+  "openingSoon": "Opening soon",
+  "closedNow": "Closed now",
+  "closesAt": "Closes {time}",
+  "opensAt": "Opens {time}",
+  "hoursNotListed": "Hours not listed",
+  "@closesAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@opensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openmaps/data/fakes/in_memory_app_database.dart';
+import 'package:openmaps/data/local/database/app_database_values.dart';
 import 'package:openmaps/data/local/local_settings_repository.dart';
 import 'package:openmaps/domain/entities/app_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -103,6 +104,24 @@ void main() {
     });
 
     expect((await repository().load()).searchBackend, SearchBackend.camelus);
+  });
+
+  test('the language round-trips for every value', () async {
+    final InMemoryAppDatabase database = InMemoryAppDatabase();
+    for (final AppLanguage language in AppLanguage.values) {
+      await repository(database).save(AppSettings(language: language));
+      expect(
+        (await repository(database).load()).language,
+        language,
+        reason: '${language.name} must survive a reload',
+      );
+    }
+  });
+
+  test('an unknown stored language falls back to the system default', () async {
+    final InMemoryAppDatabase database = InMemoryAppDatabase();
+    await database.writeString('settings.language', 'klingon');
+    expect((await repository(database).load()).language, AppLanguage.system);
   });
 
   test(

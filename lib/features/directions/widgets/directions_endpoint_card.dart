@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../../core/theme/app_spacing.dart';
+import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/route.dart';
 import '../../design/play.dart';
@@ -45,7 +46,7 @@ class DirectionsEndpointCard extends ConsumerWidget {
           PlayIconButton(
             icon: PlayIcons.back,
             variant: PlayIconButtonVariant.plain,
-            semanticLabel: 'Exit directions',
+            semanticLabel: context.l10n.exitDirections,
             onPressed:
                 onClose ??
                 () => unawaited(
@@ -60,7 +61,7 @@ class DirectionsEndpointCard extends ConsumerWidget {
                 _EndpointRow(
                   icon: PhosphorIconsRegular.record,
                   color: colors.primary,
-                  text: state.origin?.name ?? 'Choose a start',
+                  text: state.origin?.name ?? context.l10n.chooseStart,
                   placeholder: state.origin == null,
                   onTap: () => edit('origin'),
                 ),
@@ -80,7 +81,8 @@ class DirectionsEndpointCard extends ConsumerWidget {
                 _EndpointRow(
                   icon: PlayIcons.place,
                   color: colors.primary,
-                  text: state.destination?.name ?? 'Choose a destination',
+                  text:
+                      state.destination?.name ?? context.l10n.chooseDestination,
                   placeholder: state.destination == null,
                   onTap: () => edit('destination'),
                 ),
@@ -91,22 +93,22 @@ class DirectionsEndpointCard extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               PlayMenuButton<RouteMenu>(
-                semanticLabel: 'Route options',
+                semanticLabel: context.l10n.routeOptions,
                 onSelected: (RouteMenu value) => unawaited(_onMenu(ref, value)),
                 items: <PlayMenuItem<RouteMenu>>[
                   PlayMenuItem<RouteMenu>(
                     value: RouteMenu.addStop,
-                    label: 'Add stop',
+                    label: context.l10n.addStopMenu,
                     icon: PlayIcons.contributePlace,
                   ),
-                  const PlayMenuItem<RouteMenu>(
+                  PlayMenuItem<RouteMenu>(
                     value: RouteMenu.swap,
-                    label: 'Swap start and destination',
+                    label: context.l10n.swapStartDestination,
                     icon: PhosphorIconsRegular.arrowsDownUp,
                   ),
-                  const PlayMenuItem<RouteMenu>(
+                  PlayMenuItem<RouteMenu>(
                     value: RouteMenu.clear,
-                    label: 'Clear route',
+                    label: context.l10n.clearRoute,
                     icon: PlayIcons.close,
                   ),
                 ],
@@ -114,7 +116,7 @@ class DirectionsEndpointCard extends ConsumerWidget {
               PlayIconButton(
                 icon: PhosphorIconsRegular.arrowsDownUp,
                 variant: PlayIconButtonVariant.plain,
-                semanticLabel: 'Swap start and destination',
+                semanticLabel: context.l10n.swapStartDestination,
                 onPressed: () => unawaited(
                   registry.dispatch('route.swap', const <String, Object?>{}),
                 ),
@@ -212,7 +214,7 @@ class _EndpointRow extends StatelessWidget {
             variant: PlayIconButtonVariant.plain,
             size: 32,
             iconSize: 16,
-            semanticLabel: 'Remove stop',
+            semanticLabel: context.l10n.removeStop,
             onPressed: onRemove,
           )
         else
