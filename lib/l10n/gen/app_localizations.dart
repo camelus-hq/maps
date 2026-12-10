@@ -1699,7 +1699,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendMessageHint.
   ///
   /// In en, this message translates to:
-  /// **'Messages are sent as private (gift-wrapped) Nostr direct messages.'**
+  /// **'Messages are sent as private (end-to-end) Nostr direct messages.'**
   String get friendMessageHint;
 
   /// No description provided for @friendStoppedSharingTitle.
@@ -1945,7 +1945,7 @@ abstract class AppLocalizations {
   /// No description provided for @profilePublicNotice.
   ///
   /// In en, this message translates to:
-  /// **'Your profile and relay lists are public. Your live location is gift-wrap encrypted to the friends you pick — relays never see your coordinates, your name or who you are.'**
+  /// **'Your profile and relay lists are public. Your live location is end-to-end encrypted to the friends you pick — relays never see your coordinates, your name or who you are.'**
   String get profilePublicNotice;
 
   /// No description provided for @shareLiveTitle.
@@ -2059,7 +2059,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareLivePrivacyNote.
   ///
   /// In en, this message translates to:
-  /// **'The share is gift-wrap encrypted to each friend, and your friends list is private. Anyone you do not select cannot see it.'**
+  /// **'The share is end-to-end encrypted to each friend, and your friends list is private. Anyone you do not select cannot see it.'**
   String get shareLivePrivacyNote;
 
   /// No description provided for @shareLiveSignInTitle.

@@ -921,7 +921,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get friendMessageHint =>
-      'Wiadomości są wysyłane jako prywatne (gift-wrapped) wiadomości bezpośrednie Nostr.';
+      'Wiadomości są wysyłane jako prywatne wiadomości bezpośrednie Nostr z szyfrowaniem end-to-end.';
 
   @override
   String get friendStoppedSharingTitle => 'Ten znajomy przestał udostępniać';
@@ -1068,7 +1068,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get profilePublicNotice =>
-      'Twój profil i listy przekaźników są publiczne. Twoja lokalizacja na żywo jest szyfrowana metodą gift-wrap tylko dla wybranych znajomych — przekaźniki nie widzą Twoich współrzędnych, imienia ani tego, kim jesteś.';
+      'Twój profil i listy przekaźników są publiczne. Twoja lokalizacja na żywo jest szyfrowana end-to-end tylko dla wybranych znajomych — przekaźniki nie widzą Twoich współrzędnych, imienia ani tego, kim jesteś.';
 
   @override
   String get shareLiveTitle => 'Pozwól znajomym Cię znaleźć';
@@ -1149,7 +1149,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get shareLivePrivacyNote =>
-      'Udostępnianie jest szyfrowane metodą gift-wrap dla każdego znajomego, a Twoja lista znajomych jest prywatna. Kto nie został wybrany, tego nie zobaczy.';
+      'Udostępnianie jest szyfrowane end-to-end dla każdego znajomego, a Twoja lista znajomych jest prywatna. Kto nie został wybrany, tego nie zobaczy.';
 
   @override
   String get shareLiveSignInTitle => 'Zaloguj się, aby udostępnić lokalizację';

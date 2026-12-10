@@ -907,7 +907,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendMessageHint =>
-      'Messages are sent as private (gift-wrapped) Nostr direct messages.';
+      'Messages are sent as private (end-to-end) Nostr direct messages.';
 
   @override
   String get friendStoppedSharingTitle => 'This friend has stopped sharing';
@@ -1052,7 +1052,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePublicNotice =>
-      'Your profile and relay lists are public. Your live location is gift-wrap encrypted to the friends you pick — relays never see your coordinates, your name or who you are.';
+      'Your profile and relay lists are public. Your live location is end-to-end encrypted to the friends you pick — relays never see your coordinates, your name or who you are.';
 
   @override
   String get shareLiveTitle => 'Let friends find you';
@@ -1131,7 +1131,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareLivePrivacyNote =>
-      'The share is gift-wrap encrypted to each friend, and your friends list is private. Anyone you do not select cannot see it.';
+      'The share is end-to-end encrypted to each friend, and your friends list is private. Anyone you do not select cannot see it.';
 
   @override
   String get shareLiveSignInTitle => 'Sign in to share your location';

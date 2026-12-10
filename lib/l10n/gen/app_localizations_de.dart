@@ -919,7 +919,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get friendMessageHint =>
-      'Nachrichten werden als private (gift-wrapped) Nostr-Direktnachrichten gesendet.';
+      'Nachrichten werden als private Nostr-Direktnachrichten mit Ende-zu-Ende-Verschlüsselung gesendet.';
 
   @override
   String get friendStoppedSharingTitle => 'Dieser Freund teilt nicht mehr';
@@ -1068,7 +1068,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profilePublicNotice =>
-      'Dein Profil und deine Relay-Listen sind öffentlich. Dein Live-Standort wird gift-wrap-verschlüsselt an die von dir gewählten Freunde gesendet — Relays sehen weder deine Koordinaten noch deinen Namen noch, wer du bist.';
+      'Dein Profil und deine Relay-Listen sind öffentlich. Dein Live-Standort wird Ende-zu-Ende-verschlüsselt an die von dir gewählten Freunde gesendet — Relays sehen weder deine Koordinaten noch deinen Namen noch, wer du bist.';
 
   @override
   String get shareLiveTitle => 'Lass Freunde dich finden';
@@ -1149,7 +1149,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shareLivePrivacyNote =>
-      'Das Teilen wird für jeden Freund gift-wrap-verschlüsselt, und deine Freundesliste ist privat. Wer nicht ausgewählt ist, kann es nicht sehen.';
+      'Das Teilen wird für jeden Freund Ende-zu-Ende-verschlüsselt, und deine Freundesliste ist privat. Wer nicht ausgewählt ist, kann es nicht sehen.';
 
   @override
   String get shareLiveSignInTitle =>
