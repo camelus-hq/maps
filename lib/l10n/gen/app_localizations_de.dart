@@ -1071,7 +1071,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dein Profil und deine Relay-Listen sind öffentlich. Dein Live-Standort wird Ende-zu-Ende-verschlüsselt an die von dir gewählten Freunde gesendet — Relays sehen weder deine Koordinaten noch deinen Namen noch, wer du bist.';
 
   @override
-  String get shareLiveTitle => 'Lass Freunde dich finden';
+  String get shareLiveTitle => 'Teile deinen Standort mit Freunden';
 
   @override
   String get shareLiveSubtitle =>
