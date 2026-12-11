@@ -1288,6 +1288,114 @@ abstract class AppLocalizations {
   /// **'List every raw OSM tag on the place details sheet'**
   String get settingsShowOsmTagsSubtitle;
 
+  /// No description provided for @settingsControlServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Control server (MCP)'**
+  String get settingsControlServer;
+
+  /// No description provided for @settingsControlServerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let agents and tools drive the app over your network'**
+  String get settingsControlServerSubtitle;
+
+  /// No description provided for @settingsControlServerConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection details'**
+  String get settingsControlServerConnect;
+
+  /// No description provided for @settingsControlServerConnectSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Address, token and how to connect'**
+  String get settingsControlServerConnectSubtitle;
+
+  /// No description provided for @settingsControlServerHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Control server'**
+  String get settingsControlServerHelpTitle;
+
+  /// No description provided for @settingsControlServerHelpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, the app serves two things on ports {port} and {mcpPort}: a JSON-lines control channel (used by the bridge) and an MCP-over-HTTP endpoint. A release build is reachable on your local network; a development build only on this device via ADB.'**
+  String settingsControlServerHelpIntro(int port, int mcpPort);
+
+  /// No description provided for @settingsControlServerHelpWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who can reach these ports can drive the whole app and read its data. Only enable it on a trusted network, and turn it off when you are done.'**
+  String get settingsControlServerHelpWarning;
+
+  /// No description provided for @settingsControlServerHelpDeviceAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Device address'**
+  String get settingsControlServerHelpDeviceAddress;
+
+  /// No description provided for @settingsControlServerHelpNoNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected to a network'**
+  String get settingsControlServerHelpNoNetwork;
+
+  /// No description provided for @settingsControlServerHelpMcpEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP endpoint'**
+  String get settingsControlServerHelpMcpEndpoint;
+
+  /// No description provided for @settingsControlServerHelpControlPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Control port'**
+  String get settingsControlServerHelpControlPort;
+
+  /// No description provided for @settingsControlServerHelpToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Token'**
+  String get settingsControlServerHelpToken;
+
+  /// No description provided for @settingsControlServerHelpTokenDev.
+  ///
+  /// In en, this message translates to:
+  /// **'Not required in development builds'**
+  String get settingsControlServerHelpTokenDev;
+
+  /// No description provided for @settingsControlServerHelpMcpClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to your MCP client (HTTP)'**
+  String get settingsControlServerHelpMcpClient;
+
+  /// No description provided for @settingsControlServerHelpBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Or run the bridge over the network'**
+  String get settingsControlServerHelpBridge;
+
+  /// No description provided for @settingsControlServerHelpAdb.
+  ///
+  /// In en, this message translates to:
+  /// **'Development build (ADB port forward)'**
+  String get settingsControlServerHelpAdb;
+
+  /// No description provided for @settingsControlServerCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get settingsControlServerCopy;
+
+  /// No description provided for @settingsControlServerCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get settingsControlServerCopied;
+
   /// No description provided for @settingsAppUpdate.
   ///
   /// In en, this message translates to:

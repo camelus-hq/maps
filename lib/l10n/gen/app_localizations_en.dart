@@ -663,6 +663,69 @@ class AppLocalizationsEn extends AppLocalizations {
       'List every raw OSM tag on the place details sheet';
 
   @override
+  String get settingsControlServer => 'Control server (MCP)';
+
+  @override
+  String get settingsControlServerSubtitle =>
+      'Let agents and tools drive the app over your network';
+
+  @override
+  String get settingsControlServerConnect => 'Connection details';
+
+  @override
+  String get settingsControlServerConnectSubtitle =>
+      'Address, token and how to connect';
+
+  @override
+  String get settingsControlServerHelpTitle => 'Control server';
+
+  @override
+  String settingsControlServerHelpIntro(int port, int mcpPort) {
+    return 'When on, the app serves two things on ports $port and $mcpPort: a JSON-lines control channel (used by the bridge) and an MCP-over-HTTP endpoint. A release build is reachable on your local network; a development build only on this device via ADB.';
+  }
+
+  @override
+  String get settingsControlServerHelpWarning =>
+      'Anyone who can reach these ports can drive the whole app and read its data. Only enable it on a trusted network, and turn it off when you are done.';
+
+  @override
+  String get settingsControlServerHelpDeviceAddress => 'Device address';
+
+  @override
+  String get settingsControlServerHelpNoNetwork => 'Not connected to a network';
+
+  @override
+  String get settingsControlServerHelpMcpEndpoint => 'MCP endpoint';
+
+  @override
+  String get settingsControlServerHelpControlPort => 'Control port';
+
+  @override
+  String get settingsControlServerHelpToken => 'Token';
+
+  @override
+  String get settingsControlServerHelpTokenDev =>
+      'Not required in development builds';
+
+  @override
+  String get settingsControlServerHelpMcpClient =>
+      'Add to your MCP client (HTTP)';
+
+  @override
+  String get settingsControlServerHelpBridge =>
+      'Or run the bridge over the network';
+
+  @override
+  String get settingsControlServerHelpAdb =>
+      'Development build (ADB port forward)';
+
+  @override
+  String get settingsControlServerCopy => 'Copy';
+
+  @override
+  String get settingsControlServerCopied => 'Copied to clipboard';
+
+  @override
   String get settingsAppUpdate => 'App update';
 
   @override

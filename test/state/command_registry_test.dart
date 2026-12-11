@@ -444,6 +444,33 @@ void main() {
     );
   });
 
+  test('app.settings.set toggles the control server flag', () async {
+    final CommandRegistrySource registry = CommandRegistrySource(container);
+    expect(container.read(settingsProvider).controlServerEnabled, isFalse);
+
+    final Map<String, Object?> result = await registry.dispatch(
+      'app.settings.set',
+      <String, Object?>{'controlServerEnabled': true},
+    ) as Map<String, Object?>;
+    expect(result['controlServerEnabled'], isTrue);
+    expect(container.read(settingsProvider).controlServerEnabled, isTrue);
+
+    final Map<String, Object?> read = await registry.dispatch(
+      'app.settings',
+      const <String, Object?>{},
+    ) as Map<String, Object?>;
+    expect(read['controlServerEnabled'], isTrue);
+    // The token is a secret: it must never be reported by a command.
+    expect(read.containsKey('controlServerToken'), isFalse);
+
+    await expectLater(
+      registry.dispatch('app.settings.set', <String, Object?>{
+        'controlServerEnabled': 'yes',
+      }),
+      throwsA(isA<CommandException>()),
+    );
+  });
+
   test('nav.overview toggles the route overview', () async {
     final CommandRegistrySource registry = CommandRegistrySource(container);
     final List<Object?> results = await registry.dispatch(

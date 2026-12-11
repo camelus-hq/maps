@@ -116,6 +116,8 @@ class AppSettings {
     this.pinnedCategoryIds = defaultPinnedCategoryIds,
     this.pushTransport = PushTransport.firebase,
     this.recentTripsLimit = defaultRecentTripsLimit,
+    this.controlServerEnabled = false,
+    this.controlServerToken = '',
   });
 
   final DistanceUnit unit;
@@ -141,6 +143,22 @@ class AppSettings {
   /// reached. One of [recentTripsLimits]; `0` disables recording entirely.
   final int recentTripsLimit;
 
+  /// Whether the localhost JSON-lines control channel / MCP server runs.
+  ///
+  /// Off by default. When on, the app binds a TCP server on `127.0.0.1` so
+  /// agents and tools can drive every command (see `docs/mcp.md`). It is only
+  /// started while this is on, so the app stays lightweight otherwise; it is
+  /// never reachable from outside the device.
+  final bool controlServerEnabled;
+
+  /// The shared secret the control surface requires when it is enabled by this
+  /// setting (a release build always does, over the LAN).
+  ///
+  /// Generated when the setting is turned on and shown in settings; passed to
+  /// the bridge with `--token` and to the MCP endpoint as a bearer token. Never
+  /// returned by the `app.settings` command or written to logs.
+  final String controlServerToken;
+
   bool get imperial => unit == DistanceUnit.imperial;
 
   /// Whether trip recording is on (a keep-limit above zero). At `0` new trips
@@ -156,6 +174,8 @@ class AppSettings {
     List<String>? pinnedCategoryIds,
     PushTransport? pushTransport,
     int? recentTripsLimit,
+    bool? controlServerEnabled,
+    String? controlServerToken,
   }) => AppSettings(
     unit: unit ?? this.unit,
     theme: theme ?? this.theme,
@@ -165,6 +185,8 @@ class AppSettings {
     pinnedCategoryIds: pinnedCategoryIds ?? this.pinnedCategoryIds,
     pushTransport: pushTransport ?? this.pushTransport,
     recentTripsLimit: recentTripsLimit ?? this.recentTripsLimit,
+    controlServerEnabled: controlServerEnabled ?? this.controlServerEnabled,
+    controlServerToken: controlServerToken ?? this.controlServerToken,
   );
 
   @override
@@ -177,6 +199,8 @@ class AppSettings {
       other.searchBackend == searchBackend &&
       other.pushTransport == pushTransport &&
       other.recentTripsLimit == recentTripsLimit &&
+      other.controlServerEnabled == controlServerEnabled &&
+      other.controlServerToken == controlServerToken &&
       _sameList(other.pinnedCategoryIds, pinnedCategoryIds);
 
   @override
@@ -188,6 +212,8 @@ class AppSettings {
     searchBackend,
     pushTransport,
     recentTripsLimit,
+    controlServerEnabled,
+    controlServerToken,
     Object.hashAll(pinnedCategoryIds),
   );
 }

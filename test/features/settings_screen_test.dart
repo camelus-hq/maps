@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,7 @@ import 'package:openmaps/domain/entities/push.dart';
 import 'package:openmaps/features/design/play.dart';
 import 'package:openmaps/features/settings/screens/settings_screen.dart';
 import 'package:openmaps/l10n/l10n.dart';
+import 'package:openmaps/state/control_status.dart';
 import 'package:openmaps/state/ports.dart';
 import 'package:openmaps/state/settings.dart';
 import 'package:openmaps/state/update.dart';
@@ -120,6 +122,76 @@ void main() {
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).showOsmTags, isTrue);
+  });
+
+  testWidgets('the control server setting toggles and explains connecting', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        localNetworkAddressProvider.overrideWith(
+          (Ref ref) async => '192.168.1.42',
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(container.read(settingsProvider).controlServerEnabled, isFalse);
+
+    final Finder toggle = find.text('Control server (MCP)');
+    await tester.scrollUntilVisible(toggle, 200);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(container.read(settingsProvider).controlServerEnabled, isTrue);
+    // Enabling mints the shared token.
+    expect(container.read(settingsProvider).controlServerToken, isNotEmpty);
+
+    final Finder connect = find.text('Connection details');
+    await tester.scrollUntilVisible(connect, 200);
+    await tester.pumpAndSettle();
+    await tester.tap(connect);
+    await tester.pumpAndSettle();
+
+    // The sheet shows the device address and the connection steps.
+    expect(find.text('Device address'), findsOneWidget);
+    expect(find.text('192.168.1.42'), findsWidgets);
+    expect(find.text('MCP endpoint'), findsOneWidget);
+    expect(
+      find.textContaining('adb forward tcp:7981 tcp:7981'),
+      findsOneWidget,
+    );
+
+    // The copy button puts the MCP client config on the clipboard.
+    final List<MethodCall> clipboard = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (
+          MethodCall call,
+        ) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboard.add(call);
+          }
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    await tester.tap(find.text('Copy').first);
+    await tester.pumpAndSettle();
+
+    expect(clipboard, isNotEmpty);
+    final Map<Object?, Object?> data =
+        clipboard.single.arguments as Map<Object?, Object?>;
+    expect(data['text'], contains('http://192.168.1.42:7982/mcp'));
   });
 
   testWidgets('the search provider setting switches to OpenStreetMap', (

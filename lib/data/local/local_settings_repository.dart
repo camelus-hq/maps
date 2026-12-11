@@ -43,6 +43,9 @@ class LocalSettingsRepository implements SettingsRepository {
   static const String _pushTransportKey = 'settings.pushTransport';
   static const String _recentTripsLimitKey = 'settings.recentTripsLimit';
   static const String _languageKey = 'settings.language';
+  static const String _controlServerEnabledKey =
+      'settings.controlServerEnabled';
+  static const String _controlServerTokenKey = 'settings.controlServerToken';
   static const String _migratedFromPrefsKey = 'settings.migratedFromPrefs';
 
   Future<SharedPreferences>? _prefs;
@@ -86,6 +89,10 @@ class LocalSettingsRepository implements SettingsRepository {
       recentTripsLimit: sanitizeRecentTripsLimit(
         await database.readInt(_recentTripsLimitKey),
       ),
+      controlServerEnabled:
+          await database.readBool(_controlServerEnabledKey) ?? false,
+      controlServerToken:
+          await database.readString(_controlServerTokenKey) ?? '',
     );
   }
 
@@ -130,6 +137,14 @@ class LocalSettingsRepository implements SettingsRepository {
       sanitizeRecentTripsLimit(settings.recentTripsLimit),
     );
     await database.writeString(_languageKey, settings.language.name);
+    await database.writeBool(
+      _controlServerEnabledKey,
+      settings.controlServerEnabled,
+    );
+    await database.writeString(
+      _controlServerTokenKey,
+      settings.controlServerToken,
+    );
     final SharedPreferences prefs = await _instance();
     await prefs.setString(_themeKey, settings.theme.name);
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -81,5 +82,55 @@ void main() {
     final Map<String, Object?> error =
         response['error'] as Map<String, Object?>;
     expect(error['code'], 'bad_request');
+  });
+
+  test('requires the configured token', () async {
+    final ProviderContainer authedContainer = ProviderContainer();
+    addTearDown(authedContainer.dispose);
+    final ControlServer authed = ControlServer(
+      registry: authedContainer.read(commandRegistryProvider),
+      port: 0,
+      requiredToken: 'sekret',
+    );
+    await authed.start();
+    addTearDown(authed.stop);
+
+    final Socket client = await Socket.connect(
+      InternetAddress.loopbackIPv4,
+      authed.boundPort ?? (throw StateError('no bound port')),
+    );
+    addTearDown(client.destroy);
+    final StreamIterator<String> lines = StreamIterator<String>(
+      client
+          .cast<List<int>>()
+          .transform(utf8.decoder)
+          .transform(const LineSplitter()),
+    );
+
+    Future<Map<String, Object?>> roundTrip(Map<String, Object?> request) async {
+      client.writeln(jsonEncode(request));
+      await lines.moveNext();
+      return jsonDecode(lines.current) as Map<String, Object?>;
+    }
+
+    final Map<String, Object?> missing = await roundTrip(<String, Object?>{
+      'id': 1,
+      'method': 'app.ready',
+    });
+    expect((missing['error'] as Map<String, Object?>)['code'], 'unauthorized');
+
+    final Map<String, Object?> wrong = await roundTrip(<String, Object?>{
+      'id': 2,
+      'method': 'app.ready',
+      'token': 'nope',
+    });
+    expect((wrong['error'] as Map<String, Object?>)['code'], 'unauthorized');
+
+    final Map<String, Object?> allowed = await roundTrip(<String, Object?>{
+      'id': 3,
+      'method': 'app.ready',
+      'token': 'sekret',
+    });
+    expect(allowed['result'], isTrue);
   });
 }

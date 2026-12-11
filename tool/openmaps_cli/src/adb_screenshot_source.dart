@@ -1,14 +1,9 @@
 import 'dart:io';
 
-/// Captures a PNG of the running app for `openmaps_screenshot`.
-abstract interface class ScreenshotSource {
-  /// Raw PNG bytes, or `null` when this source cannot capture (caller falls
-  /// back to the control channel's `ui.screenshot`).
-  Future<List<int>?> capture();
-}
+import 'package:openmaps/control/mcp/screenshot_source.dart';
 
 /// Captures the emulator/device screen with adb, which (unlike the in-app
-/// `ui.screenshot`) includes the Mapbox platform view.
+/// `ui.screenshot`) includes the Mapbox platform view when run over USB.
 class AdbScreenshotSource implements ScreenshotSource {
   AdbScreenshotSource({this.serial});
 
@@ -33,13 +28,4 @@ class AdbScreenshotSource implements ScreenshotSource {
       return null;
     }
   }
-}
-
-/// A source that never captures — used when only the app-window screenshot is
-/// available, or in tests.
-class NoScreenshotSource implements ScreenshotSource {
-  const NoScreenshotSource();
-
-  @override
-  Future<List<int>?> capture() async => null;
 }

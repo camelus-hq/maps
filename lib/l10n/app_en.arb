@@ -339,6 +339,34 @@
   "settingsDeveloper": "Developer",
   "settingsShowOsmTags": "Show all OpenStreetMap tags",
   "settingsShowOsmTagsSubtitle": "List every raw OSM tag on the place details sheet",
+  "settingsControlServer": "Control server (MCP)",
+  "settingsControlServerSubtitle": "Let agents and tools drive the app over your network",
+  "settingsControlServerConnect": "Connection details",
+  "settingsControlServerConnectSubtitle": "Address, token and how to connect",
+  "settingsControlServerHelpTitle": "Control server",
+  "settingsControlServerHelpIntro": "When on, the app serves two things on ports {port} and {mcpPort}: a JSON-lines control channel (used by the bridge) and an MCP-over-HTTP endpoint. A release build is reachable on your local network; a development build only on this device via ADB.",
+  "settingsControlServerHelpWarning": "Anyone who can reach these ports can drive the whole app and read its data. Only enable it on a trusted network, and turn it off when you are done.",
+  "settingsControlServerHelpDeviceAddress": "Device address",
+  "settingsControlServerHelpNoNetwork": "Not connected to a network",
+  "settingsControlServerHelpMcpEndpoint": "MCP endpoint",
+  "settingsControlServerHelpControlPort": "Control port",
+  "settingsControlServerHelpToken": "Token",
+  "settingsControlServerHelpTokenDev": "Not required in development builds",
+  "settingsControlServerHelpMcpClient": "Add to your MCP client (HTTP)",
+  "settingsControlServerHelpBridge": "Or run the bridge over the network",
+  "settingsControlServerHelpAdb": "Development build (ADB port forward)",
+  "settingsControlServerCopy": "Copy",
+  "settingsControlServerCopied": "Copied to clipboard",
+  "@settingsControlServerHelpIntro": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      },
+      "mcpPort": {
+        "type": "int"
+      }
+    }
+  },
   "settingsAppUpdate": "App update",
   "settingsVersionCode": "Version code {code}",
   "settingsVersionName": "{version} ({code})",

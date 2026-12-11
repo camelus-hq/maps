@@ -44,7 +44,7 @@ def tool(name, arguments=None):
 
 
 def exec_command(method, params=None):
-    result = tool("openmaps_execute",
+    result = tool("camelusmaps_execute",
                   {"method": method, **({"params": params} if params else {})})
     assert result.get("isError") is False, f"{method} failed: {result}"
     return json.loads(result["content"][0]["text"])
@@ -58,13 +58,13 @@ def check(label, condition):
 
 def main():
     info = rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {}})
-    check("initialize", info["result"]["serverInfo"]["name"] == "openmaps-cli")
+    check("initialize", info["result"]["serverInfo"]["name"] == "camelusmaps")
 
-    state = json.loads(tool("openmaps_state")["content"][0]["text"])
+    state = json.loads(tool("camelusmaps_state")["content"][0]["text"])
     check("state is debug/profile with a Mapbox token",
           state["buildMode"] in ("debug", "profile") and state["config"]["hasMapboxToken"])
 
-    commands = json.loads(tool("openmaps_list_commands")["content"][0]["text"])
+    commands = json.loads(tool("camelusmaps_list_commands")["content"][0]["text"])
     ids = {c["id"] for c in commands}
     check("registry exposes route/nav/ui commands",
           {"search.query", "place.select", "route.plan", "nav.start", "ui.tap"} <= ids)
@@ -86,7 +86,7 @@ def main():
     nav = exec_command("nav.start", {"live": True})
     check("nav.start begins guidance", nav["status"] == "navigating")
 
-    screenshot = tool("openmaps_screenshot")
+    screenshot = tool("camelusmaps_screenshot")
     block = screenshot["content"][0]
     check("screenshot is an image", block["type"] == "image" and block["mimeType"] == "image/png")
 

@@ -106,6 +106,21 @@ void main() {
     expect((await repository().load()).searchBackend, SearchBackend.camelus);
   });
 
+  test('the control server toggle round-trips and defaults to off', () async {
+    expect((await repository().load()).controlServerEnabled, isFalse);
+
+    final InMemoryAppDatabase database = InMemoryAppDatabase();
+    await repository(database).save(
+      const AppSettings(
+        controlServerEnabled: true,
+        controlServerToken: 'tok123',
+      ),
+    );
+    final AppSettings loaded = await repository(database).load();
+    expect(loaded.controlServerEnabled, isTrue);
+    expect(loaded.controlServerToken, 'tok123');
+  });
+
   test('the language round-trips for every value', () async {
     final InMemoryAppDatabase database = InMemoryAppDatabase();
     for (final AppLanguage language in AppLanguage.values) {

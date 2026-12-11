@@ -39,6 +39,8 @@
 	<string>Maps uses the camera to scan QR codes when adding friends and signing in.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Maps attaches a photo you pick to a place review.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>When you turn on the Control server, Maps listens on your local network so an agent on the same network can drive it. Nothing is sent anywhere else.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

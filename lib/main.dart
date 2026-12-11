@@ -29,15 +29,19 @@ import 'app/di.dart';
 import 'app/push_bootstrap.dart';
 import 'control/control_args.dart';
 import 'control/control_server.dart';
+import 'control/mcp/screenshot_source.dart';
 import 'core/config/app_config.dart';
 import 'data/location/geolocator_location_service.dart';
 import 'data/nostr/nostr_bootstrap.dart';
+import 'domain/entities/app_settings.dart';
 import 'domain/entities/camera.dart';
 import 'domain/ports/app_database.dart';
 import 'domain/ports/location_service.dart';
 import 'state/commands/commands_provider.dart';
 import 'state/map_startup.dart';
 import 'state/ports.dart';
+import 'state/screenshot.dart';
+import 'state/settings.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -101,22 +105,45 @@ Future<void> main(List<String> args) async {
   // registration itself is driven by `pushStatusProvider`.
   installPushBackgroundHandler(config);
 
-  // The control channel is debug/profile only and localhost-bound; it must
-  // never exist in a release build (AGENTS.md §Driving the app).
-  final int? controlPort = ControlArgs.parse(args).port;
-  if (controlPort != null && !kReleaseMode) {
-    final ControlServer server = ControlServer(
-      registry: container.read(commandRegistryProvider),
-      port: controlPort,
-    );
+  // The control channel (JSON lines + the MCP bridge) is opt-in. The "Control
+  // server" setting turns it on in any build — including a release — and
+  // `--control <port>` is a debug/profile-only override for development runs.
+  // It is off by default and only started while enabled, so the app binds no
+  // socket and stays lightweight otherwise. A release build listens on every
+  // interface (0.0.0.0) so an agents host on the LAN can reach the phone; a
+  // debug/profile build stays on loopback (see `docs/mcp.md`).
+  final ControlArgs controlArgs = ControlArgs.parse(args);
+  final int controlPort = controlArgs.port ?? defaultControlPort;
+  final bool flagForcesControl = !kReleaseMode && controlArgs.port != null;
+  // The in-app MCP endpoint's screenshot uses the app capture (which composites
+  // the live map), so a remote agent gets a real image without adb.
+  final ScreenshotSource controlScreenshot = CallbackScreenshotSource(
+    () => container.read(screenshotCaptureProvider)(),
+  );
+  final ControlChannel controlChannel = ControlChannel(
+    registry: container.read(commandRegistryProvider),
+    port: controlPort,
+    address: controlBindAddress(productBuild: kReleaseMode),
+    screenshot: controlScreenshot,
+  );
+  container.listen<AppSettings>(settingsProvider, (
+    AppSettings? previous,
+    AppSettings next,
+  ) {
+    final bool enabled = flagForcesControl || next.controlServerEnabled;
+    // A release build always requires the token (it is reachable on the LAN); a
+    // debug/profile run enabled by the `--control` flag stays token-free.
+    final String token = kReleaseMode ? next.controlServerToken : '';
     unawaited(
-      server.start().catchError((Object error) {
+      controlChannel.setEnabled(enabled, token: token).catchError((
+        Object error,
+      ) {
         debugPrint(
           'Control channel failed to start on port $controlPort: $error',
         );
       }),
     );
-  }
+  }, fireImmediately: true);
 
   runApp(
     UncontrolledProviderScope(container: container, child: const OpenMapsApp()),

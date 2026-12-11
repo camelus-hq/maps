@@ -218,7 +218,7 @@ List<Command> buildCommands(Ref ref) {
       id: 'app.settings',
       description:
           'Return app settings (distance unit, theme, language, search '
-          'provider, developer options).',
+          'provider, developer options, control server).',
       handler: (CommandRequest request) async {
         final AppSettings settings = ref.read(settingsProvider);
         return <String, Object?>{
@@ -229,6 +229,7 @@ List<Command> buildCommands(Ref ref) {
           'searchBackend': settings.searchBackend.name,
           'pinnedCategories': settings.pinnedCategoryIds,
           'recentTripsLimit': settings.recentTripsLimit,
+          'controlServerEnabled': settings.controlServerEnabled,
         };
       },
     ),
@@ -238,8 +239,9 @@ List<Command> buildCommands(Ref ref) {
           'Update app settings (params: {unit?: metric|imperial, theme?: '
           'system|light|dark, language?: system|english|german|polish, '
           'showOsmTags?: bool, searchBackend?: '
-          'mapbox|openstreetmap|camelus, recentTripsLimit?: 0|10|20|50} — 0 '
-          'turns trip recording off).',
+          'mapbox|openstreetmap|camelus, recentTripsLimit?: 0|10|20|50, '
+          'controlServerEnabled?: bool} — 0 turns trip recording off, '
+          'controlServerEnabled starts/stops the localhost control server).',
       handler: (CommandRequest request) async {
         final Object? rawUnit = request.params['unit'];
         if (rawUnit != null) {
@@ -333,6 +335,18 @@ List<Command> buildCommands(Ref ref) {
           }
           await ref.read(settingsProvider.notifier).setRecentTripsLimit(limit);
         }
+        final Object? rawControlServer = request.params['controlServerEnabled'];
+        if (rawControlServer != null) {
+          if (rawControlServer is! bool) {
+            throw const CommandException(
+              'bad_params',
+              '"controlServerEnabled" must be a boolean',
+            );
+          }
+          await ref
+              .read(settingsProvider.notifier)
+              .setControlServerEnabled(rawControlServer);
+        }
         final AppSettings settings = ref.read(settingsProvider);
         return <String, Object?>{
           'unit': settings.unit.name,
@@ -342,6 +356,7 @@ List<Command> buildCommands(Ref ref) {
           'searchBackend': settings.searchBackend.name,
           'pinnedCategories': settings.pinnedCategoryIds,
           'recentTripsLimit': settings.recentTripsLimit,
+          'controlServerEnabled': settings.controlServerEnabled,
         };
       },
     ),
