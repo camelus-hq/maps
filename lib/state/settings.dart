@@ -4,6 +4,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/utils/control_token.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/entities/place_category.dart';
 import '../domain/entities/push.dart';
@@ -21,9 +22,13 @@ class SettingsController extends Notifier<AppSettings> {
   }
 
   Future<void> _load() async {
-    final AppSettings loaded = await ref
-        .read(settingsRepositoryProvider)
-        .load();
+    AppSettings loaded = await ref.read(settingsRepositoryProvider).load();
+    // An install that enabled the server before tokens existed gets one lazily,
+    // so the release-build server is never exposed without a token.
+    if (loaded.controlServerEnabled && loaded.controlServerToken.isEmpty) {
+      loaded = loaded.copyWith(controlServerToken: generateControlToken());
+      await ref.read(settingsRepositoryProvider).save(loaded);
+    }
     // A change made before the initial load resolved wins (never clobber it).
     if (!_modified) {
       state = loaded;
@@ -109,6 +114,27 @@ class SettingsController extends Notifier<AppSettings> {
       return;
     }
     await setRecentTripsLimit(defaultRecentTripsLimit);
+  }
+
+  /// Enables or disables the localhost control channel / MCP server. Applied by
+  /// the bootstrap listener (`lib/main.dart`), which starts or stops the servers
+  /// as this changes; the app stays lightweight while it is off.
+  ///
+  /// Enabling generates the shared token once (kept across restarts), so the
+  /// release-build server can require it.
+  Future<void> setControlServerEnabled(bool enabled) async {
+    if (state.controlServerEnabled == enabled) {
+      return;
+    }
+    _modified = true;
+    final String token = enabled && state.controlServerToken.isEmpty
+        ? generateControlToken()
+        : state.controlServerToken;
+    state = state.copyWith(
+      controlServerEnabled: enabled,
+      controlServerToken: token,
+    );
+    await ref.read(settingsRepositoryProvider).save(state);
   }
 
   /// Pins the category with [id] (idempotent). Returns `false` when the pin

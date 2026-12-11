@@ -2,20 +2,57 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../core/utils/control_token.dart';
 import '../state/commands/command.dart';
 import '../state/commands/command_registry.dart';
+import 'mcp/mcp_server.dart';
+import 'mcp/screenshot_source.dart';
+import 'mcp_http_server.dart';
+import 'registry_control_client.dart';
+
+/// The port the control channel binds when the setting enables it (and no
+/// `--control <port>` override is given).
+const int defaultControlPort = 7981;
+
+/// The port the in-app MCP-over-HTTP endpoint binds.
+const int defaultMcpPort = 7982;
+
+/// The interface the control channel binds, by build mode.
+///
+/// A **production** build listens on every interface ([InternetAddress.anyIPv4],
+/// `0.0.0.0`) so an agents host elsewhere on the local network can connect to
+/// the phone. A debug/profile build keeps the old behaviour and stays on
+/// loopback — the `--control <port>` development flow is reached through
+/// `adb forward`, so there is no reason to expose it.
+InternetAddress controlBindAddress({required bool productBuild}) =>
+    productBuild ? InternetAddress.anyIPv4 : InternetAddress.loopbackIPv4;
 
 /// JSON-lines control channel: one JSON object per line,
 /// `{"id":1,"method":"…","params":{…}}` → `{"id":1,"result":…}` or
 /// `{"id":1,"error":{…}}`.
 ///
-/// Debug/profile only, bound to localhost (never release). Errors never crash
-/// the connection: hostile input yields an `error` object.
+/// Only started while the user's "Control server" setting is on (or a
+/// debug/profile `--control` run). It binds [address] (loopback in development,
+/// every interface in a release build — see [controlBindAddress]) and is never
+/// started while the feature is off, so the app stays lightweight. When
+/// [requiredToken] is set, every request must carry a matching top-level `token`
+/// field. Errors never crash the connection: hostile input yields an `error`.
 class ControlServer {
-  ControlServer({required this.registry, required this.port});
+  ControlServer({
+    required this.registry,
+    required this.port,
+    InternetAddress? address,
+    this.requiredToken,
+  }) : address = address ?? InternetAddress.loopbackIPv4;
 
   final CommandRegistry registry;
   final int port;
+
+  /// The local interface to bind (see [controlBindAddress]).
+  final InternetAddress address;
+
+  /// When non-null/non-empty, requests must carry this token (release builds).
+  final String? requiredToken;
 
   ServerSocket? _server;
   final List<Socket> _clients = <Socket>[];
@@ -24,10 +61,7 @@ class ControlServer {
   int? get boundPort => _server?.port;
 
   Future<void> start() async {
-    final ServerSocket server = await ServerSocket.bind(
-      InternetAddress.loopbackIPv4,
-      port,
-    );
+    final ServerSocket server = await ServerSocket.bind(address, port);
     _server = server;
     server.listen(_handleClient);
   }
@@ -70,6 +104,16 @@ class ControlServer {
         );
       }
       id = decoded['id'];
+      final String? token = requiredToken;
+      if (token != null && token.isNotEmpty) {
+        final Object? presented = decoded['token'];
+        if (presented is! String || !constantTimeEquals(presented, token)) {
+          throw const CommandException(
+            'unauthorized',
+            'Missing or invalid token',
+          );
+        }
+      }
       final Object? method = decoded['method'];
       if (method is! String || method.isEmpty) {
         throw const CommandException('bad_request', 'Missing "method"');
@@ -112,6 +156,98 @@ class ControlServer {
       socket.writeln(jsonEncode(payload));
     } catch (_) {
       socket.destroy();
+    }
+  }
+}
+
+/// Owns the lifecycle of the control surface: the JSON-lines [ControlServer]
+/// **and** the in-app MCP-over-HTTP endpoint ([McpHttpServer]). Both start only
+/// while the control feature is enabled and stop when it is turned off, so the
+/// app binds no socket and does no work while the feature is disabled.
+///
+/// [setEnabled] is idempotent: calling it repeatedly with the same value is a
+/// no-op, so it can be driven directly from a settings listener.
+class ControlChannel {
+  ControlChannel({
+    required this.registry,
+    required this.port,
+    this.mcpPort = defaultMcpPort,
+    InternetAddress? address,
+    ScreenshotSource? screenshot,
+    this.mcpServerName = 'camelusmaps',
+  }) : address = address ?? InternetAddress.loopbackIPv4,
+       screenshot = screenshot ?? const NoScreenshotSource();
+
+  final CommandRegistry registry;
+  final int port;
+  final int mcpPort;
+
+  /// The interface to bind (see [controlBindAddress]).
+  final InternetAddress address;
+
+  /// Feeds `camelusmaps_screenshot` in the in-app MCP endpoint.
+  final ScreenshotSource screenshot;
+
+  /// The `serverInfo.name` the in-app MCP endpoint reports.
+  final String mcpServerName;
+
+  ControlServer? _server;
+  McpHttpServer? _mcp;
+  bool _enabled = false;
+
+  /// Whether the line-protocol server is currently listening.
+  bool get isRunning => _server != null;
+
+  /// The port actually bound by the line protocol, or `null` when not running.
+  int? get boundPort => _server?.boundPort;
+
+  /// The port actually bound by the MCP endpoint, or `null` when not running.
+  int? get mcpBoundPort => _mcp?.boundPort;
+
+  /// Starts both servers when [enabled] and they are not already running, or
+  /// stops them when disabled. [token] (when non-empty) is required by both.
+  /// A bind failure propagates (the caller logs it) and leaves the channel off,
+  /// so a later call can retry.
+  Future<void> setEnabled(bool enabled, {String token = ''}) async {
+    if (enabled == _enabled) {
+      return;
+    }
+    if (enabled) {
+      final String? required = token.isEmpty ? null : token;
+      final ControlServer server = ControlServer(
+        registry: registry,
+        port: port,
+        address: address,
+        requiredToken: required,
+      );
+      await server.start();
+      final McpHttpServer mcp = McpHttpServer(
+        server: McpServer(
+          control: RegistryControlClient(registry),
+          screenshot: screenshot,
+          serverName: mcpServerName,
+        ),
+        port: mcpPort,
+        address: address,
+        requiredToken: token,
+      );
+      try {
+        await mcp.start();
+      } catch (_) {
+        await server.stop();
+        rethrow;
+      }
+      _server = server;
+      _mcp = mcp;
+      _enabled = true;
+    } else {
+      _enabled = false;
+      final ControlServer? server = _server;
+      final McpHttpServer? mcp = _mcp;
+      _server = null;
+      _mcp = null;
+      await server?.stop();
+      await mcp?.stop();
     }
   }
 }

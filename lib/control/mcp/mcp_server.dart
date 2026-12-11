@@ -15,20 +15,28 @@ class McpError implements Exception {
 /// A minimal Model Context Protocol server over JSON-RPC 2.0.
 ///
 /// [handleLine] takes one inbound message and returns the response line (or
-/// `null` for notifications). Transport (stdio, HTTP, …) lives in the caller,
-/// which keeps this unit-testable without a process or a socket.
+/// `null` for notifications). Transport (stdio in the bridge, HTTP in the app)
+/// lives in the caller, which keeps this unit-testable without a process or a
+/// socket.
 class McpServer {
-  McpServer({required this.control, ScreenshotSource? screenshot})
-    : _tools = buildTools(
-        control: control,
-        screenshot: screenshot ?? const NoScreenshotSource(),
-      );
+  McpServer({
+    required this.control,
+    ScreenshotSource? screenshot,
+    this.serverName = defaultServerName,
+  }) : _tools = buildTools(
+         control: control,
+         screenshot: screenshot ?? const NoScreenshotSource(),
+       );
 
   final ControlClient control;
   final List<Tool> _tools;
 
+  /// The `serverInfo.name` reported during `initialize`. Both the in-app
+  /// endpoint and the host bridge report `camelusmaps`.
+  final String serverName;
+
   static const String protocolVersion = '2024-11-05';
-  static const String serverName = 'openmaps-cli';
+  static const String defaultServerName = 'camelusmaps';
   static const String serverVersion = '0.1.0';
 
   /// Handles a single JSON-RPC message.

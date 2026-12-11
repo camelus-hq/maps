@@ -672,6 +672,68 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wyświetlaj każdy surowy znacznik OSM w szczegółach miejsca';
 
   @override
+  String get settingsControlServer => 'Serwer sterowania (MCP)';
+
+  @override
+  String get settingsControlServerSubtitle =>
+      'Agenci i narzędzia mogą sterować aplikacją przez Twoją sieć';
+
+  @override
+  String get settingsControlServerConnect => 'Szczegóły połączenia';
+
+  @override
+  String get settingsControlServerConnectSubtitle =>
+      'Adres, token i sposób połączenia';
+
+  @override
+  String get settingsControlServerHelpTitle => 'Serwer sterowania';
+
+  @override
+  String settingsControlServerHelpIntro(int port, int mcpPort) {
+    return 'Gdy włączony, aplikacja oferuje na portach $port i $mcpPort dwie rzeczy: kanał sterowania JSON-lines (dla mostu) oraz endpoint MCP przez HTTP. Wersja produkcyjna jest osiągalna w Twojej sieci lokalnej, a wersja programistyczna tylko na tym urządzeniu przez ADB.';
+  }
+
+  @override
+  String get settingsControlServerHelpWarning =>
+      'Każdy, kto może połączyć się z tymi portami, może sterować całą aplikacją i czytać jej dane. Włączaj serwer tylko w zaufanej sieci i wyłączaj go po zakończeniu.';
+
+  @override
+  String get settingsControlServerHelpDeviceAddress => 'Adres urządzenia';
+
+  @override
+  String get settingsControlServerHelpNoNetwork => 'Brak połączenia z siecią';
+
+  @override
+  String get settingsControlServerHelpMcpEndpoint => 'Endpoint MCP';
+
+  @override
+  String get settingsControlServerHelpControlPort => 'Port sterowania';
+
+  @override
+  String get settingsControlServerHelpToken => 'Token';
+
+  @override
+  String get settingsControlServerHelpTokenDev =>
+      'Nie jest wymagany w kompilacjach deweloperskich';
+
+  @override
+  String get settingsControlServerHelpMcpClient =>
+      'Dodaj do klienta MCP (HTTP)';
+
+  @override
+  String get settingsControlServerHelpBridge => 'Albo uruchom most przez sieć';
+
+  @override
+  String get settingsControlServerHelpAdb =>
+      'Kompilacja deweloperska (przekierowanie portu ADB)';
+
+  @override
+  String get settingsControlServerCopy => 'Kopiuj';
+
+  @override
+  String get settingsControlServerCopied => 'Skopiowano do schowka';
+
+  @override
   String get settingsAppUpdate => 'Aktualizacja aplikacji';
 
   @override

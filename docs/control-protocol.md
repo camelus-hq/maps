@@ -1,14 +1,27 @@
 # OpenMaps control protocol
 
-The debug/profile builds expose a JSON-lines control channel so agents can drive
-every action programmatically (AGENTS.md §Driving the app). This document is
-hand-maintained until M9.4 generates it from the registry.
+The app exposes a JSON-lines control channel so agents can drive every action
+programmatically (AGENTS.md §Driving the app). This document is hand-maintained
+until M9.4 generates it from the registry.
 
 ## Transport
 
-- TCP on `127.0.0.1` (localhost only), started with `--control <port>`
+- It is **off by default** and starts only while the **Control server (MCP)**
+  setting in settings is on — in any build, including a release APK. A
+  debug/profile run can also force it on with `--control <port>`
   (e.g. `flutter run --flavor direct --control 7981`; Android needs a `--flavor`).
-  **Never enabled in release builds.**
+- **Interface:** a **release** build binds `0.0.0.0` (every interface) so an
+  agents host on the same network can reach the phone directly; a
+  **debug/profile** build binds `127.0.0.1` only (the `adb forward` development
+  flow). The socket is never opened while the setting is off.
+- The port defaults to `7981`; `--control <port>` overrides it for that run.
+- **Auth:** when the setting enables it, the server requires a shared token
+  (generated in the app and shown in settings): every request carries a
+  top-level `"token"` field. The `--control` development flow does not require
+  one.
+- The app also hosts an **MCP-over-HTTP endpoint** on port `7982`
+  (`POST http://<address>:7982/mcp`, `Authorization: Bearer <token>`), so an
+  agent can talk MCP directly without the host bridge. See `docs/mcp.md`.
 - On Android, `adb` cannot set the embedding's serializable entrypoint-args
   extra, so `MainActivity` bridges a plain string extra instead:
 
@@ -137,8 +150,8 @@ sync test fails if it drifts from the registry.
 | `app.onboarding` | Get or set the onboarding-seen flag (params: {seen?}); returns it. |
 | `app.pushStatus` | Return the push registration status (params: {refresh?: bool}); "refresh" re-runs the registration sync. |
 | `app.ready` | Return true once the app is running. |
-| `app.settings` | Return app settings (distance unit, theme, language, search provider, developer options). |
-| `app.settings.set` | Update app settings (params: {unit?: metric\|imperial, theme?: system\|light\|dark, language?: system\|english\|german\|polish, showOsmTags?: bool, searchBackend?: mapbox\|openstreetmap\|camelus, recentTripsLimit?: 0\|10\|20\|50} — 0 turns trip recording off). |
+| `app.settings` | Return app settings (distance unit, theme, language, search provider, developer options, control server). |
+| `app.settings.set` | Update app settings (params: {unit?: metric\|imperial, theme?: system\|light\|dark, language?: system\|english\|german\|polish, showOsmTags?: bool, searchBackend?: mapbox\|openstreetmap\|camelus, recentTripsLimit?: 0\|10\|20\|50, controlServerEnabled?: bool} — 0 turns trip recording off, controlServerEnabled starts/stops the localhost control server). |
 | `app.state` | Dump serialisable app state. |
 | `app.tab` | Select the map-home bottom-nav tab (params: {tab: explore\|you\|contribute}). |
 | `app.update.check` | Check the update manifest for a newer release; returns the state. |

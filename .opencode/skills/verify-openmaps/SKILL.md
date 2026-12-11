@@ -98,8 +98,8 @@ python3 .opencode/skills/verify-openmaps/scripts/openmaps_ctl.py map.camera.set 
   screenshot pixel by 3 to get the logical coordinate.
 - **Real typing**: `ui.tap` the field, then `adb -s emulator-5554 shell input text "Query"`.
 - **MCP wrapper** (when the agent has MCP): `dart run tool/openmaps_cli/bin/openmaps_cli.dart mcp --connect 127.0.0.1:7981`
-  exposes `openmaps_execute`, `openmaps_list_commands`, `openmaps_state`,
-  `openmaps_screenshot` over the same channel (see `docs/mcp.md`).
+  exposes `camelusmaps_execute`, `camelusmaps_list_commands`, `camelusmaps_state`,
+  `camelusmaps_screenshot` over the same channel (see `docs/mcp.md`).
 
 ## Evidence
 

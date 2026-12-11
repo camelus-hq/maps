@@ -2,35 +2,22 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-/// A failure reported by the OpenMaps control channel.
-class ControlException implements Exception {
-  ControlException(this.code, this.message);
+import 'package:openmaps/control/mcp/control_client.dart';
 
-  final String code;
-  final String message;
-
-  @override
-  String toString() => 'ControlException($code): $message';
-}
-
-/// A client for the app's JSON-lines control channel (`lib/control/`).
-abstract interface class ControlClient {
-  /// Dispatch a command and return its serialisable result.
-  Future<Object?> call(String method, [Map<String, Object?> params]);
-
-  Future<void> close();
-}
-
-/// Talks to a running debug/profile app over TCP (`--connect host:port`,
-/// reached on the host via `adb forward tcp:7981 tcp:7981`).
+/// Talks to a running app over TCP — the app's JSON-lines control channel
+/// (`--connect host:port`, reached on the host via `adb forward tcp:7981
+/// tcp:7981`, or directly at the phone's LAN address).
 ///
 /// Requests are serialised so responses can be matched to their ids without a
-/// background reader; the connection is opened lazily and reused.
+/// background reader; the connection is opened lazily and reused. When [token]
+/// is set it is attached to every request, which the app requires for a
+/// setting-enabled (release) server.
 class BridgeControlClient implements ControlClient {
-  BridgeControlClient(this.host, this.port);
+  BridgeControlClient(this.host, this.port, {this.token = ''});
 
   final String host;
   final int port;
+  final String token;
 
   Socket? _socket;
   StreamIterator<String>? _lines;
@@ -69,6 +56,7 @@ class BridgeControlClient implements ControlClient {
           'id': id,
           'method': method,
           if (params.isNotEmpty) 'params': params,
+          if (token.isNotEmpty) 'token': token,
         };
         _socket!.writeln(jsonEncode(request));
 

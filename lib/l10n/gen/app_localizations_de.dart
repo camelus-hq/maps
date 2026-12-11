@@ -670,6 +670,70 @@ class AppLocalizationsDe extends AppLocalizations {
       'Jeden rohen OSM-Tag im Detailblatt anzeigen';
 
   @override
+  String get settingsControlServer => 'Kontrollserver (MCP)';
+
+  @override
+  String get settingsControlServerSubtitle =>
+      'Agenten und Tools können die App über dein Netzwerk steuern';
+
+  @override
+  String get settingsControlServerConnect => 'Verbindungsdetails';
+
+  @override
+  String get settingsControlServerConnectSubtitle =>
+      'Adresse, Token und Verbindungsanleitung';
+
+  @override
+  String get settingsControlServerHelpTitle => 'Kontrollserver';
+
+  @override
+  String settingsControlServerHelpIntro(int port, int mcpPort) {
+    return 'Wenn aktiviert, stellt die App auf Port $port und $mcpPort zwei Dinge bereit: einen JSON-Lines-Kontrollkanal (für die Bridge) und einen MCP-over-HTTP-Endpunkt. Ein Release-Build ist in deinem lokalen Netzwerk erreichbar; ein Entwicklungs-Build nur auf diesem Gerät über ADB.';
+  }
+
+  @override
+  String get settingsControlServerHelpWarning =>
+      'Jeder, der diese Ports erreichen kann, kann die ganze App steuern und ihre Daten lesen. Aktiviere den Server nur in einem vertrauenswürdigen Netzwerk und schalte ihn danach wieder aus.';
+
+  @override
+  String get settingsControlServerHelpDeviceAddress => 'Geräteadresse';
+
+  @override
+  String get settingsControlServerHelpNoNetwork =>
+      'Mit keinem Netzwerk verbunden';
+
+  @override
+  String get settingsControlServerHelpMcpEndpoint => 'MCP-Endpunkt';
+
+  @override
+  String get settingsControlServerHelpControlPort => 'Kontrollport';
+
+  @override
+  String get settingsControlServerHelpToken => 'Token';
+
+  @override
+  String get settingsControlServerHelpTokenDev =>
+      'In Entwicklungs-Builds nicht erforderlich';
+
+  @override
+  String get settingsControlServerHelpMcpClient =>
+      'Zum MCP-Client hinzufügen (HTTP)';
+
+  @override
+  String get settingsControlServerHelpBridge =>
+      'Oder die Bridge über das Netzwerk starten';
+
+  @override
+  String get settingsControlServerHelpAdb =>
+      'Entwicklungs-Build (ADB-Portweiterleitung)';
+
+  @override
+  String get settingsControlServerCopy => 'Kopieren';
+
+  @override
+  String get settingsControlServerCopied => 'In die Zwischenablage kopiert';
+
+  @override
   String get settingsAppUpdate => 'App-Aktualisierung';
 
   @override

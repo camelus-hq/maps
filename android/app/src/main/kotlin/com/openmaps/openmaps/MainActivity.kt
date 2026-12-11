@@ -31,8 +31,9 @@ import java.io.File
  *   adb shell am start -n app.camelus.maps/.MainActivity \
  *       --es openmaps.control.port 7981
  *
- * The channel is only started in debug/profile builds (see lib/main.dart), so
- * this extra has no effect in release.
+ * This `--control` override is only honoured in debug/profile builds, so this
+ * extra has no effect in release; a release build can still start the channel
+ * through the user's "Control server (MCP)" setting (see lib/main.dart).
  *
  * It also answers the self-updater's `openmaps/installer` channel and posts the
  * two ongoing notices — the running trip (`openmaps/navigation`) and the live

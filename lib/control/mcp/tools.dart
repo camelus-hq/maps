@@ -51,7 +51,7 @@ List<Tool> buildTools({
 }) {
   return <Tool>[
     Tool(
-      name: 'openmaps_list_commands',
+      name: 'camelusmaps_list_commands',
       description:
           'List every command the app exposes (id + description) from the live '
           'command registry.',
@@ -60,7 +60,7 @@ List<Tool> buildTools({
           _text(await control.call('session.list')),
     ),
     Tool(
-      name: 'openmaps_execute',
+      name: 'camelusmaps_execute',
       description:
           'Dispatch any app command by id — the same path a tap takes. '
           'Examples: search.query {text}, place.select {id}, route.plan {id}, '
@@ -91,7 +91,7 @@ List<Tool> buildTools({
       },
     ),
     Tool(
-      name: 'openmaps_state',
+      name: 'camelusmaps_state',
       description:
           'A snapshot of app state (ready, build mode, camera, style, traffic, '
           'config flags).',
@@ -99,7 +99,7 @@ List<Tool> buildTools({
       run: (JsonMap arguments) async => _text(await control.call('app.state')),
     ),
     Tool(
-      name: 'openmaps_screenshot',
+      name: 'camelusmaps_screenshot',
       description:
           'Capture a PNG of the running app. Returns an image (adb screencap, '
           'which includes the Mapbox platform view); falls back to the in-app '

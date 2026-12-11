@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ndk_flutter/ndk_flutter.dart';
 
+import '../../../control/control_server.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/config/legal_links.dart';
 import '../../../domain/entities/app_settings.dart';
@@ -14,6 +16,7 @@ import '../../../domain/entities/push.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/config.dart';
+import '../../../state/control_status.dart';
 import '../../../state/ports.dart';
 import '../../../state/push_notifications.dart';
 import '../../../state/settings.dart';
@@ -32,6 +35,7 @@ class SettingsScreen extends ConsumerWidget {
     final AppConfig config = ref.watch(appConfigProvider);
     final bool hasMapboxToken = config.hasMapboxToken;
     final bool hasCamelusToken = config.hasCamelusToken;
+    final String? lanIp = ref.watch(localNetworkAddressProvider).value;
     const EdgeInsets pad = EdgeInsets.symmetric(horizontal: PlaySpace.xs);
     return PlayScaffold(
       appBar: PlayAppBar(title: context.l10n.settings),
@@ -214,6 +218,36 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
+          PlayRow(
+            icon: PlayIcons.code,
+            label: context.l10n.settingsControlServer,
+            subtitle: context.l10n.settingsControlServerSubtitle,
+            subtitleMaxLines: 2,
+            showChevron: false,
+            onTap: () => unawaited(
+              ref
+                  .read(settingsProvider.notifier)
+                  .setControlServerEnabled(!settings.controlServerEnabled),
+            ),
+            trailing: PlaySwitch(
+              value: settings.controlServerEnabled,
+              semanticLabel: context.l10n.settingsControlServer,
+              onChanged: (bool value) => unawaited(
+                ref
+                    .read(settingsProvider.notifier)
+                    .setControlServerEnabled(value),
+              ),
+            ),
+          ),
+          PlayRow(
+            icon: PlayIcons.help,
+            label: context.l10n.settingsControlServerConnect,
+            subtitle: settings.controlServerEnabled && lanIp != null
+                ? lanIp
+                : context.l10n.settingsControlServerConnectSubtitle,
+            subtitleMaxLines: 2,
+            onTap: () => _showControlServerHelp(context),
+          ),
           _Section(context.l10n.settingsAppUpdate),
           const _AppUpdateTile(),
           _Section(context.l10n.settingsData),
@@ -272,6 +306,16 @@ class SettingsScreen extends ConsumerWidget {
         builder: (BuildContext context) => _AboutSheet(
           version: version.isKnown ? version.versionName : '0.1.0',
         ),
+      ),
+    );
+  }
+
+  /// Opens the connection instructions for the control server.
+  void _showControlServerHelp(BuildContext context) {
+    unawaited(
+      showPlaySheet<void>(
+        context,
+        builder: (BuildContext context) => const _ControlServerHelpSheet(),
       ),
     );
   }
@@ -613,6 +657,256 @@ class _AboutSheet extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Connection details for the control server, shown from settings.
+///
+/// Shows the phone's address and token, then the ways an agent connects: the
+/// in-app MCP HTTP endpoint, the bridge over the network, and the ADB
+/// development flow.
+class _ControlServerHelpSheet extends ConsumerWidget {
+  const _ControlServerHelpSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final PlayColors colors = PlayColors.of(context);
+    final AppLocalizations l10n = context.l10n;
+    final AppSettings settings = ref.watch(settingsProvider);
+    final String? ip = ref.watch(localNetworkAddressProvider).value;
+    final bool hasIp = ip != null && ip.isNotEmpty;
+    final String host = hasIp ? ip : '<device-ip>';
+    final bool isProduct = AppConfig.isProductBuild;
+    final String token = isProduct ? settings.controlServerToken : '';
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        PlaySpace.lg,
+        0,
+        PlaySpace.lg,
+        PlaySpace.lg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            l10n.settingsControlServerHelpTitle,
+            style: PlayType.headline.copyWith(color: colors.ink),
+          ),
+          const SizedBox(height: PlaySpace.sm),
+          Text(
+            l10n.settingsControlServerHelpIntro(
+              defaultControlPort,
+              defaultMcpPort,
+            ),
+            style: PlayType.body.copyWith(color: colors.ink),
+          ),
+          const SizedBox(height: PlaySpace.lg),
+          _HelpFact(
+            label: l10n.settingsControlServerHelpDeviceAddress,
+            value: hasIp ? ip : l10n.settingsControlServerHelpNoNetwork,
+          ),
+          _HelpFact(
+            label: l10n.settingsControlServerHelpMcpEndpoint,
+            value: 'http://$host:$defaultMcpPort/mcp',
+          ),
+          _HelpFact(
+            label: l10n.settingsControlServerHelpControlPort,
+            value: '$host:$defaultControlPort',
+          ),
+          _HelpFact(
+            label: l10n.settingsControlServerHelpToken,
+            value: token.isNotEmpty
+                ? token
+                : l10n.settingsControlServerHelpTokenDev,
+          ),
+          const SizedBox(height: PlaySpace.lg),
+          _HelpStep(
+            title: l10n.settingsControlServerHelpMcpClient,
+            command: _mcpClientConfig(host: host, token: token),
+          ),
+          const SizedBox(height: PlaySpace.md),
+          _HelpStep(
+            title: l10n.settingsControlServerHelpBridge,
+            command: _bridgeCommand(host: host, token: token),
+          ),
+          const SizedBox(height: PlaySpace.md),
+          _HelpStep(
+            title: l10n.settingsControlServerHelpAdb,
+            command:
+                'adb forward tcp:$defaultControlPort tcp:$defaultControlPort\n'
+                'dart run tool/openmaps_cli/bin/openmaps_cli.dart mcp '
+                '--connect 127.0.0.1:$defaultControlPort',
+          ),
+          const SizedBox(height: PlaySpace.lg),
+          _HelpWarning(text: l10n.settingsControlServerHelpWarning),
+        ],
+      ),
+    );
+  }
+
+  /// An MCP client entry that points at the in-app HTTP endpoint.
+  static String _mcpClientConfig({
+    required String host,
+    required String token,
+  }) {
+    final StringBuffer buffer = StringBuffer()
+      ..writeln('{')
+      ..writeln('  "mcpServers": {')
+      ..writeln('    "camelusmaps": {')
+      ..writeln(
+        '      "url": "http://$host:$defaultMcpPort/mcp"'
+        '${token.isEmpty ? '' : ','}',
+      );
+    if (token.isNotEmpty) {
+      buffer.writeln('      "headers": { "Authorization": "Bearer $token" }');
+    }
+    buffer
+      ..writeln('    }')
+      ..writeln('  }')
+      ..write('}');
+    return buffer.toString();
+  }
+
+  /// The bridge command for the line protocol over the network.
+  static String _bridgeCommand({required String host, required String token}) {
+    final StringBuffer buffer = StringBuffer()
+      ..write('dart run tool/openmaps_cli/bin/openmaps_cli.dart mcp ')
+      ..write('--connect $host:$defaultControlPort');
+    if (token.isNotEmpty) {
+      buffer.write(' --token $token');
+    }
+    return buffer.toString();
+  }
+}
+
+/// A label/value pair shown as a small monospace fact row.
+class _HelpFact extends StatelessWidget {
+  const _HelpFact({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final PlayColors colors = PlayColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: PlaySpace.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(
+            width: 110,
+            child: Text(
+              label,
+              style: PlayType.caption.copyWith(color: colors.inkMuted),
+            ),
+          ),
+          const SizedBox(width: PlaySpace.sm),
+          Expanded(
+            child: Text(
+              value,
+              style: PlayType.caption.copyWith(
+                color: colors.ink,
+                fontFamily: 'monospace',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The security warning at the bottom of the control-server sheet.
+class _HelpWarning extends StatelessWidget {
+  const _HelpWarning({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final PlayColors colors = PlayColors.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Icon(PlayIcons.error, size: 18, color: colors.inkMuted),
+        const SizedBox(width: PlaySpace.sm),
+        Expanded(
+          child: Text(
+            text,
+            style: PlayType.caption.copyWith(color: colors.inkMuted),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One numbered instruction with a copyable command block.
+class _HelpStep extends StatelessWidget {
+  const _HelpStep({required this.title, required this.command});
+
+  final String title;
+  final String command;
+
+  @override
+  Widget build(BuildContext context) {
+    final PlayColors colors = PlayColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                title,
+                style: PlayType.bodyStrong.copyWith(color: colors.ink),
+              ),
+            ),
+            PlayButton(
+              label: context.l10n.settingsControlServerCopy,
+              icon: PlayIcons.copy,
+              variant: PlayButtonVariant.ghost,
+              size: PlayButtonSize.sm,
+              onPressed: () => unawaited(_copy(context)),
+            ),
+          ],
+        ),
+        const SizedBox(height: PlaySpace.xs),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surfaceSunken,
+            borderRadius: BorderRadius.circular(PlayRadii.sm),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(PlaySpace.md),
+            child: SizedBox(
+              width: double.infinity,
+              child: Text(
+                command,
+                style: PlayType.caption.copyWith(
+                  color: colors.ink,
+                  fontFamily: 'monospace',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _copy(BuildContext context) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: command));
+      if (context.mounted) {
+        showPlayToast(context, context.l10n.settingsControlServerCopied);
+      }
+    } catch (_) {
+      // Clipboard is best-effort (unavailable in some test environments).
+    }
   }
 }
 
