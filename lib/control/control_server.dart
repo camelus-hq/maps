@@ -5,6 +5,7 @@ import 'dart:io';
 import '../core/utils/control_token.dart';
 import '../state/commands/command.dart';
 import '../state/commands/command_registry.dart';
+import 'command_error.dart';
 import 'mcp/mcp_server.dart';
 import 'mcp/screenshot_source.dart';
 import 'mcp_http_server.dart';
@@ -124,14 +125,6 @@ class ControlServer {
           : const <String, Object?>{};
       final Object? result = await registry.dispatch(method, params);
       _write(socket, <String, Object?>{'id': id, 'result': result});
-    } on CommandException catch (error) {
-      _write(socket, <String, Object?>{
-        'id': id,
-        'error': <String, Object?>{
-          'code': error.code,
-          'message': error.message,
-        },
-      });
     } on FormatException catch (_) {
       _write(socket, <String, Object?>{
         'id': id,
@@ -140,12 +133,16 @@ class ControlServer {
           'message': 'Request is not valid JSON',
         },
       });
-    } catch (_) {
+    } catch (error) {
+      // A command handler failed: report what actually happened. A typed
+      // failure keeps its message (e.g. "Place not found: node/1"), so an agent
+      // can act on it instead of guessing at a generic "Command failed".
+      final CommandFailure failure = describeCommandFailure(error);
       _write(socket, <String, Object?>{
         'id': id,
         'error': <String, Object?>{
-          'code': 'internal',
-          'message': 'Command failed',
+          'code': failure.code,
+          'message': failure.message,
         },
       });
     }

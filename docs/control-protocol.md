@@ -34,7 +34,15 @@ until M9.4 generates it from the registry.
 - Request: `{"id":1,"method":"<id>","params":{…}}`
 - Success: `{"id":1,"result":…}`
 - Failure: `{"id":1,"error":{"code":"…","message":"…"}}` — the connection is
-  never closed or crashed by bad input.
+  never closed or crashed by bad input. The `message` describes the actual
+  cause: a handler that throws a typed failure keeps its own text (e.g.
+  `{"code":"not_found","message":"Place not found: node/1 — it is not in the
+  current search results, saved places or recent places. Run search.query for
+  it first, then retry."}`), and an unexpected error reports its own
+  `toString()` rather than a constant `"Command failed"`.
+- Error codes: `bad_request` (malformed envelope/JSON), `unauthorized` (missing
+  or wrong token), `unknown_command`, `bad_params` (validation), `not_found`,
+  `offline`/`network`/`timeout`, `unsupported`, and `internal` (unclassified).
 
 From the host to an emulator app:
 

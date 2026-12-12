@@ -885,7 +885,7 @@ List<Command> buildCommands(Ref ref) {
         found ??= await ref.read(placesRepositoryProvider).placeById(id);
         final Place? place = found;
         if (place == null) {
-          throw NotFoundException('Place not found: $id');
+          throw _placeNotResolved(id);
         }
         ref.read(selectedPlaceProvider.notifier).select(place);
         // An on-map result set (a chip browse or "Show on map") keeps its other
@@ -1045,7 +1045,7 @@ List<Command> buildCommands(Ref ref) {
         }
         place ??= await ref.read(placesRepositoryProvider).placeById(id);
         if (place == null) {
-          throw NotFoundException('Place not found: $id');
+          throw _placeNotResolved(id);
         }
         await ref
             .read(routeControllerProvider.notifier)
@@ -1166,7 +1166,7 @@ List<Command> buildCommands(Ref ref) {
         }
         final Place? place = await _findPlace(ref, id);
         if (place == null) {
-          throw NotFoundException('Place not found: $id');
+          throw _placeNotResolved(id);
         }
         await ref.read(routeControllerProvider.notifier).setOrigin(place);
         final Route? selected = ref.read(routeControllerProvider).selectedRoute;
@@ -1183,7 +1183,7 @@ List<Command> buildCommands(Ref ref) {
         }
         final Place? place = await _findPlace(ref, id);
         if (place == null) {
-          throw NotFoundException('Place not found: $id');
+          throw _placeNotResolved(id);
         }
         await ref.read(routeControllerProvider.notifier).setDestination(place);
         final Route? selected = ref.read(routeControllerProvider).selectedRoute;
@@ -1200,7 +1200,7 @@ List<Command> buildCommands(Ref ref) {
         }
         final Place? place = await _findPlace(ref, id);
         if (place == null) {
-          throw NotFoundException('Place not found: $id');
+          throw _placeNotResolved(id);
         }
         await ref.read(routeControllerProvider.notifier).addStop(place);
         return true;
@@ -1320,7 +1320,7 @@ List<Command> buildCommands(Ref ref) {
         }
         final Place? place = await _findPlace(ref, id);
         if (place == null) {
-          throw NotFoundException('Place not found: $id');
+          throw _placeNotResolved(id);
         }
         await ref.read(routeControllerProvider.notifier).setStop(index, place);
         final Route? selected = ref.read(routeControllerProvider).selectedRoute;
@@ -1965,7 +1965,7 @@ List<Command> buildCommands(Ref ref) {
         }
         final Place? place = await _findPlace(ref, id);
         if (place == null) {
-          throw NotFoundException('Place not found: $id');
+          throw _placeNotResolved(id);
         }
         final bool bookmarked = request.params['bookmarked'] != false;
         await ref.read(toggleBookmarkProvider)(place, bookmarked: bookmarked);
@@ -3418,6 +3418,17 @@ Future<Place?> _findPlace(Ref ref, String id) async {
   }
   return ref.read(placesRepositoryProvider).placeById(id);
 }
+
+/// The failure a command throws when [id] does not resolve to a place.
+///
+/// A bare id is only known while it is in the active search results or in the
+/// saved/recent store — the app does not geocode an arbitrary id on demand, and
+/// a newer search replaces the result set — so the message tells the caller how
+/// to make the id resolvable rather than only that it is missing.
+NotFoundException _placeNotResolved(String id) => NotFoundException(
+  'Place not found: $id — it is not in the current search results, saved '
+  'places or recent places. Run search.query for it first, then retry.',
+);
 
 /// The place key for a `review.list` request: the selected place's key, or an
 /// explicit `id`/`placeKey` param.
