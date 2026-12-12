@@ -61,7 +61,8 @@ Preconditions:
 ## Gotchas
 
 - `place.select` needs the id in the current search results or the local store; an
-  unknown id throws and surfaces as generic `internal` / "Command failed".
+  unknown id returns `{"code":"not_found","message":"Place not found: …"}` (not a
+  generic `internal`), naming the id and pointing at `search.query`.
 - Call/Website are greyed out for a place with no phone/site (Alexanderplatz has
   none) — that is correct, not a failure.
 - `place.nearby` clears the selected place and switches to the category sheet, so

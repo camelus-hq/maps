@@ -104,6 +104,33 @@ void main() {
     expect(body, contains('true'));
   });
 
+  test('an execute failure names the reason through the in-app MCP', () async {
+    final (int status, String body) = await post(<String, Object?>{
+      'jsonrpc': '2.0',
+      'id': 10,
+      'method': 'tools/call',
+      'params': <String, Object?>{
+        'name': 'camelusmaps_execute',
+        'arguments': <String, Object?>{
+          'method': 'place.select',
+          'params': <String, Object?>{'id': 'relation/12080467'},
+        },
+      },
+    }, token: 'sekret');
+    expect(status, HttpStatus.ok);
+    final Map<String, Object?> result =
+        (jsonDecode(body) as Map<String, Object?>)['result']
+            as Map<String, Object?>;
+    expect(result['isError'], isTrue);
+    final String text =
+        ((result['content'] as List<Object?>).first
+                as Map<String, Object?>)['text']!
+            as String;
+    expect(text, contains('not_found'));
+    expect(text, contains('relation/12080467'));
+    expect(text, isNot(contains('Command failed')));
+  });
+
   test('a batch returns an array of responses', () async {
     final (int status, String body) = await post(<Object?>[
       message('initialize', 1),

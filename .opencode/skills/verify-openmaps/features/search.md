@@ -59,9 +59,9 @@ Preconditions:
 ## Gotchas
 
 - A place id is only resolvable while it is in the current search results or in the
-  local store. Selecting or planning to an id the app does not know throws
-  `NotFoundException`, which the channel reports as the generic `internal` /
-  "Command failed" — search first, then act.
+  local store. Selecting or planning to an id the app does not know returns a
+  `not_found` error whose message names the id and tells you to `search.query` it
+  first — search first, then act.
 - Results need a live provider; the default `camelus` backend talks to
   `photon.map.camelus.app`. Without a network the list stays empty and Recents is the
   only working state.

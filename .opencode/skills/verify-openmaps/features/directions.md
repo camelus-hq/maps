@@ -59,8 +59,8 @@ Preconditions:
 - `route.request {origin,destination,mode}` returns routes **without** touching the
   controller or the UI — it never opens the directions sheet, and `nav.start`
   afterwards reports `no_route`. Use `route.plan` for the user path.
-- Unknown destination ids throw `NotFoundException` → generic `internal` /
-  "Command failed"; search first.
+- An unknown destination id returns a `not_found` error that names the id and points
+  at `search.query` (no more generic `internal` / "Command failed"); search first.
 - The default mode is chosen by trip distance (walk under 2 km, cycle 2–9 km, transit
   9–20 km, drive over 20 km); do not assume `drive`.
 - `route.select` indexes the alternative list; an out-of-range index is not a route

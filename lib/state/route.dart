@@ -285,7 +285,16 @@ class RouteController extends Notifier<RouteState> {
   /// Directions pill) so the travel mode defaults to the one that suits the
   /// trip's air distance; otherwise the mode already in state is kept, so a
   /// traveller who picked walking stays on walking for the next destination.
-  Future<void> plan(Place destination, {bool suggestMode = false}) async {
+  ///
+  /// Pass [mode] to plan in an explicitly chosen travel mode; it wins over both
+  /// [suggestMode] and the mode already in state, so a caller (the control
+  /// channel's `route.plan mode: cycle`) can plan a long trip by bicycle even
+  /// though the distance would suggest driving.
+  Future<void> plan(
+    Place destination, {
+    bool suggestMode = false,
+    TravelMode? mode,
+  }) async {
     unawaited(
       ref.read(recentSearchesProvider.notifier).recordPlace(destination),
     );
@@ -298,11 +307,13 @@ class RouteController extends Notifier<RouteState> {
     final Place? known = _trackedLocationPlace();
     state = state.copyWith(
       status: RouteStatus.loading,
-      mode: suggestMode && known != null
-          ? TravelMode.suggestedForDistance(
-              known.position.distanceTo(destination.position),
-            )
-          : state.mode,
+      mode:
+          mode ??
+          (suggestMode && known != null
+              ? TravelMode.suggestedForDistance(
+                  known.position.distanceTo(destination.position),
+                )
+              : state.mode),
       origin: known,
       destination: destination,
       stops: const <Place>[],
@@ -322,11 +333,13 @@ class RouteController extends Notifier<RouteState> {
     // real start distance before requesting.
     state = state.copyWith(
       origin: origin,
-      mode: suggestMode
-          ? TravelMode.suggestedForDistance(
-              origin.position.distanceTo(destination.position),
-            )
-          : state.mode,
+      mode:
+          mode ??
+          (suggestMode
+              ? TravelMode.suggestedForDistance(
+                  origin.position.distanceTo(destination.position),
+                )
+              : state.mode),
     );
     if (state.mode.isTransit) {
       await _requestTransit();

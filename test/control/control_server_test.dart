@@ -70,6 +70,23 @@ void main() {
     expect(error['code'], 'bad_params');
   });
 
+  test(
+    'a handler failure describes why, not a generic "Command failed"',
+    () async {
+      final Map<String, Object?> response = await roundTrip(<String, Object?>{
+        'id': 3,
+        'method': 'place.select',
+        'params': <String, Object?>{'id': 'relation/12080467'},
+      });
+      final Map<String, Object?> error =
+          response['error'] as Map<String, Object?>;
+      expect(error['code'], 'not_found');
+      expect(error['message'], contains('relation/12080467'));
+      expect(error['message'], contains('search.query'));
+      expect(error['message'], isNot('Command failed'));
+    },
+  );
+
   test('malformed JSON yields a bad_request error', () async {
     socket.writeln('this is not json');
     final String line = await socket

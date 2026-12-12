@@ -34,7 +34,15 @@ until M9.4 generates it from the registry.
 - Request: `{"id":1,"method":"<id>","params":{…}}`
 - Success: `{"id":1,"result":…}`
 - Failure: `{"id":1,"error":{"code":"…","message":"…"}}` — the connection is
-  never closed or crashed by bad input.
+  never closed or crashed by bad input. The `message` describes the actual
+  cause: a handler that throws a typed failure keeps its own text (e.g.
+  `{"code":"not_found","message":"Place not found: node/1 — it is not in the
+  current search results, saved places or recent places. Run search.query for
+  it first, then retry."}`), and an unexpected error reports its own
+  `toString()` rather than a constant `"Command failed"`.
+- Error codes: `bad_request` (malformed envelope/JSON), `unauthorized` (missing
+  or wrong token), `unknown_command`, `bad_params` (validation), `not_found`,
+  `offline`/`network`/`timeout`, `unsupported`, and `internal` (unclassified).
 
 From the host to an emulator app:
 
@@ -86,8 +94,8 @@ adb forward tcp:7981 tcp:7981
 | `visits.prompt` | — | `true`/`false` — opens the "Write a review" sheet for the newest pending visit now |
 | `visits.clear` | — | `true` — forgets every pending visit and reviewed place key |
 | `route.request` | `{origin:{lat,lon}, destination:{lat,lon}, mode?}` | array of routes |
-| `route.plan` | `{id}` | the selected route |
-| `route.mode` | `{mode: drive\|walk\|cycle}` | the mode name |
+| `route.plan` | `{id, mode?}` | the selected route (with its `mode`) |
+| `route.mode` | `{mode: drive\|walk\|cycle\|transit}` | the mode name |
 | `route.select` | `{index}` | the index |
 | `route.clear` | — | `true` |
 | `route.origin` | `{id}` | the selected route |
@@ -222,10 +230,10 @@ sync test fails if it drifts from the registry.
 | `route.destination` | Set the route destination (params: {id}). |
 | `route.editEndpoint` | Open the search-style place picker for a route endpoint (params: {field: origin\|destination\|stop, index?}). A "stop" with no index picks a new stop to append; with an index it edits that stop. |
 | `route.endpoint.close` | Close the endpoint place picker. |
-| `route.mode` | Change the travel mode (params: {mode: drive\|walk\|cycle}). |
+| `route.mode` | Change the travel mode of the planned route (params: {mode: drive\|walk\|cycle\|transit}). |
 | `route.origin` | Set the route start (params: {id}). |
 | `route.pickOnMap` | Arm long-press picking (params: {field: origin\|destination\|stop, index?}). A "stop" with no index fills a new stop on the next long-press. |
-| `route.plan` | Plan a route to a place id (params: {id}). The travel mode defaults to the one that suits the trip distance (walk under 2 km, cycle 2–9 km, transit 9–20 km, drive over 20 km). |
+| `route.plan` | Plan a route to a place id (params: {id, mode?}). Pass mode to plan in that travel mode (drive\|walk\|cycle\|transit); omit it and the mode defaults to the one that suits the trip distance (walk under 2 km, cycle 2–9 km, transit 9–20 km, drive over 20 km). |
 | `route.removeStop` | Remove a route stop by index (params: {index}). |
 | `route.request` | Request a street route (params: {origin:{lat,lon}, destination:{lat,lon}, mode?: drive\|walk\|cycle}). For public transport use `transit.plan`. |
 | `route.select` | Select a route alternative by index (params: {index}). |
