@@ -11,6 +11,7 @@ import 'package:openmaps/domain/entities/lat_lon.dart';
 import 'package:openmaps/domain/entities/lat_lon_bounds.dart';
 import 'package:openmaps/domain/entities/marker.dart';
 import 'package:openmaps/domain/entities/place.dart';
+import 'package:openmaps/domain/entities/travel_mode.dart';
 import 'package:openmaps/domain/ports/search_service.dart';
 import 'package:openmaps/state/commands/command.dart';
 import 'package:openmaps/state/commands/commands_provider.dart';
@@ -763,6 +764,57 @@ void main() {
     expect(
       await registry.dispatch('route.mode', <String, Object?>{'mode': 'walk'}),
       'walk',
+    );
+  });
+
+  test('route.plan accepts an explicit travel mode', () async {
+    final CommandRegistrySource registry = CommandRegistrySource(container);
+    final List<Object?> results = await registry.dispatch(
+      'search.query',
+      <String, Object?>{'text': 'coffee'},
+    ) as List<Object?>;
+    final Map<String, Object?> first = results.first as Map<String, Object?>;
+
+    // Distance suggestion would pick drive/walk for a short hop; the explicit
+    // mode must win so an agent can ask for a bicycle route over a long one.
+    final Map<String, Object?> route = await registry.dispatch(
+      'route.plan',
+      <String, Object?>{'id': first['id'], 'mode': 'cycle'},
+    ) as Map<String, Object?>;
+    expect(route['mode'], 'cycle');
+    expect(container.read(routeControllerProvider).mode, TravelMode.cycle);
+  });
+
+  test('route.plan rejects an unknown travel mode', () async {
+    final CommandRegistrySource registry = CommandRegistrySource(container);
+    final List<Object?> results = await registry.dispatch(
+      'search.query',
+      <String, Object?>{'text': 'coffee'},
+    ) as List<Object?>;
+    final Map<String, Object?> first = results.first as Map<String, Object?>;
+
+    await expectLater(
+      registry.dispatch('route.plan', <String, Object?>{
+        'id': first['id'],
+        'mode': 'bike-lane',
+      }),
+      throwsA(isA<CommandException>()),
+    );
+  });
+
+  test('route.mode requires a known mode', () async {
+    final CommandRegistrySource registry = CommandRegistrySource(container);
+    await expectLater(
+      registry.dispatch('route.mode', const <String, Object?>{}),
+      throwsA(isA<CommandException>()),
+    );
+    await expectLater(
+      registry.dispatch('route.mode', <String, Object?>{'mode': 'cycling'}),
+      completion('cycle'),
+    );
+    await expectLater(
+      registry.dispatch('route.mode', <String, Object?>{'mode': 'nope'}),
+      throwsA(isA<CommandException>()),
     );
   });
 

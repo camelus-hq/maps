@@ -1000,7 +1000,10 @@ List<Command> buildCommands(Ref ref) {
             'origin and destination {lat,lon} are required',
           );
         }
-        final TravelMode mode = _travelMode(request.params['mode']);
+        final Object? rawMode = request.params['mode'];
+        final TravelMode mode = rawMode == null
+            ? TravelMode.drive
+            : _travelMode(rawMode);
         if (mode.isTransit) {
           throw const CommandException(
             'bad_params',
@@ -1021,20 +1024,25 @@ List<Command> buildCommands(Ref ref) {
           throw result.errorOrNull ?? const UnknownException('Routing failed');
         }
         final List<Route> routes = result.valueOrNull ?? const <Route>[];
-        return routes.map(_routeJson).toList(growable: false);
+        return routes
+            .map((Route route) => _routeJson(route, mode: mode))
+            .toList(growable: false);
       },
     ),
     Command(
       id: 'route.plan',
       description:
-          'Plan a route to a place id (params: {id}). The travel mode defaults '
-          'to the one that suits the trip distance (walk under 2 km, cycle '
-          '2–9 km, transit 9–20 km, drive over 20 km).',
+          'Plan a route to a place id (params: {id, mode?}). Pass mode to plan '
+          'in that travel mode (drive|walk|cycle|transit); omit it and the mode '
+          'defaults to the one that suits the trip distance (walk under 2 km, '
+          'cycle 2–9 km, transit 9–20 km, drive over 20 km).',
       handler: (CommandRequest request) async {
         final Object? id = request.params['id'];
         if (id is! String || id.isEmpty) {
           throw const CommandException('bad_params', '"id" is required');
         }
+        final Object? rawMode = request.params['mode'];
+        final TravelMode? mode = rawMode == null ? null : _travelMode(rawMode);
         Place? place;
         for (final Place candidate
             in ref.read(searchControllerProvider).results) {
@@ -1049,16 +1057,26 @@ List<Command> buildCommands(Ref ref) {
         }
         await ref
             .read(routeControllerProvider.notifier)
-            .plan(place, suggestMode: true);
-        final Route? selected = ref.read(routeControllerProvider).selectedRoute;
-        return selected == null ? null : _routeJson(selected);
+            .plan(place, suggestMode: mode == null, mode: mode);
+        final RouteState state = ref.read(routeControllerProvider);
+        final Route? selected = state.selectedRoute;
+        return selected == null ? null : _routeJson(selected, mode: state.mode);
       },
     ),
     Command(
       id: 'route.mode',
-      description: 'Change the travel mode (params: {mode: drive|walk|cycle}).',
+      description:
+          'Change the travel mode of the planned route (params: '
+          '{mode: drive|walk|cycle|transit}).',
       handler: (CommandRequest request) async {
-        final TravelMode mode = _travelMode(request.params['mode']);
+        final Object? rawMode = request.params['mode'];
+        if (rawMode == null) {
+          throw const CommandException(
+            'bad_params',
+            '"mode" is required (drive|walk|cycle|transit)',
+          );
+        }
+        final TravelMode mode = _travelMode(rawMode);
         await ref.read(routeControllerProvider.notifier).setMode(mode);
         return mode.name;
       },
@@ -1170,7 +1188,12 @@ List<Command> buildCommands(Ref ref) {
         }
         await ref.read(routeControllerProvider.notifier).setOrigin(place);
         final Route? selected = ref.read(routeControllerProvider).selectedRoute;
-        return selected == null ? null : _routeJson(selected);
+        return selected == null
+            ? null
+            : _routeJson(
+                selected,
+                mode: ref.read(routeControllerProvider).mode,
+              );
       },
     ),
     Command(
@@ -1187,7 +1210,12 @@ List<Command> buildCommands(Ref ref) {
         }
         await ref.read(routeControllerProvider.notifier).setDestination(place);
         final Route? selected = ref.read(routeControllerProvider).selectedRoute;
-        return selected == null ? null : _routeJson(selected);
+        return selected == null
+            ? null
+            : _routeJson(
+                selected,
+                mode: ref.read(routeControllerProvider).mode,
+              );
       },
     ),
     Command(
@@ -1297,7 +1325,12 @@ List<Command> buildCommands(Ref ref) {
             .read(routeControllerProvider.notifier)
             .useCurrentLocationFor(target);
         final Route? selected = ref.read(routeControllerProvider).selectedRoute;
-        return selected == null ? null : _routeJson(selected);
+        return selected == null
+            ? null
+            : _routeJson(
+                selected,
+                mode: ref.read(routeControllerProvider).mode,
+              );
       },
     ),
     Command(
@@ -1324,7 +1357,12 @@ List<Command> buildCommands(Ref ref) {
         }
         await ref.read(routeControllerProvider.notifier).setStop(index, place);
         final Route? selected = ref.read(routeControllerProvider).selectedRoute;
-        return selected == null ? null : _routeJson(selected);
+        return selected == null
+            ? null
+            : _routeJson(
+                selected,
+                mode: ref.read(routeControllerProvider).mode,
+              );
       },
     ),
     Command(
@@ -1773,7 +1811,14 @@ List<Command> buildCommands(Ref ref) {
           'the navigation UI without touching the map (params: {mode: '
           'drive|walk|cycle|transit}).',
       handler: (CommandRequest request) async {
-        final TravelMode mode = _travelMode(request.params['mode']);
+        final Object? rawMode = request.params['mode'];
+        if (rawMode == null) {
+          throw const CommandException(
+            'bad_params',
+            '"mode" is required (drive|walk|cycle|transit)',
+          );
+        }
+        final TravelMode mode = _travelMode(rawMode);
         ref.read(navigationControllerProvider.notifier).setMode(mode);
         return _navJson(ref.read(navigationControllerProvider));
       },
@@ -3329,20 +3374,22 @@ List<String> _recipientsFrom(Object? raw, List<Friend> friends, Ref ref) {
   return recipients;
 }
 
-Map<String, Object?> _routeJson(Route route) => <String, Object?>{
-  'distanceMeters': route.distanceMeters,
-  'durationSeconds': route.duration.inSeconds,
-  'geometryPoints': route.geometry.length,
-  'steps': <Map<String, Object?>>[
-    for (final Leg leg in route.legs)
-      for (final Maneuver maneuver in leg.maneuvers)
-        <String, Object?>{
-          'instruction': maneuver.instruction,
-          'type': maneuver.type.name,
-          'distanceMeters': maneuver.distanceMeters,
-        },
-  ],
-};
+Map<String, Object?> _routeJson(Route route, {TravelMode? mode}) =>
+    <String, Object?>{
+      if (mode != null) 'mode': mode.name,
+      'distanceMeters': route.distanceMeters,
+      'durationSeconds': route.duration.inSeconds,
+      'geometryPoints': route.geometry.length,
+      'steps': <Map<String, Object?>>[
+        for (final Leg leg in route.legs)
+          for (final Maneuver maneuver in leg.maneuvers)
+            <String, Object?>{
+              'instruction': maneuver.instruction,
+              'type': maneuver.type.name,
+              'distanceMeters': maneuver.distanceMeters,
+            },
+      ],
+    };
 
 LatLon? _pointFrom(Object? raw) {
   if (raw is! Map<String, Object?>) {
@@ -3396,11 +3443,15 @@ Map<String, Object?> _endpointTargetJson(RouteEndpointTarget target) =>
       if (target.stopIndex != null) 'index': target.stopIndex,
     };
 
-TravelMode _travelMode(Object? raw) => switch (raw) {
-  'walk' || 'pedestrian' => TravelMode.walk,
-  'cycle' || 'bicycle' => TravelMode.cycle,
-  'transit' || 'bus' || 'train' => TravelMode.transit,
-  _ => TravelMode.drive,
+TravelMode _travelMode(Object raw) => switch (raw) {
+  'walk' || 'walking' || 'pedestrian' || 'foot' => TravelMode.walk,
+  'cycle' || 'cycling' || 'bike' || 'bicycle' => TravelMode.cycle,
+  'transit' || 'public' || 'bus' || 'train' => TravelMode.transit,
+  'drive' || 'driving' || 'car' => TravelMode.drive,
+  _ => throw CommandException(
+    'bad_params',
+    'unknown travel mode "$raw" (expected drive, walk, cycle or transit)',
+  ),
 };
 
 BaseMapStyle _baseMapStyle(Object? raw) => switch (raw) {
