@@ -49,7 +49,7 @@ class MapboxMapService implements MapService {
   static const String _trafficLayerId = 'openmaps-traffic-lines';
 
   /// Congestion colour ramp for the traffic overlay (our own choices).
-  static const List<Object> _trafficColor = <Object>[
+  static const List<Object> _trafficColorLight = <Object>[
     'match',
     <Object>['get', 'congestion'],
     'low',
@@ -61,6 +61,23 @@ class MapboxMapService implements MapService {
     'severe',
     '#c62828',
     '#78909c',
+  ];
+
+  /// The night-preset ramp. The light colours are deep (a dark green, a dark
+  /// red) and almost disappear into the near-black night basemap, so the dark
+  /// variants keep the same hues but at a much higher brightness.
+  static const List<Object> _trafficColorDark = <Object>[
+    'match',
+    <Object>['get', 'congestion'],
+    'low',
+    '#46d67c',
+    'moderate',
+    '#ffc24b',
+    'heavy',
+    '#ff8f3f',
+    'severe',
+    '#ff5d5d',
+    '#aab6bf',
   ];
 
   static const List<Object> _trafficWidth = <Object>[
@@ -317,7 +334,7 @@ class MapboxMapService implements MapService {
     }
     _gate.styleLoaded();
     unawaited(_syncTheme());
-    _syncContent();
+    unawaited(_syncContent());
   }
 
   /// Sets the language for the map's labels (an ISO-639-1 code, e.g. `de`).
@@ -354,6 +371,9 @@ class MapboxMapService implements MapService {
     // lines so an alternative stays legible after a theme switch.
     unawaited(setRouteLines(_routeLines));
     unawaited(setTraveledPath(_traveledPath));
+    // The traffic ramp is brightness-dependent too (its deep greens/reds vanish
+    // on the night preset), so refresh it as well.
+    unawaited(_syncTraffic());
   }
 
   Future<void> _syncTheme() async {
@@ -374,19 +394,24 @@ class MapboxMapService implements MapService {
   ///
   /// Only safe once the [_gate] is open — annotation managers, style
   /// sources/layers and the location component all need a loaded style.
-  void _syncContent() {
+  ///
+  /// The annotation layers are created in order and awaited before the traffic
+  /// overlay is synced: the overlay is anchored *below* the bottom-most
+  /// annotation layer (see [_trafficLayerPosition]), so that layer has to exist
+  /// first.
+  Future<void> _syncContent() async {
     unawaited(_ensureBearingPuck());
     unawaited(_syncLanguage());
-    unawaited(setMarkers(_markers));
-    unawaited(setSavedMarkers(_savedMarkers));
-    unawaited(setFriendMarkers(_friendMarkers));
-    unawaited(setReviewMarkers(_reviewMarkers));
-    unawaited(setTransitStopMarkers(_transitStops));
+    await setMarkers(_markers);
+    await setSavedMarkers(_savedMarkers);
+    await setFriendMarkers(_friendMarkers);
+    await setReviewMarkers(_reviewMarkers);
+    await setTransitStopMarkers(_transitStops);
     // Route lines first, then the travelled-path trail: annotation managers
     // draw in creation order, so the trail ends up above the route.
-    unawaited(setRouteLines(_routeLines));
-    unawaited(setTraveledPath(_traveledPath));
-    unawaited(_syncTraffic());
+    await setRouteLines(_routeLines);
+    await setTraveledPath(_traveledPath);
+    await _syncTraffic();
     final List<LatLon>? pendingFit = _pendingFit;
     if (pendingFit != null) {
       _pendingFit = null;
@@ -744,8 +769,10 @@ class MapboxMapService implements MapService {
       _savedPointManager = null;
       _friendPointManager = null;
       _reviewPointManager = null;
+      _transitStopManager = null;
       _lineManager = null;
-      _syncContent();
+      _trailManager = null;
+      unawaited(_syncContent());
     });
   }
 
@@ -753,9 +780,18 @@ class MapboxMapService implements MapService {
   Future<void> setTrafficEnabled(bool enabled) async {
     _traffic = enabled;
     await _syncTraffic();
+    // The chosen route is drawn blue while traffic is on (see [_routeLineColor]),
+    // so redraw the drawn lines the moment the overlay toggles.
+    unawaited(setRouteLines(_routeLines));
   }
 
   /// Adds/removes the traffic overlay for the current map instance.
+  ///
+  /// The layer is placed *below* our annotations, so the planned route and the
+  /// travelled-path trail stay legible on top of the congestion colours instead
+  /// of being buried under them (a layer added last otherwise sits at the top of
+  /// the stack). The colour ramp follows the theme: the night basemap is
+  /// near-black and swallows the light ramp's deep greens and reds.
   Future<void> _syncTraffic() async {
     final MapboxMap? map = _map;
     if (map == null || !_gate.isOpen) {
@@ -780,6 +816,7 @@ class MapboxMapService implements MapService {
               sourceLayer: 'traffic',
               lineColorExpression: _trafficColor,
               lineWidthExpression: _trafficWidth,
+              lineEmissiveStrength: _darkMode ? 1.0 : null,
             ),
           );
         } else {
@@ -789,12 +826,52 @@ class MapboxMapService implements MapService {
             'visible',
           );
         }
+        // `StyleManager.addLayer` drops its `LayerPosition` argument (it forwards
+        // `null`), so a freshly added layer always lands on top of our
+        // annotations; move it into place explicitly — `moveStyleLayer` does
+        // forward the position. Re-asserted on every sync, which also covers a
+        // theme change since the layer was created.
+        final LayerPosition? position = await _trafficLayerPosition(map);
+        if (position != null) {
+          await map.moveStyleLayer(_trafficLayerId, position);
+        }
+        await map.setStyleLayerProperty(
+          _trafficLayerId,
+          'line-color',
+          _trafficColor,
+        );
+        await map.setStyleLayerProperty(
+          _trafficLayerId,
+          'line-emissive-strength',
+          _darkMode ? 1.0 : 0.0,
+        );
       } else if (layerExists) {
         await map.setStyleLayerProperty(_trafficLayerId, 'visibility', 'none');
       }
     } catch (_) {
       // The style may be mid-reload; the next attach/style change resyncs.
     }
+  }
+
+  /// The congestion ramp for the current brightness.
+  List<Object> get _trafficColor =>
+      _darkMode ? _trafficColorDark : _trafficColorLight;
+
+  /// Where the traffic layer belongs in the style stack: immediately below the
+  /// bottom-most annotation layer, which puts it above the basemap's roads but
+  /// below the result pins, the planned route and the travelled path.
+  ///
+  /// Annotation managers are created in draw order, so the first one holds the
+  /// lowest annotation layer. `null` (no position → top of the stack) is only
+  /// returned when no annotation manager exists yet; the set-up then re-runs on
+  /// the next style/content sync, by which point one does.
+  Future<LayerPosition?> _trafficLayerPosition(MapboxMap map) async {
+    final String? anchor =
+        _pointManager?.id ?? _lineManager?.id ?? _trailManager?.id;
+    if (anchor == null || !await map.styleLayerExists(anchor)) {
+      return null;
+    }
+    return LayerPosition(below: anchor);
   }
 
   /// The highest zoom a programmatic "fit these places" may use.
@@ -880,10 +957,21 @@ class MapboxMapService implements MapService {
   static const int _routeSelectedDark = 0xFF4BD6B6;
   static const int _routeAlternativeDark = 0xFFA7B0BA;
 
+  /// The chosen-route colour while the traffic overlay is on: a blue that stands
+  /// clear of the green/amber/red congestion ramp (the default teal sits too
+  /// close to the traffic green). The route switches to it the moment traffic is
+  /// enabled and back when it is turned off.
+  static const int _routeOnTrafficLight = 0xFF1C5FD6;
+  static const int _routeOnTrafficDark = 0xFF85B8FF;
+
   /// The colour for a [RouteLine] that carries no explicit one, from its
-  /// [RouteLine.primary] emphasis and the current brightness.
+  /// [RouteLine.primary] emphasis, the current brightness and whether the
+  /// traffic overlay is showing.
   int _routeLineColor(RouteLine line) {
     if (line.primary) {
+      if (_traffic) {
+        return _darkMode ? _routeOnTrafficDark : _routeOnTrafficLight;
+      }
       return _darkMode ? _routeSelectedDark : _routeSelectedLight;
     }
     return _darkMode ? _routeAlternativeDark : _routeAlternativeLight;
