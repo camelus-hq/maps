@@ -178,6 +178,12 @@ abstract class AppLocalizations {
   /// **'Currently available in'**
   String get onboardingAlphaRegionsTitle;
 
+  /// No description provided for @onboardingAlphaBannerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'tap send feedback'**
+  String get onboardingAlphaBannerHint;
+
   /// No description provided for @regionGermany.
   ///
   /// In en, this message translates to:

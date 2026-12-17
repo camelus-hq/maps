@@ -13,6 +13,7 @@ third-party: name the author, source URL, and licence.
 | `web/sqlite3.wasm` | SQLite (public domain); WebAssembly build shipped by drift | https://github.com/simolus3/drift (release `drift-2.34.4`) | Public domain (SQLite) · MIT (build) | drift's SQLite engine on the web; must be the same drift release as `web/drift_worker.js`. |
 | `web/drift_worker.js` | drift (Simon Binder) | https://github.com/simolus3/drift (release `drift-2.34.4`) | MIT | Web worker drift uses to run SQLite off the main thread; same drift release as `web/sqlite3.wasm`. |
 | `assets/pin/location-pin.svg` | OpenMaps (original) | authored in-repo | n/a (our own work) | Design reference for the result-pin silhouette; the marker is drawn in code (`lib/data/mapbox/marker_image.dart`) and rasterised for Mapbox, so this file is not bundled at runtime. |
+| `assets/fonts/Caveat-Variable.ttf` (family `Caveat`) | The Caveat Project Authors | https://github.com/googlefonts/caveat | SIL Open Font License 1.1 | Handwriting face for the onboarding "tap send feedback" pointer caption; licence text beside the font in `assets/fonts/Caveat-OFL.txt`. |
 
 Rules (see `AGENTS.md` §Assets): nothing from Google Maps or any proprietary product; original,
 public domain/CC0, OSI-open-source, or CC-with-redistribution only. Screenshots under

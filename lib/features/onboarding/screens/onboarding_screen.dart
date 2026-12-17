@@ -70,7 +70,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               top: 0,
               right: 0,
               child: IgnorePointer(
-                child: _AlphaBannerArrow(color: colors.coral),
+                child: _AlphaBannerArrow(
+                  color: colors.primary,
+                  caption: context.l10n.onboardingAlphaBannerHint,
+                ),
               ),
             ),
         ],
@@ -295,19 +298,47 @@ class _RegionList extends StatelessWidget {
   }
 }
 
-/// A hand-drawn, slightly curled arrow that curves up toward the top-right
-/// corner, where the tappable `alpha` banner sits. Decorative only.
+/// The caption's handwriting face (Caveat). Not part of `PlayType` — it is used
+/// only here, for the pointer that aims at the `alpha` banner.
+const TextStyle _alphaCaption = TextStyle(
+  fontFamily: 'Caveat',
+  fontSize: 22,
+  height: 1,
+  fontVariations: <FontVariation>[FontVariation('wght', 700)],
+);
+
+/// A smooth swept arrow with the handwritten caption "tap send feedback",
+/// curving up into the top-right corner where the tappable `alpha` banner
+/// sits. Decorative only.
 class _AlphaBannerArrow extends StatelessWidget {
-  const _AlphaBannerArrow({required this.color});
+  const _AlphaBannerArrow({required this.color, required this.caption});
 
   final Color color;
+  final String caption;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 132,
-      height: 132,
-      child: CustomPaint(painter: _AlphaArrowPainter(color: color)),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: <Widget>[
+        SizedBox(
+          width: 150,
+          height: 116,
+          child: CustomPaint(painter: _AlphaArrowPainter(color: color)),
+        ),
+        Transform.rotate(
+          angle: -0.05,
+          child: Padding(
+            padding: const EdgeInsets.only(right: PlaySpace.lg),
+            child: Text(
+              caption,
+              textAlign: TextAlign.end,
+              style: _alphaCaption.copyWith(color: color),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -324,26 +355,24 @@ class _AlphaArrowPainter extends CustomPainter {
     final Paint stroke = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
+      ..strokeWidth = 3.2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    // A lazy S-curve: it starts low on the left, dips, then sweeps up into the
-    // corner. The control points are offset from the straight line so the bend
-    // reads as drawn by hand rather than ruled.
-    final Offset tail = Offset(w * 0.14, h * 0.86);
-    final Offset head = Offset(w * 0.72, h * 0.26);
+    // One smooth sweep: it leaves low on the left, runs across and then rises
+    // into the corner in a single clean J-curve (no hand-drawn wobble).
+    final Offset tail = Offset(w * 0.1, h * 0.9);
+    final Offset head = Offset(w * 0.8, h * 0.24);
     final Path path = Path()
       ..moveTo(tail.dx, tail.dy)
-      ..cubicTo(w * 0.06, h * 0.46, w * 0.34, h * 0.52, w * 0.52, h * 0.4)
-      ..cubicTo(w * 0.62, h * 0.33, w * 0.66, h * 0.28, head.dx, head.dy);
+      ..cubicTo(w * 0.44, h * 1.06, w * 0.66, h * 0.62, head.dx, head.dy);
     canvas.drawPath(path, stroke);
 
     // Two barbs opening back along the curve's tangent, so the head tracks the
-    // curve instead of sitting square to the box.
-    final double angle = math.atan2(head.dy - h * 0.28, head.dx - w * 0.66);
+    // arc instead of sitting square to the box.
+    final double angle = math.atan2(head.dy - h * 0.62, head.dx - w * 0.66);
     const double barb = 15;
-    const double spread = 0.55;
+    const double spread = 0.5;
     canvas.drawLine(
       head,
       head - Offset(math.cos(angle - spread), math.sin(angle - spread)) * barb,

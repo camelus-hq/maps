@@ -52,6 +52,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboardingAlphaRegionsTitle => 'Derzeit verfügbar in';
 
   @override
+  String get onboardingAlphaBannerHint => 'tippen für Feedback';
+
+  @override
   String get regionGermany => 'Deutschland';
 
   @override

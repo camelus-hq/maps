@@ -13,6 +13,7 @@
   "onboardingAlphaTitle": "Welcome to the alpha",
   "onboardingAlphaBody": "Camelus Maps is early alpha software: expect rough edges and the occasional bug. If something goes wrong, tap the red alpha banner in the top-right corner to report it.",
   "onboardingAlphaRegionsTitle": "Currently available in",
+  "onboardingAlphaBannerHint": "tap to send feedback",
   "regionGermany": "Germany",
   "regionPoland": "Poland",
   "regionAustria": "Austria",

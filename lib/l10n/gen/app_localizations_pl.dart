@@ -52,6 +52,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get onboardingAlphaRegionsTitle => 'Obecnie dostępne w';
 
   @override
+  String get onboardingAlphaBannerHint => 'dotknij, by wysłać opinię';
+
+  @override
   String get regionGermany => 'Niemcy';
 
   @override
