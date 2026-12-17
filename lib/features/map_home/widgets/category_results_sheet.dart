@@ -11,6 +11,7 @@ import '../../../domain/usecases/browse_category.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/home.dart';
+import '../../../state/location.dart';
 import '../../../state/search.dart';
 import '../../../state/settings.dart';
 import '../../common/entity_labels.dart';
@@ -197,7 +198,7 @@ class CategoryResultsSheet extends ConsumerWidget {
     List<Place> places,
     ScrollController scrollController,
   ) {
-    final LatLon? from = ref.watch(userLocationProvider).value;
+    final LatLon? from = ref.watch(userLocationProvider);
     final bool imperial = ref.watch(imperialUnitsProvider);
     return ListView.separated(
       controller: scrollController,

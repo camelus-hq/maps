@@ -11,9 +11,9 @@ import '../../../domain/entities/friend_location.dart';
 import '../../../domain/entities/lat_lon.dart';
 import '../../../domain/entities/place.dart';
 import '../../../l10n/l10n.dart';
+import '../../../state/location.dart';
 import '../../../state/ports.dart';
 import '../../../state/route.dart';
-import '../../../state/search.dart';
 import '../../../state/settings.dart';
 import '../../../state/social.dart';
 import '../../common/map_sheet.dart';
@@ -133,7 +133,7 @@ class FriendLocationSheet extends ConsumerWidget {
     FriendLocation location,
   ) {
     final PlayColors colors = PlayColors.of(context);
-    final LatLon? me = ref.watch(userLocationProvider).value;
+    final LatLon? me = ref.watch(userLocationProvider);
     final LatLon? position = location.position;
     if (me == null || position == null) {
       return const SizedBox.shrink();

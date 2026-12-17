@@ -10,6 +10,7 @@ import '../../../domain/entities/lat_lon.dart';
 import '../../../domain/entities/place.dart';
 import '../../../domain/entities/recent_search.dart';
 import '../../../l10n/l10n.dart';
+import '../../../state/location.dart';
 import '../../../state/place.dart';
 import '../../../state/route.dart';
 import '../../../state/saved_places.dart';
@@ -225,7 +226,7 @@ class _EndpointPickerScreenState extends ConsumerState<EndpointPickerScreen> {
   }
 
   Widget _resultsList(RouteEndpointTarget target, List<Place> results) {
-    final LatLon? from = ref.watch(userLocationProvider).value;
+    final LatLon? from = ref.watch(userLocationProvider);
     final bool imperial = ref.watch(imperialUnitsProvider);
     return ListView.separated(
       itemCount: results.length,

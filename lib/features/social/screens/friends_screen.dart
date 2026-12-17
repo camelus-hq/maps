@@ -11,8 +11,8 @@ import '../../../domain/entities/friend_location.dart';
 import '../../../domain/entities/lat_lon.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
+import '../../../state/location.dart';
 import '../../../state/ports.dart';
-import '../../../state/search.dart';
 import '../../../state/settings.dart';
 import '../../../state/social.dart';
 import '../../common/navigation.dart';
@@ -149,7 +149,7 @@ class FriendsScreen extends ConsumerWidget {
     List<Friend> friends,
     Map<String, FriendLocation> liveByPubkey,
   ) {
-    final LatLon? me = ref.watch(userLocationProvider).value;
+    final LatLon? me = ref.watch(userLocationProvider);
     final bool imperial = ref.watch(imperialUnitsProvider);
     final List<Friend> live = <Friend>[];
     final List<Friend> offline = <Friend>[];
