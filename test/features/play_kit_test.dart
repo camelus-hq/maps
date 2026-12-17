@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openmaps/features/design/play.dart';
@@ -292,6 +293,34 @@ void main() {
       expect(after, before);
     },
   );
+
+  testWidgets('tapping the field asks the keyboard to show again', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, const PlayTextField(hint: 'Search here'));
+
+    // The first tap focuses the field and opens the keyboard.
+    await tester.tap(find.byType(PlayTextField));
+    await tester.pump();
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isTrue,
+    );
+
+    // The user collapses the keyboard; the field stays focused. A second tap
+    // must ask the platform to show the keyboard again.
+    tester.testTextInput.hide();
+    tester.testTextInput.log.clear();
+    await tester.tap(find.byType(PlayTextField));
+    await tester.pump();
+    await tester.pump();
+    expect(
+      tester.testTextInput.log.where(
+        (MethodCall call) => call.method == 'TextInput.show',
+      ),
+      isNotEmpty,
+    );
+  });
 
   testWidgets('a tooltip shows on long press and hides itself', (
     WidgetTester tester,

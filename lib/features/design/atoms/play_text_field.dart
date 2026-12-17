@@ -72,6 +72,10 @@ class _PlayTextFieldState extends State<PlayTextField> {
   late final bool _ownsController = widget.controller == null;
   late final bool _ownsFocus = widget.focusNode == null;
 
+  /// Lets a tap ask the editor to (re)show the keyboard.
+  final GlobalKey<EditableTextState> _editableKey =
+      GlobalKey<EditableTextState>();
+
   @override
   void initState() {
     super.initState();
@@ -136,6 +140,7 @@ class _PlayTextFieldState extends State<PlayTextField> {
                   style: PlayType.body.copyWith(color: colors.inkFaint),
                 ),
               EditableText(
+                key: _editableKey,
                 controller: _controller,
                 focusNode: _focus,
                 style: PlayType.body.copyWith(color: colors.ink),
@@ -183,21 +188,22 @@ class _PlayTextFieldState extends State<PlayTextField> {
       ],
     );
 
-    final Widget field = PlaySurface(
-      radius: multiline ? PlayRadii.md : PlayRadii.pill,
-      borderWidth: 1,
-      shadow: PlayShadow.none,
-      padding:
-          widget.padding ??
-          EdgeInsets.symmetric(
-            horizontal: PlaySpace.lg,
-            vertical: multiline ? PlaySpace.md : PlaySpace.sm,
-          ),
-      // A fixed content height keeps a single-line field the same height whether
-      // or not the clear button is showing (the button is taller than the text).
-      child: multiline
-          ? content
-          : SizedBox(height: PlayTextField._lineHeight, child: content),
+    final Widget field = Listener(
+      onPointerDown: (_) => _editableKey.currentState?.requestKeyboard(),
+      child: PlaySurface(
+        radius: multiline ? PlayRadii.md : PlayRadii.pill,
+        borderWidth: 1,
+        shadow: PlayShadow.none,
+        padding:
+            widget.padding ??
+            EdgeInsets.symmetric(
+              horizontal: PlaySpace.lg,
+              vertical: multiline ? PlaySpace.md : PlaySpace.sm,
+            ),
+        child: multiline
+            ? content
+            : SizedBox(height: PlayTextField._lineHeight, child: content),
+      ),
     );
 
     if (maxLength == null) {
