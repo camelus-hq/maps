@@ -181,7 +181,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingAlphaBannerHint.
   ///
   /// In en, this message translates to:
-  /// **'tap send feedback'**
+  /// **'tap to send feedback'**
   String get onboardingAlphaBannerHint;
 
   /// No description provided for @regionGermany.

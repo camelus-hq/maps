@@ -46,7 +46,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingAlphaBody =>
-      'Camelus Maps ist frühe Alpha-Software: Rechne mit Ecken und Kanten und dem einen oder anderen Fehler. Wenn etwas schiefgeht, tippe oben rechts auf das rote Alpha-Band, um es zu melden.';
+      'Camelus Maps ist Alpha-Software: Rechne mit Ecken und Kanten und dem einen oder anderen Fehler. Wenn etwas schiefgeht, tippe oben rechts auf das rote Alpha-Banner, um den Fehler zu melden.';
 
   @override
   String get onboardingAlphaRegionsTitle => 'Derzeit verfügbar in';

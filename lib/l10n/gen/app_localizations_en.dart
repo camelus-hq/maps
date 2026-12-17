@@ -52,7 +52,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingAlphaRegionsTitle => 'Currently available in';
 
   @override
-  String get onboardingAlphaBannerHint => 'tap send feedback';
+  String get onboardingAlphaBannerHint => 'tap to send feedback';
 
   @override
   String get regionGermany => 'Germany';
