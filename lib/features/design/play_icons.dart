@@ -67,6 +67,7 @@ abstract final class PlayIcons {
   static const IconData refresh = PhosphorIconsRegular.arrowClockwise;
   static const IconData check = PhosphorIconsRegular.checkCircle;
   static const IconData info = PhosphorIconsRegular.info;
+  static const IconData alpha = PhosphorIconsRegular.flask;
   static const IconData help = PhosphorIconsRegular.question;
   static const IconData notifications = PhosphorIconsRegular.bell;
   static const IconData signOut = PhosphorIconsRegular.signOut;
