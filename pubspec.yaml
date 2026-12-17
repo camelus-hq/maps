@@ -108,6 +108,12 @@ flutter:
   # Enables `flutter gen-l10n` (see l10n.yaml) to generate the localized
   # messages into lib/l10n/gen/.
   generate: true
+  fonts:
+    # Handwriting face for the onboarding pointer caption. Caveat, SIL Open
+    # Font License 1.1 (see ATTRIBUTION.md; licence text beside the font).
+    - family: Caveat
+      fonts:
+        - asset: assets/fonts/Caveat-Variable.ttf
 
 
 

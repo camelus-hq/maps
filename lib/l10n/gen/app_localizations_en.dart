@@ -42,6 +42,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingAccept => 'Accept & continue';
 
   @override
+  String get onboardingAlphaTitle => 'Welcome to the alpha';
+
+  @override
+  String get onboardingAlphaBody =>
+      'Camelus Maps is early alpha software: expect rough edges and the occasional bug. If something goes wrong, tap the red alpha banner in the top-right corner to report it.';
+
+  @override
+  String get onboardingAlphaRegionsTitle => 'Currently available in';
+
+  @override
+  String get onboardingAlphaBannerHint => 'tap send feedback';
+
+  @override
+  String get regionGermany => 'Germany';
+
+  @override
+  String get regionPoland => 'Poland';
+
+  @override
+  String get regionAustria => 'Austria';
+
+  @override
+  String get onboardingContinue => 'Got it';
+
+  @override
   String get onboardingLocationTitle => 'Turn on location';
 
   @override

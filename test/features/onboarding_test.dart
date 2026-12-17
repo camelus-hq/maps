@@ -68,9 +68,24 @@ void main() {
     expect(location.availabilityStreamCalls, 0);
     expect(location.lastKnownCalls, 0);
 
-    // Step 2: accepting the terms reveals the location rationale — still
-    // without touching the device location.
+    // Step 2: accepting the terms welcomes the user to the alpha, names the
+    // supported regions and points at the feedback banner — still without
+    // touching the device location.
     await tester.tap(find.text('Accept & continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome to the alpha'), findsOneWidget);
+    expect(find.text('tap send feedback'), findsOneWidget);
+    expect(find.text('GERMANY'), findsOneWidget);
+    expect(find.text('POLAND'), findsOneWidget);
+    expect(find.text('AUSTRIA'), findsOneWidget);
+    expect(find.text('Turn on location'), findsNothing);
+    expect(location.positionStreamCalls, 0);
+    expect(location.lastKnownCalls, 0);
+
+    // Step 3: continuing reveals the location rationale — still without
+    // touching the device location.
+    await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
 
     expect(find.text('Turn on location'), findsOneWidget);
@@ -107,6 +122,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Accept & continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Allow location & continue'));
     await tester.pumpAndSettle();

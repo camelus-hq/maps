@@ -160,6 +160,54 @@ abstract class AppLocalizations {
   /// **'Accept & continue'**
   String get onboardingAccept;
 
+  /// No description provided for @onboardingAlphaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to the alpha'**
+  String get onboardingAlphaTitle;
+
+  /// No description provided for @onboardingAlphaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Camelus Maps is early alpha software: expect rough edges and the occasional bug. If something goes wrong, tap the red alpha banner in the top-right corner to report it.'**
+  String get onboardingAlphaBody;
+
+  /// No description provided for @onboardingAlphaRegionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently available in'**
+  String get onboardingAlphaRegionsTitle;
+
+  /// No description provided for @onboardingAlphaBannerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'tap send feedback'**
+  String get onboardingAlphaBannerHint;
+
+  /// No description provided for @regionGermany.
+  ///
+  /// In en, this message translates to:
+  /// **'Germany'**
+  String get regionGermany;
+
+  /// No description provided for @regionPoland.
+  ///
+  /// In en, this message translates to:
+  /// **'Poland'**
+  String get regionPoland;
+
+  /// No description provided for @regionAustria.
+  ///
+  /// In en, this message translates to:
+  /// **'Austria'**
+  String get regionAustria;
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get onboardingContinue;
+
   /// No description provided for @onboardingLocationTitle.
   ///
   /// In en, this message translates to:
