@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/entities/lat_lon.dart';
 import '../domain/entities/location_sample.dart';
 import '../domain/ports/location_service.dart';
 import 'ports.dart';
@@ -155,3 +156,16 @@ class LocationTracker extends Notifier<LocationState> {
 
 final NotifierProvider<LocationTracker, LocationState> locationTrackerProvider =
     NotifierProvider<LocationTracker, LocationState>(LocationTracker.new);
+
+/// The device's current position, or `null` before the first fix.
+///
+/// The single live source for "where the user is now". It is derived from the
+/// shared [LocationTracker] rather than read once, so every consumer that shows
+/// a distance or biases a query toward the user (search, place details,
+/// friends, the directions endpoint picker) follows the user as they move
+/// instead of freezing at wherever they were when it first read the OS's cached
+/// fix. Search in particular has no private location cache: this is the
+/// explicit location it uses, so it is always current.
+final Provider<LatLon?> userLocationProvider = Provider<LatLon?>((Ref ref) {
+  return ref.watch(locationTrackerProvider).fix?.position;
+});

@@ -14,6 +14,7 @@ import '../domain/entities/place_category.dart';
 import '../domain/ports/map_service.dart';
 import 'follow.dart';
 import 'home.dart';
+import 'location.dart';
 import 'map_camera.dart';
 import 'map_viewport.dart';
 import 'ports.dart';
@@ -346,20 +347,25 @@ class SearchController extends Notifier<SearchState> {
     );
   }
 
-  LatLon? _cachedProximity;
-
-  /// The last known position (cached) used to bias results toward the user.
+  /// The user's current position, used to bias results toward them.
+  ///
+  /// Read live from the shared [userLocationProvider] on every query — never
+  /// latched to the first fix of the session. This is the explicit fix for a
+  /// search running after the user has moved: its proximity is wherever the
+  /// user is *now*, not where they were when search was first opened.
+  ///
+  /// Falls back to the OS's last known fix only for the brief window before the
+  /// [LocationTracker] has seeded itself (a fix normally arrives at once).
   Future<LatLon?> _currentProximity() async {
-    if (_cachedProximity != null) {
-      return _cachedProximity;
+    final LatLon? tracked = ref.read(userLocationProvider);
+    if (tracked != null) {
+      return tracked;
     }
     try {
-      _cachedProximity =
-          (await ref.read(locationServiceProvider).lastKnown())?.position;
+      return (await ref.read(locationServiceProvider).lastKnown())?.position;
     } catch (_) {
-      _cachedProximity = null;
+      return null;
     }
-    return _cachedProximity;
   }
 
   /// The map viewport as a geographic rectangle, or `null` before the map has
@@ -430,13 +436,6 @@ class SearchController extends Notifier<SearchState> {
 
 final NotifierProvider<SearchController, SearchState> searchControllerProvider =
     NotifierProvider<SearchController, SearchState>(SearchController.new);
-
-/// The device's last known position, used to show result distances; null when
-/// there is no fix (permission denied / emulator without a location).
-final FutureProvider<LatLon?> userLocationProvider = FutureProvider<LatLon?>(
-  (Ref ref) async =>
-      (await ref.watch(locationServiceProvider).lastKnown())?.position,
-);
 
 /// True when search results are shown but the map has been panned away from
 /// them — the "Search this area" affordance.

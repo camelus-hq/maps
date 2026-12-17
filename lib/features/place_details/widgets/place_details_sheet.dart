@@ -15,10 +15,10 @@ import '../../../domain/entities/review_summary.dart';
 import '../../../domain/entities/transit.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
+import '../../../state/location.dart';
 import '../../../state/place.dart';
 import '../../../state/reviews.dart';
 import '../../../state/route.dart';
-import '../../../state/search.dart';
 import '../../../state/settings.dart';
 import '../../../state/transit_stop_board.dart';
 import '../../../state/usecases.dart';
@@ -422,7 +422,7 @@ class _PlaceDetailsSheetState extends ConsumerState<PlaceDetailsSheet> {
   /// "170 m · Cafe", the distance and category line.
   Widget _subtitle(BuildContext context, Place place) {
     final PlayColors colors = PlayColors.of(context);
-    final LatLon? from = ref.watch(userLocationProvider).value;
+    final LatLon? from = ref.watch(userLocationProvider);
     final bool imperial = ref.watch(imperialUnitsProvider);
     final String? category = place.category?.trim();
     final List<String> parts = <String>[

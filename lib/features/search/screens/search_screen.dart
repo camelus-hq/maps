@@ -11,6 +11,7 @@ import '../../../domain/entities/place_category.dart';
 import '../../../domain/entities/recent_search.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
+import '../../../state/location.dart';
 import '../../../state/saved_places.dart';
 import '../../../state/search.dart';
 import '../../../state/settings.dart';
@@ -385,7 +386,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     PlaceCategory? category, {
     required bool showOnMap,
   }) {
-    final LatLon? from = ref.watch(userLocationProvider).value;
+    final LatLon? from = ref.watch(userLocationProvider);
     final bool imperial = ref.watch(imperialUnitsProvider);
     final int mapAction = showOnMap ? 1 : 0;
     final int categorySuggestion = category == null ? 0 : 1;
