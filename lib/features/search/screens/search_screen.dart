@@ -17,6 +17,7 @@ import '../../../state/search.dart';
 import '../../../state/settings.dart';
 import '../../common/entity_labels.dart';
 import '../../common/error_text.dart';
+import '../../common/highlighted_text.dart';
 import '../../common/navigation.dart';
 import '../../common/place_result_icon.dart';
 import '../../common/result_row_skeleton.dart';
@@ -74,13 +75,21 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   /// Submits the query. A query that names a browse category ("cafes",
-  /// "coffee") browses it near the map view and returns to the map, where the
-  /// results sheet shows the places pinned — a normal text search stays on this
-  /// screen. While picking a Home/Work slot a plain search runs instead.
+  /// "coffee", or its localized name) browses it near the map view and returns
+  /// to the map, where the results sheet shows the places pinned — a normal text
+  /// search stays on this screen. While picking a Home/Work slot a plain search
+  /// runs instead.
   void _submit(String value) {
-    if (ref.read(savedPlacePickProvider) == null &&
-        placeCategoryForSearch(value) != null) {
-      unawaited(ref.read(searchControllerProvider.notifier).submit(value));
+    final bool picking = ref.read(savedPlacePickProvider) != null;
+    final PlaceCategory? category = picking
+        ? null
+        : placeCategoryForSearchLocalized(context.l10n, value);
+    if (category != null) {
+      unawaited(
+        ref
+            .read(searchControllerProvider.notifier)
+            .submit(value, category: category),
+      );
       // Replace the search list with the results route so back lands on the map.
       openCategory(context, replace: true);
       return;
@@ -254,12 +263,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return _resultsList(
       state.results,
       _suggestedCategory(state, pick),
+      // Highlight against the live text the user is typing, not the query the
+      // on-screen results came from: the bold follows every keystroke while the
+      // (debounced) search itself is still catching up.
+      query: state.query,
       showOnMap: state.results.isNotEmpty && pick == null,
     );
   }
 
   PlaceCategory? _suggestedCategory(SearchState state, SavedPlaceSlot? pick) =>
-      pick == null ? placeCategoryForSearch(state.query) : null;
+      pick == null
+      ? placeCategoryForSearchLocalized(context.l10n, state.query)
+      : null;
 
   /// Pins the whole result set on the map, like a chip browse.
   Widget _showOnMapRow() {
@@ -384,10 +399,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget _resultsList(
     List<Place> results,
     PlaceCategory? category, {
+    required String query,
     required bool showOnMap,
   }) {
     final LatLon? from = ref.watch(userLocationProvider);
     final bool imperial = ref.watch(imperialUnitsProvider);
+    final PlayColors colors = PlayColors.of(context);
     final int mapAction = showOnMap ? 1 : 0;
     final int categorySuggestion = category == null ? 0 : 1;
     return ListView.separated(
@@ -400,12 +417,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           return _showOnMapRow();
         }
         if (category != null && index == mapAction) {
-          return _categoryTile(category);
+          return _categoryTile(category, query);
         }
         final Place place = results[index - mapAction - categorySuggestion];
         final String? placeCategory = place.category;
         final String? address = place.address;
         final List<String> detail = <String>[?placeCategory, ?address];
+        final String subtitle = detail.join(' · ');
         return PlayRow(
           leading: _resultLeading(
             placeResultIcon(place.category),
@@ -417,21 +435,57 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ),
           ),
           label: place.name,
-          subtitle: detail.isEmpty ? null : detail.join(' · '),
+          labelWidget: HighlightedText(
+            text: place.name,
+            query: query,
+            style: _resultLabelStyle(colors),
+            highlightStyle: _resultLabelHighlight(colors),
+          ),
+          subtitle: detail.isEmpty ? null : subtitle,
+          subtitleWidget: detail.isEmpty
+              ? null
+              : HighlightedText(
+                  text: subtitle,
+                  query: query,
+                  style: _resultSubtitleStyle(colors),
+                  highlightStyle: _resultSubtitleHighlight(colors),
+                ),
           onTap: () => unawaited(_select(place)),
         );
       },
     );
   }
 
+  /// Result title: the unmatched runs sit at body weight so the matched runs,
+  /// drawn in the row's usual strong weight, stand out.
+  TextStyle _resultLabelStyle(PlayColors colors) => PlayType.bodyStrong
+      .copyWith(color: colors.ink, fontWeight: FontWeight.w500);
+
+  TextStyle _resultLabelHighlight(PlayColors colors) =>
+      PlayType.bodyStrong.copyWith(color: colors.ink);
+
+  TextStyle _resultSubtitleStyle(PlayColors colors) =>
+      PlayType.caption.copyWith(color: colors.inkMuted);
+
+  TextStyle _resultSubtitleHighlight(PlayColors colors) => PlayType.caption
+      .copyWith(color: colors.inkMuted, fontWeight: FontWeight.w900);
+
   /// The category suggestion shown at the top of the results when the query
-  /// names a category chip ("cafes", "coffee"): a coloured magnifying glass and
-  /// the chip name. Tapping browses that category nearby — the map stays
-  /// visible with the places pinned and a results sheet.
-  Widget _categoryTile(PlaceCategory category) {
+  /// names a category chip ("cafes", "coffee", or the localized name): a
+  /// coloured magnifying glass and the chip name. Tapping browses that category
+  /// nearby — the map stays visible with the places pinned and a results sheet.
+  Widget _categoryTile(PlaceCategory category, String query) {
+    final PlayColors colors = PlayColors.of(context);
+    final String label = placeCategoryLabel(context.l10n, category);
     return PlayRow(
       icon: PlayIcons.search,
-      label: placeCategoryLabel(context.l10n, category),
+      label: label,
+      labelWidget: HighlightedText(
+        text: label,
+        query: query,
+        style: _resultLabelStyle(colors),
+        highlightStyle: _resultLabelHighlight(colors),
+      ),
       onTap: () => unawaited(_browseCategory(category)),
     );
   }

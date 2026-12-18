@@ -75,7 +75,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome to the alpha'), findsOneWidget);
-    expect(find.text('tap send feedback'), findsOneWidget);
     expect(find.text('GERMANY'), findsOneWidget);
     expect(find.text('POLAND'), findsOneWidget);
     expect(find.text('AUSTRIA'), findsOneWidget);

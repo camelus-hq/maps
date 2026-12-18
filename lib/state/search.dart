@@ -143,7 +143,15 @@ class SearchController extends Notifier<SearchState> {
     );
   }
 
-  Future<void> submit(String query) async {
+  /// Submits [query]. A query that names a browse category ("cafes", "coffee")
+  /// browses it near the map view and returns to the map, where the results
+  /// sheet shows the places pinned.
+  ///
+  /// [category], when given, is the category the caller already resolved for the
+  /// query — the UI matches the *localized* category names (German "Cafés") the
+  /// domain cannot know, and hands the match over so the browse runs without a
+  /// second, English-only lookup.
+  Future<void> submit(String query, {PlaceCategory? category}) async {
     _debounce?.cancel();
     final String trimmed = query.trim();
     if (trimmed.isEmpty) {
@@ -155,10 +163,10 @@ class SearchController extends Notifier<SearchState> {
     // fountain") browses the category where the *user* is, so every matching
     // place in the area is listed rather than only the name matches. The map
     // stays visible behind the results sheet; the search screen pops back to it.
-    final PlaceCategory? category = placeCategoryForSearch(trimmed);
-    if (category != null) {
-      ref.read(selectedCategoryProvider.notifier).select(category.label);
-      await _browse(category, displayQuery: category.label, useViewport: false);
+    final PlaceCategory? resolved = category ?? placeCategoryForSearch(trimmed);
+    if (resolved != null) {
+      ref.read(selectedCategoryProvider.notifier).select(resolved.label);
+      await _browse(resolved, displayQuery: resolved.label, useViewport: false);
       return;
     }
     await _run(trimmed, expectedQuery: trimmed);

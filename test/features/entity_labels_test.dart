@@ -42,6 +42,29 @@ void main() {
     expect(placeCategoryLabel(de, unknown), 'Custom');
   });
 
+  test('placeCategoryForSearchLocalized matches the target-language name', () {
+    // English still resolves first, unchanged.
+    expect(placeCategoryForSearchLocalized(de, 'coffee')?.id, 'cafe');
+    expect(placeCategoryForSearchLocalized(de, 'cafe')?.id, 'cafe');
+    // The localized label resolves too, and case-insensitively.
+    expect(placeCategoryForSearchLocalized(de, 'Cafés')?.id, 'cafe');
+    expect(placeCategoryForSearchLocalized(de, 'tankstellen')?.id, 'fuel');
+    expect(placeCategoryForSearchLocalized(de, 'Toiletten')?.id, 'toilets');
+    expect(placeCategoryForSearchLocalized(pl, 'Parki')?.id, 'park');
+    expect(
+      placeCategoryForSearchLocalized(de, 'Trinkwasserstellen')?.id,
+      'drinking_water',
+    );
+    // Diacritics are folded, so the singular/unaccented form matches too.
+    expect(placeCategoryForSearchLocalized(de, 'briefkästen')?.id, 'post_box');
+    expect(placeCategoryForSearchLocalized(de, 'Briefkasten')?.id, 'post_box');
+    expect(placeCategoryForSearchLocalized(de, 'BRIEFKASTEN')?.id, 'post_box');
+    // A place name (or an unknown category) is never swallowed.
+    expect(placeCategoryForSearchLocalized(de, 'Harbour Coffee'), isNull);
+    expect(placeCategoryForSearchLocalized(de, ''), isNull);
+    expect(placeCategoryForSearchLocalized(de, null), isNull);
+  });
+
   test('group headings localize', () {
     expect(categoryGroupLabel(en, 'Facilities'), 'Facilities');
     expect(categoryGroupLabel(de, 'Facilities'), 'Einrichtungen');

@@ -19,7 +19,9 @@ class PlayRow extends StatelessWidget {
     this.icon,
     this.iconCaption,
     this.leading,
+    this.labelWidget,
     this.subtitle,
+    this.subtitleWidget,
     this.trailing,
     this.labelTrailing,
     this.onTap,
@@ -34,7 +36,15 @@ class PlayRow extends StatelessWidget {
 
   /// A custom leading widget (e.g. a [PlayRadio]); takes precedence over [icon].
   final Widget? leading;
+
+  /// A rich title, used instead of [label] when the title needs per-run styling
+  /// (a search result bolding the part that matched). [label] still drives the
+  /// plain case.
+  final Widget? labelWidget;
   final String? subtitle;
+
+  /// A rich subtitle, used instead of [subtitle].
+  final Widget? subtitleWidget;
   final Widget? trailing;
 
   /// A small widget shown just after the [label] (e.g. a tooltip "?" affordance).
@@ -58,6 +68,14 @@ class PlayRow extends StatelessWidget {
     final Widget? trailingWidget = trailing;
     final Widget? leadingWidget = leading;
     final Widget? labelTrailingWidget = labelTrailing;
+    final Widget title =
+        labelWidget ??
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: PlayType.bodyStrong.copyWith(color: colors.ink),
+        );
     final bool tappable = enabled && onTap != null;
     final Widget? end =
         trailingWidget ??
@@ -114,39 +132,26 @@ class PlayRow extends StatelessWidget {
                     // existing layouts (and goldens) are byte-for-byte unchanged;
                     // a tooltip affordance wraps it in a Row.
                     if (labelTrailingWidget == null)
-                      Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: PlayType.bodyStrong.copyWith(color: colors.ink),
-                      )
+                      title
                     else
                       Row(
                         children: <Widget>[
-                          Flexible(
-                            child: Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: PlayType.bodyStrong.copyWith(
-                                color: colors.ink,
-                              ),
-                            ),
-                          ),
+                          Flexible(child: title),
                           const SizedBox(width: 4),
                           labelTrailingWidget,
                         ],
                       ),
-                    if (sub != null) ...<Widget>[
+                    if (sub != null || subtitleWidget != null) ...<Widget>[
                       const SizedBox(height: 2),
-                      Text(
-                        sub,
-                        maxLines: subtitleMaxLines,
-                        overflow: TextOverflow.ellipsis,
-                        style: PlayType.caption.copyWith(
-                          color: colors.inkMuted,
-                        ),
-                      ),
+                      subtitleWidget ??
+                          Text(
+                            sub ?? '',
+                            maxLines: subtitleMaxLines,
+                            overflow: TextOverflow.ellipsis,
+                            style: PlayType.caption.copyWith(
+                              color: colors.inkMuted,
+                            ),
+                          ),
                     ],
                   ],
                 ),
