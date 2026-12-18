@@ -9,6 +9,7 @@ import 'package:openmaps/core/utils/format.dart';
 import 'package:openmaps/data/fakes/fake_map_service.dart';
 import 'package:openmaps/data/fakes/fake_search_service.dart';
 import 'package:openmaps/data/fakes/sample_data.dart';
+import 'package:openmaps/domain/entities/app_settings.dart';
 import 'package:openmaps/domain/entities/lat_lon.dart';
 import 'package:openmaps/domain/entities/lat_lon_bounds.dart';
 import 'package:openmaps/domain/entities/marker.dart';
@@ -22,6 +23,7 @@ import 'package:openmaps/state/place.dart';
 import 'package:openmaps/state/ports.dart';
 import 'package:openmaps/state/saved_places.dart';
 import 'package:openmaps/state/search.dart';
+import 'package:openmaps/state/settings.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
 /// A [SearchService] whose text search can be held open, so a query can be kept
@@ -551,5 +553,111 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ResultRowSkeleton), findsNothing);
     expect(find.text('Green Market'), findsOneWidget);
+  });
+
+  testWidgets('the part of a result that matched the query is bold', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: OpenMapsApp()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Search here'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(PlayTextField), 'coffee');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    // The name is a rich span whose "Coffee" run is heavier than the rest.
+    final Text title = tester.widget<Text>(find.text('Harbour Coffee'));
+    final List<TextSpan> spans = (title.textSpan! as TextSpan).children!
+        .cast<TextSpan>()
+        .toList();
+    expect(
+      spans
+          .firstWhere((TextSpan span) => span.text == 'Coffee')
+          .style
+          ?.fontWeight,
+      FontWeight.w700,
+    );
+    expect(
+      spans.firstWhere((TextSpan span) => span.text == 'Harbour ').style,
+      isNull,
+    );
+  });
+
+  testWidgets('the highlight follows the typed text before the debounce', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const ProviderScope(child: OpenMapsApp()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Search here'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(PlayTextField), 'coffee');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(find.text('Harbour Coffee'), findsOneWidget);
+
+    // Retype, then pump only inside the debounce window: the results are still
+    // the old ones, but the bold already follows the new text.
+    await tester.enterText(find.byType(PlayTextField), 'Harbour');
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final Text title = tester.widget<Text>(find.text('Harbour Coffee'));
+    final List<TextSpan> spans = (title.textSpan! as TextSpan).children!
+        .cast<TextSpan>()
+        .toList();
+    expect(
+      spans
+          .firstWhere((TextSpan span) => span.text == 'Harbour')
+          .style
+          ?.fontWeight,
+      FontWeight.w700,
+    );
+    expect(
+      spans.firstWhere((TextSpan span) => span.text == ' Coffee').style,
+      isNull,
+    );
+  });
+
+  testWidgets('a category query in the target language suggests the chip', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = ProviderContainer();
+    addTearDown(container.dispose);
+    await container
+        .read(settingsProvider.notifier)
+        .setLanguage(AppLanguage.german);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const OpenMapsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Hier suchen'));
+    await tester.pumpAndSettle();
+    // "Tankstellen" is the German name for the "Gas stations" category; the
+    // English synonyms alone would not resolve it.
+    await tester.enterText(find.byType(PlayTextField), 'Tankstellen');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+
+    final Finder suggestion = find.widgetWithText(PlayRow, 'Tankstellen');
+    expect(suggestion, findsOneWidget);
+    expect(
+      find.descendant(of: suggestion, matching: find.byIcon(PlayIcons.search)),
+      findsOneWidget,
+    );
+
+    // Tapping it browses the same category as the English name would.
+    await tester.tap(suggestion);
+    await tester.pumpAndSettle();
+    expect(container.read(selectedCategoryProvider), 'Gas stations');
+    expect(
+      (container.read(mapServiceProvider) as FakeMapService).markers,
+      isNotEmpty,
+    );
   });
 }

@@ -153,6 +153,87 @@ String placeCategoryLabel(AppLocalizations l10n, PlaceCategory category) =>
       _ => category.label,
     };
 
+/// Like [placeCategoryForSearch], but also matches the *localized* display name
+/// of each category. A query that names a category in the interface language —
+/// German "Tankstellen", Polish "Parki" — resolves to the same category chip as
+/// its English name, so the suggestion at the top of the results works in the
+/// target language too. English ids/labels/synonyms still match first.
+///
+/// The comparison folds diacritics, so a query typed without them still finds
+/// the label: German "Briefkasten" matches the "Briefkästen" chip.
+PlaceCategory? placeCategoryForSearchLocalized(
+  AppLocalizations l10n,
+  String? query,
+) {
+  final PlaceCategory? direct = placeCategoryForSearch(query);
+  if (direct != null) {
+    return direct;
+  }
+  if (query == null) {
+    return null;
+  }
+  final String value = _foldForMatch(query.trim());
+  if (value.isEmpty) {
+    return null;
+  }
+  for (final PlaceCategory category in placeCategories) {
+    if (_foldForMatch(placeCategoryLabel(l10n, category)) == value) {
+      return category;
+    }
+  }
+  return null;
+}
+
+/// Diacritics folded to their ASCII base so a query typed without them still
+/// matches the localized label ("Briefkasten" → "Briefkästen").
+const Map<String, String> _diacriticFold = <String, String>{
+  'ä': 'a',
+  'ö': 'o',
+  'ü': 'u',
+  'ß': 'ss',
+  'á': 'a',
+  'à': 'a',
+  'â': 'a',
+  'ã': 'a',
+  'å': 'a',
+  'é': 'e',
+  'è': 'e',
+  'ê': 'e',
+  'ë': 'e',
+  'í': 'i',
+  'ì': 'i',
+  'î': 'i',
+  'ï': 'i',
+  'ó': 'o',
+  'ò': 'o',
+  'ô': 'o',
+  'õ': 'o',
+  'ú': 'u',
+  'ù': 'u',
+  'û': 'u',
+  'ç': 'c',
+  'ñ': 'n',
+  'ą': 'a',
+  'ć': 'c',
+  'ę': 'e',
+  'ł': 'l',
+  'ń': 'n',
+  'ś': 's',
+  'ź': 'z',
+  'ż': 'z',
+};
+
+/// Lower-cases [value] and strips the [_diacriticFold] characters, for a lenient
+/// whole-label match.
+String _foldForMatch(String value) {
+  final StringBuffer out = StringBuffer();
+  for (final int rune in value.toLowerCase().runes) {
+    final String ch = String.fromCharCode(rune);
+    out.write(_diacriticFold[ch] ?? ch);
+  }
+  return out.toString();
+}
+
 /// The localized heading for a picker [group].
 String categoryGroupLabel(AppLocalizations l10n, String group) =>
     switch (group) {
