@@ -224,8 +224,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   Widget _body(BuildContext context, SearchState state, SavedPlaceSlot? pick) {
-    switch (state.status) {
-      case SearchStatus.loading:
+    switch (state.phase) {
+      case SearchPhase.loading:
         // Nothing to keep on screen: show the row skeletons at once. With
         // results already up, hold them until the controller decides the update
         // is taking long enough to warrant a skeleton — and keep the same rows
@@ -235,7 +235,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           return _loadingSkeleton();
         }
         return _currentResults(state, pick);
-      case SearchStatus.error:
+      case SearchPhase.error:
         final ({IconData icon, String text}) presentation = errorPresentation(
           state.error,
           fallback: context.l10n.searchUnavailable,
@@ -246,9 +246,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           text: presentation.text,
           onRetry: state.query.isEmpty ? null : () => _submit(state.query),
         );
-      case SearchStatus.idle:
+      case SearchPhase.idle:
         return _recentList();
-      case SearchStatus.data:
+      case SearchPhase.results:
+      case SearchPhase.browse:
         if (state.results.isEmpty && _suggestedCategory(state, pick) == null) {
           return _Message(
             icon: PlayIcons.unsupported,

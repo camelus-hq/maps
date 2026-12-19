@@ -103,10 +103,10 @@ class CategoryResultsSheet extends ConsumerWidget {
     ScrollController scrollController,
   ) {
     final PlayColors colors = PlayColors.of(context);
-    switch (search.status) {
-      case SearchStatus.loading:
+    switch (search.phase) {
+      case SearchPhase.loading:
         return _loading(scrollController);
-      case SearchStatus.error:
+      case SearchPhase.error:
         final ({IconData icon, String text}) presentation = errorPresentation(
           search.error,
           fallback: context.l10n.couldNotLoadPlaces,
@@ -130,9 +130,10 @@ class CategoryResultsSheet extends ConsumerWidget {
             ),
           ),
         );
-      case SearchStatus.idle:
+      case SearchPhase.idle:
         return _message(scrollController, const SizedBox.shrink());
-      case SearchStatus.data:
+      case SearchPhase.results:
+      case SearchPhase.browse:
         if (search.results.isEmpty) {
           return _message(
             scrollController,

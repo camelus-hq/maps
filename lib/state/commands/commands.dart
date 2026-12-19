@@ -891,10 +891,17 @@ List<Command> buildCommands(Ref ref) {
         // An on-map result set (a chip browse or "Show on map") keeps its other
         // pins: selecting one highlights it and leaves the rest for the user to
         // pick from — the browse is not dropped, so its chip stays selected. A
-        // plain search clears the others. Done here — the single path a list row
-        // and a map pin both use — so tapping a pin behaves exactly like tapping
-        // the matching list result.
-        final bool keepSet = ref.read(searchControllerProvider).onMap;
+        // plain search clears the others and *ends*: the place details take
+        // over, so leaving the finished result list (and the camera it was
+        // fitted to) around would re-summon the "Search this area" affordance
+        // once the camera replays onto the chosen place. Done here — the single
+        // path a list row and a map pin both use — so tapping a pin behaves
+        // exactly like tapping the matching list result.
+        final bool keepSet =
+            ref.read(searchControllerProvider).phase == SearchPhase.browse;
+        if (!keepSet) {
+          ref.read(searchControllerProvider.notifier).endSearch();
+        }
         ref.read(followModeProvider.notifier).disable();
         final MapService map = ref.read(mapServiceProvider);
         await map.setMarkers(
@@ -923,7 +930,7 @@ List<Command> buildCommands(Ref ref) {
         final Place? selected = ref.read(selectedPlaceProvider);
         ref.read(selectedPlaceProvider.notifier).clear();
         final MapService map = ref.read(mapServiceProvider);
-        if (ref.read(searchControllerProvider).onMap) {
+        if (ref.read(searchControllerProvider).phase == SearchPhase.browse) {
           // An on-map result set stays put (only the highlight is dropped) so
           // the user returns to it.
           await map.setMarkers(_clearedSelection(map.markers));

@@ -247,10 +247,10 @@ void main() {
       <String, Object?>{'text': 'ar'},
     ) as List<Object?>;
     expect(results.length, greaterThan(1));
-    expect(container.read(searchControllerProvider).onMap, isFalse);
+    expect(container.read(searchControllerProvider).phase, SearchPhase.results);
 
     await registry.dispatch('search.showOnMap', const <String, Object?>{});
-    expect(container.read(searchControllerProvider).onMap, isTrue);
+    expect(container.read(searchControllerProvider).phase, SearchPhase.browse);
 
     final Map<String, Object?> first = results.first as Map<String, Object?>;
     await registry.dispatch('place.select', <String, Object?>{
@@ -605,7 +605,7 @@ void main() {
     );
     // The sheet shows the typed error; there is no silent text-search fallback
     // and the previous category's pins are dropped.
-    expect(local.read(searchControllerProvider).status, SearchStatus.error);
+    expect(local.read(searchControllerProvider).phase, SearchPhase.error);
     expect(local.read(searchControllerProvider).results, isEmpty);
     expect((local.read(mapServiceProvider) as FakeMapService).markers, isEmpty);
   });

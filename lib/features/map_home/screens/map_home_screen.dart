@@ -74,7 +74,9 @@ class MapHomeScreen extends ConsumerWidget {
     final bool resultsOnMap =
         category != null ||
         ref.watch(
-          searchControllerProvider.select((SearchState state) => state.onMap),
+          searchControllerProvider.select(
+            (SearchState state) => state.phase == SearchPhase.browse,
+          ),
         );
     // While the pushed results route is open, that route owns the sheet.
     final bool categoryRouteOpen = ref.watch(categoryRouteOpenProvider);

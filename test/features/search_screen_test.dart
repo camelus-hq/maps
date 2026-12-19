@@ -266,7 +266,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // A plain search list is not on the map yet.
-    expect(container.read(searchControllerProvider).onMap, isFalse);
+    expect(container.read(searchControllerProvider).phase, SearchPhase.results);
     final Finder showOnMapRow = find.widgetWithText(PlayRow, 'Show on map');
     expect(showOnMapRow, findsOneWidget);
     expect(find.widgetWithText(PlayButton, 'Show on map'), findsNothing);
@@ -294,7 +294,7 @@ void main() {
 
     // The search screen is replaced by the results sheet over the map, and the
     // whole result set is pinned as a selectable set.
-    expect(container.read(searchControllerProvider).onMap, isTrue);
+    expect(container.read(searchControllerProvider).phase, SearchPhase.browse);
     final FakeMapService map =
         container.read(mapServiceProvider) as FakeMapService;
     final int pins = map.markers.length;
