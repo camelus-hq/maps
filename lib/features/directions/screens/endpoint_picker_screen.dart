@@ -123,10 +123,10 @@ class _EndpointPickerScreenState extends ConsumerState<EndpointPickerScreen> {
       };
 
   Widget _body(RouteEndpointTarget target, SearchState state) {
-    switch (state.status) {
-      case SearchStatus.loading:
+    switch (state.phase) {
+      case SearchPhase.loading:
         return const Center(child: PlaySpinner());
-      case SearchStatus.error:
+      case SearchPhase.error:
         final ({IconData icon, String text}) presentation = errorPresentation(
           state.error,
           fallback: context.l10n.searchUnavailable,
@@ -137,9 +137,10 @@ class _EndpointPickerScreenState extends ConsumerState<EndpointPickerScreen> {
           text: presentation.text,
           onRetry: state.query.isEmpty ? null : () => _submit(state.query),
         );
-      case SearchStatus.idle:
+      case SearchPhase.idle:
         return _emptyState(target);
-      case SearchStatus.data:
+      case SearchPhase.results:
+      case SearchPhase.browse:
         if (state.results.isEmpty) {
           return _Message(
             icon: PlayIcons.unsupported,

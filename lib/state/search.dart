@@ -17,27 +17,52 @@ import 'home.dart';
 import 'location.dart';
 import 'map_camera.dart';
 import 'map_viewport.dart';
+import 'place.dart';
 import 'ports.dart';
 import 'saved_places.dart';
 import 'usecases.dart';
 
-enum SearchStatus { idle, loading, data, error }
+/// The explicit lifecycle of a search.
+///
+/// One [SearchPhase] replaces the old `status` + `onMap` pair, so every UI
+/// consumer switches on a single phase instead of inferring the state from
+/// several flags that could drift apart. That drift was a real bug: a finished
+/// plain search kept its results (and the camera they were fitted to) after one
+/// was opened, so replaying the camera onto the chosen place looked like the
+/// user had panned away and re-summoned the "Search this area" affordance.
+enum SearchPhase {
+  /// Nothing searched: the recent list (and no result pins).
+  idle,
+
+  /// A query is running (a debounce is pending or the provider is in flight).
+  loading,
+
+  /// A plain text search's list, shown on the search screen. Picking a result
+  /// ends the search and hands the map to the place details.
+  results,
+
+  /// A result set pinned on the map as a selectable set — a category browse or
+  /// the search screen's "Show on map". Picking a place keeps the set.
+  browse,
+
+  /// The last query failed; [SearchState.error] carries the reason.
+  error,
+}
 
 /// Immutable search state surfaced to the search UI.
 class SearchState {
   const SearchState({
     this.query = '',
-    this.status = SearchStatus.idle,
+    this.phase = SearchPhase.idle,
     this.results = const <Place>[],
     this.error,
     this.lastQuery,
     this.resultsCamera,
-    this.onMap = false,
     this.showSkeleton = false,
   });
 
   final String query;
-  final SearchStatus status;
+  final SearchPhase phase;
   final List<Place> results;
   final AppException? error;
 
@@ -47,35 +72,25 @@ class SearchState {
   /// The camera the results were fitted to; used to detect a later pan.
   final Camera? resultsCamera;
 
-  /// Whether the results are pinned on the map as a persistent set the user
-  /// picks from — a category browse (a chip or a query that names a category)
-  /// or the search screen's "Show on map" action.
-  ///
-  /// Selecting a place from an on-map set keeps the other pins; a plain search
-  /// list (`onMap` false) focuses the single chosen place instead.
-  final bool onMap;
-
   final bool showSkeleton;
 
   SearchState copyWith({
     String? query,
-    SearchStatus? status,
+    SearchPhase? phase,
     List<Place>? results,
     AppException? error,
     bool clearError = false,
     String? lastQuery,
     bool clearResults = false,
     Camera? resultsCamera,
-    bool? onMap,
     bool? showSkeleton,
   }) => SearchState(
     query: query ?? this.query,
-    status: status ?? this.status,
+    phase: phase ?? this.phase,
     results: clearResults ? const <Place>[] : (results ?? this.results),
     error: clearError ? null : (error ?? this.error),
     lastQuery: clearResults ? null : (lastQuery ?? this.lastQuery),
     resultsCamera: clearResults ? null : (resultsCamera ?? this.resultsCamera),
-    onMap: clearResults ? false : (onMap ?? this.onMap),
     showSkeleton: showSkeleton ?? this.showSkeleton,
   );
 }
@@ -103,7 +118,7 @@ class SearchController extends Notifier<SearchState> {
     _skeleton?.cancel();
     state = state.copyWith(
       query: query,
-      status: SearchStatus.loading,
+      phase: SearchPhase.loading,
       clearResults: clearResults,
       clearError: true,
       showSkeleton: clearResults || state.results.isEmpty,
@@ -111,12 +126,12 @@ class SearchController extends Notifier<SearchState> {
   }
 
   void _awaitSkeleton() {
-    if (state.status != SearchStatus.loading || state.showSkeleton) {
+    if (state.phase != SearchPhase.loading || state.showSkeleton) {
       return;
     }
     _skeleton?.cancel();
     _skeleton = Timer(_debounceDelay, () {
-      if (state.status == SearchStatus.loading) {
+      if (state.phase == SearchPhase.loading) {
         state = state.copyWith(showSkeleton: true);
       }
     });
@@ -129,7 +144,7 @@ class SearchController extends Notifier<SearchState> {
       _skeleton?.cancel();
       state = state.copyWith(
         query: query,
-        status: SearchStatus.idle,
+        phase: SearchPhase.idle,
         clearResults: true,
         clearError: true,
         showSkeleton: false,
@@ -194,10 +209,10 @@ class SearchController extends Notifier<SearchState> {
   /// No-op unless there is a finished result set to show. It does not re-run
   /// the query or move the camera — the results are already the ones on screen.
   void showOnMap() {
-    if (state.status != SearchStatus.data || state.results.isEmpty) {
+    if (state.phase != SearchPhase.results || state.results.isEmpty) {
       return;
     }
-    state = state.copyWith(onMap: true);
+    state = state.copyWith(phase: SearchPhase.browse);
   }
 
   /// Browses a category around the user (the chips / `search.category`
@@ -269,7 +284,7 @@ class SearchController extends Notifier<SearchState> {
   void _showError(AppException error) {
     _skeleton?.cancel();
     state = state.copyWith(
-      status: SearchStatus.error,
+      phase: SearchPhase.error,
       clearResults: true,
       error: error,
       showSkeleton: false,
@@ -308,11 +323,10 @@ class SearchController extends Notifier<SearchState> {
     final MapService map = ref.read(mapServiceProvider);
     ref.read(followModeProvider.notifier).disable();
     state = state.copyWith(
-      status: SearchStatus.data,
+      phase: onMap ? SearchPhase.browse : SearchPhase.results,
       results: places,
       lastQuery: expectedQuery,
       clearError: true,
-      onMap: onMap,
       showSkeleton: false,
     );
     unawaited(
@@ -424,6 +438,24 @@ class SearchController extends Notifier<SearchState> {
     );
   }
 
+  /// Ends a finished plain search whose result the user has opened.
+  ///
+  /// A plain list has no on-map surface to return to, so the place details take
+  /// over and the results (with the camera they were fitted to) must not linger
+  /// — otherwise replaying the camera onto the chosen place looked like the user
+  /// had panned away from a still-active result set.
+  ///
+  /// Unlike [reset] this leaves the map markers alone: the caller owns the pins
+  /// ([`place.select`] is about to replace them with the single chosen pin).
+  void endSearch() {
+    _debounce?.cancel();
+    _skeleton?.cancel();
+    if (state.phase == SearchPhase.idle) {
+      return;
+    }
+    state = const SearchState();
+  }
+
   void reset() {
     _debounce?.cancel();
     _skeleton?.cancel();
@@ -445,14 +477,19 @@ class SearchController extends Notifier<SearchState> {
 final NotifierProvider<SearchController, SearchState> searchControllerProvider =
     NotifierProvider<SearchController, SearchState>(SearchController.new);
 
-/// True when search results are shown but the map has been panned away from
-/// them — the "Search this area" affordance.
+/// True when an on-map result set is shown but the map has been panned away
+/// from it — the "Search this area" affordance.
+///
+/// It belongs to the [SearchPhase.browse] surface only: a plain search list
+/// lives on the search screen, and once a place is open the place details own
+/// the map, so neither shows the affordance.
 final Provider<bool> searchAreaVisibleProvider = Provider<bool>((Ref ref) {
   final SearchState search = ref.watch(searchControllerProvider);
+  final Place? selected = ref.watch(selectedPlaceProvider);
   final Camera? camera = ref.watch(mapCameraProvider).value;
-  final String? query = search.lastQuery;
   final Camera? fitted = search.resultsCamera;
-  if (query == null ||
+  if (search.phase != SearchPhase.browse ||
+      selected != null ||
       fitted == null ||
       camera == null ||
       search.results.isEmpty) {

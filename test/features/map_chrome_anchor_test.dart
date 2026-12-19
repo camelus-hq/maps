@@ -339,10 +339,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(
-      container.read(searchControllerProvider).status,
-      SearchStatus.loading,
-    );
+    expect(container.read(searchControllerProvider).phase, SearchPhase.loading);
     final SheetAnchor? anchor = container.read(sheetAnchorProvider);
     expect(anchor, isNotNull, reason: 'the chrome has nothing to attach to');
     expect(anchor!.topInset, closeTo(360, 1.5));
