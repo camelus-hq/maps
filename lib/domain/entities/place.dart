@@ -1,6 +1,8 @@
 import '../../core/utils/osm_image.dart';
 import '../../core/utils/osm_payments.dart';
 import 'lat_lon.dart';
+import 'lat_lon_bounds.dart';
+import 'place_kind.dart';
 
 /// A search result, a saved place or a map POI.
 ///
@@ -27,6 +29,8 @@ class Place {
     this.openingHours,
     this.osmTags = const <String, String>{},
     this.countryCode,
+    this.kind = PlaceKind.poi,
+    this.bounds,
   });
 
   final String id;
@@ -60,6 +64,20 @@ class Place {
   /// The ISO 3166-1 alpha-2 country code (e.g. `DE`) the provider reported for
   /// the place, when it publishes one. Drives region-aware currency.
   final String? countryCode;
+
+  /// What kind of place this is (the provider's feature class). [PlaceKind.poi]
+  /// is the default for anything the provider did not classify.
+  final PlaceKind kind;
+
+  /// The rectangle the provider reported for the place, when it published one.
+  /// Only area results (a city, region, street…) carry it; used to fit the
+  /// camera to the area and as the fallback highlight when the exact outline
+  /// cannot be fetched.
+  final LatLonBounds? bounds;
+
+  /// Whether selecting this place should highlight its extent (and fit the
+  /// camera to it) instead of dropping a pin at its centre.
+  bool get isArea => kind.isArea && bounds != null;
 
   /// The country the place is in, for currency: [countryCode] when the provider
   /// gave one, else an OSM `addr:country` / `is_in:country_code` tag. Returns
@@ -146,6 +164,10 @@ class Place {
       openingHours: openingHours ?? osm.openingHours,
       osmTags: osm.osmTags.isNotEmpty ? osm.osmTags : osmTags,
       countryCode: countryCode ?? osm.countryCode,
+      // The geocoder's feature class and extent describe *this* result; the OSM
+      // element lookup only fills display/contact details, so they stay ours.
+      kind: kind,
+      bounds: bounds,
     );
   }
 

@@ -1,5 +1,7 @@
 import '../../domain/entities/lat_lon.dart';
+import '../../domain/entities/lat_lon_bounds.dart';
 import '../../domain/entities/place.dart';
+import '../../domain/entities/place_kind.dart';
 
 /// Lenient mapper from a Mapbox Geocoding v5 feature to a domain [Place].
 ///
@@ -30,6 +32,60 @@ abstract final class MapboxGeocodingMapper {
       category: _category(raw),
       address: placeName is String && placeName.isNotEmpty ? placeName : null,
       countryCode: _countryCode(raw),
+      kind: _kind(raw),
+      bounds: _bounds(raw['bbox']),
+    );
+  }
+
+  /// The feature's `place_type` mapped onto our own [PlaceKind]. Mapbox answers
+  /// a single-element list for a plain result.
+  static PlaceKind _kind(Map<String, Object?> feature) {
+    final Object? raw = feature['place_type'];
+    if (raw is! List<Object?>) {
+      return PlaceKind.poi;
+    }
+    for (final Object? entry in raw) {
+      final PlaceKind? kind = _kindFromName(entry);
+      if (kind != null) {
+        return kind;
+      }
+    }
+    return PlaceKind.poi;
+  }
+
+  static PlaceKind? _kindFromName(Object? raw) {
+    if (raw is! String) {
+      return null;
+    }
+    return switch (raw.trim().toLowerCase()) {
+      'country' => PlaceKind.country,
+      'region' => PlaceKind.region,
+      'district' => PlaceKind.district,
+      // Mapbox calls a city/town/village a `place`.
+      'place' => PlaceKind.city,
+      'locality' => PlaceKind.locality,
+      'neighborhood' => PlaceKind.neighborhood,
+      'address' => PlaceKind.address,
+      'poi' || 'point' => PlaceKind.poi,
+      _ => null,
+    };
+  }
+
+  /// Mapbox's `bbox` is `[minLon, minLat, maxLon, maxLat]`.
+  static LatLonBounds? _bounds(Object? raw) {
+    if (raw is! List<Object?> || raw.length < 4) {
+      return null;
+    }
+    final LatLon? southWest = LatLon.tryParse(raw[1], raw[0]);
+    final LatLon? northEast = LatLon.tryParse(raw[3], raw[2]);
+    if (southWest == null || northEast == null) {
+      return null;
+    }
+    return LatLonBounds(
+      north: northEast.latitude,
+      south: southWest.latitude,
+      east: northEast.longitude,
+      west: southWest.longitude,
     );
   }
 

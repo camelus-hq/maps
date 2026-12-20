@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openmaps/data/dto/photon_place_mapper.dart';
 import 'package:openmaps/domain/entities/place.dart';
+import 'package:openmaps/domain/entities/place_kind.dart';
 
 void main() {
   group('PhotonPlaceMapper', () {
@@ -125,6 +126,60 @@ void main() {
           reason: 'raw: $raw',
         );
       }
+    });
+
+    test('reads a city\'s kind and its west/north/east/south extent', () {
+      final Place? place = PhotonPlaceMapper.fromFeature(<String, Object?>{
+        'geometry': <String, Object?>{
+          'coordinates': <Object?>[13.405, 52.52],
+        },
+        'properties': <String, Object?>{
+          'osm_id': 62422,
+          'osm_type': 'R',
+          'name': 'Berlin',
+          'type': 'city',
+          'extent': <Object?>[13.088345, 52.6755087, 13.7611609, 52.3382448],
+        },
+      });
+      expect(place?.kind, PlaceKind.city);
+      expect(place?.isArea, isTrue);
+      expect(place?.bounds?.west, 13.088345);
+      expect(place?.bounds?.north, 52.6755087);
+      expect(place?.bounds?.east, 13.7611609);
+      expect(place?.bounds?.south, 52.3382448);
+    });
+
+    test('classifies a street and leaves a plain POI a point', () {
+      Place? withType(String type) => PhotonPlaceMapper.fromFeature(
+        <String, Object?>{
+          'geometry': <String, Object?>{
+            'coordinates': <Object?>[13.38, 52.516],
+          },
+          'properties': <String, Object?>{
+            'osm_id': 1125871007,
+            'osm_type': 'W',
+            'name': 'Unter den Linden',
+            'type': type,
+            'extent': <Object?>[13.3819151, 52.5164824, 13.3829402, 52.516414],
+          },
+        },
+      );
+      expect(withType('street')?.kind, PlaceKind.street);
+      expect(withType('street')?.isArea, isTrue);
+
+      final Place? house = PhotonPlaceMapper.fromFeature(<String, Object?>{
+        'geometry': <String, Object?>{
+          'coordinates': <Object?>[13.4, 52.5],
+        },
+        'properties': <String, Object?>{
+          'osm_id': 1,
+          'osm_type': 'N',
+          'name': 'House',
+          'type': 'house',
+        },
+      });
+      expect(house?.kind, PlaceKind.address);
+      expect(house?.isArea, isFalse);
     });
   });
 }

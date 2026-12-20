@@ -1,3 +1,4 @@
+import '../entities/area_outline.dart';
 import '../entities/camera.dart';
 import '../entities/friend_marker.dart';
 import '../entities/lat_lon.dart';
@@ -72,6 +73,14 @@ abstract interface class MapService {
 
   /// The currently visible markers.
   List<Marker> get markers;
+
+  /// Draws the highlight of a selected **area** result — the filled boundary of
+  /// a region/city, or the line of a street — on its own layer above the base
+  /// map but below the result pins. `null` clears it.
+  Future<void> setAreaHighlight(AreaOutline? outline);
+
+  /// The area highlight currently drawn.
+  AreaOutline? get areaHighlight;
 
   /// Switches the base map style (layers switcher).
   Future<void> setBaseStyle(BaseMapStyle style);

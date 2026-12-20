@@ -19,12 +19,14 @@ import '../../data/fakes/fake_social_service.dart';
 import '../../domain/deep_link.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/app_update.dart';
+import '../../domain/entities/area_outline.dart';
 import '../../domain/entities/camera.dart';
 import '../../domain/entities/cycling_options.dart';
 import '../../domain/entities/friend.dart';
 import '../../domain/entities/friend_location.dart';
 import '../../domain/entities/friend_marker.dart';
 import '../../domain/entities/lat_lon.dart';
+import '../../domain/entities/lat_lon_bounds.dart';
 import '../../domain/entities/live_share.dart';
 import '../../domain/entities/location_sample.dart';
 import '../../domain/entities/map_style.dart';
@@ -32,6 +34,7 @@ import '../../domain/entities/marker.dart';
 import '../../domain/entities/metric_event.dart';
 import '../../domain/entities/place.dart';
 import '../../domain/entities/place_category.dart';
+import '../../domain/entities/place_kind.dart';
 import '../../domain/entities/place_visit.dart';
 import '../../domain/entities/price_range.dart';
 import '../../domain/entities/push.dart';
@@ -55,6 +58,7 @@ import '../../domain/ports/map_service.dart';
 import '../../domain/ports/place_visits_repository.dart';
 import '../../domain/ports/settings_repository.dart';
 import '../../domain/usecases/trip_gpx.dart';
+import '../area_highlight.dart';
 import '../config.dart';
 import '../deep_link.dart';
 import '../feedback.dart';
@@ -655,6 +659,34 @@ List<Command> buildCommands(Ref ref) {
           .toList(growable: false),
     ),
     Command(
+      id: 'map.area',
+      description:
+          'The area highlight currently drawn for a selected region/city/street '
+          '(polygon and line counts plus bounds), or null when none.',
+      handler: (CommandRequest request) async {
+        final AreaOutline? outline = ref.read(mapServiceProvider).areaHighlight;
+        if (outline == null) {
+          return null;
+        }
+        final LatLonBounds? bounds = outline.bounds;
+        return <String, Object?>{
+          'areas': outline.areas.length,
+          'holes': outline.areas.fold<int>(
+            0,
+            (int total, AreaPolygon area) => total + area.holes.length,
+          ),
+          'lines': outline.lines.length,
+          if (bounds != null)
+            'bounds': <String, Object?>{
+              'north': bounds.north,
+              'south': bounds.south,
+              'east': bounds.east,
+              'west': bounds.west,
+            },
+        };
+      },
+    ),
+    Command(
       id: 'map.transitStops',
       description:
           'List the transit stop circles drawn for the selected journey '
@@ -864,10 +896,11 @@ List<Command> buildCommands(Ref ref) {
     Command(
       id: 'place.select',
       description:
-          'Select a place by id; highlights it (params: {id, focus?}). A plain '
-          'search clears the other result pins; an on-map result set (a chip '
-          'browse or "Show on map") keeps them. Set focus:false to leave the '
-          'camera as-is.',
+          'Select a place by id; highlights it (params: {id, focus?}). An area '
+          'result (a city, region or street) is outlined and the camera fitted '
+          'to it; a point result drops a pin. A plain search clears the other '
+          'result pins; an on-map result set (a chip browse or "Show on map") '
+          'keeps them. Set focus:false to leave the camera as-is.',
       handler: (CommandRequest request) async {
         final Object? id = request.params['id'];
         if (id is! String || id.isEmpty) {
@@ -904,6 +937,26 @@ List<Command> buildCommands(Ref ref) {
         }
         ref.read(followModeProvider.notifier).disable();
         final MapService map = ref.read(mapServiceProvider);
+        final LatLonBounds? areaBounds = place.isArea ? place.bounds : null;
+        if (areaBounds != null) {
+          // An area result (a city, region or street) is *highlighted* and the
+          // camera is fitted to it, rather than a pin dropped at its centre.
+          // The bounds are what the geocoder reported; the exact boundary is
+          // fetched and swapped in by the highlight controller.
+          if (!keepSet) {
+            await map.setMarkers(const <Marker>[]);
+          }
+          await ref.read(areaHighlightProvider.notifier).show(place);
+          if (focus) {
+            await map.fitCoordinates(<LatLon>[
+              LatLon(areaBounds.south, areaBounds.west),
+              LatLon(areaBounds.north, areaBounds.east),
+            ]);
+          }
+          return _placeJson(place);
+        }
+        // A point result: drop any highlight left by a previously selected area.
+        ref.read(areaHighlightProvider.notifier).clear();
         await map.setMarkers(
           keepSet
               ? _withSelected(map.markers, place)
@@ -929,6 +982,8 @@ List<Command> buildCommands(Ref ref) {
       handler: (CommandRequest request) async {
         final Place? selected = ref.read(selectedPlaceProvider);
         ref.read(selectedPlaceProvider.notifier).clear();
+        // A selected area's outline goes with the sheet, like its pin does.
+        ref.read(areaHighlightProvider.notifier).clear();
         final MapService map = ref.read(mapServiceProvider);
         if (ref.read(searchControllerProvider).phase == SearchPhase.browse) {
           // An on-map result set stays put (only the highlight is dropped) so
@@ -3264,6 +3319,14 @@ Map<String, Object?> _placeJson(Place place) => <String, Object?>{
   if (place.openingHours != null) 'openingHours': place.openingHours,
   if (place.countryCode != null) 'countryCode': place.countryCode,
   if (place.regionCode != null) 'region': place.regionCode,
+  if (place.kind != PlaceKind.poi) 'kind': place.kind.name,
+  if (place.bounds != null)
+    'bounds': <String, Object?>{
+      'north': place.bounds?.north,
+      'south': place.bounds?.south,
+      'east': place.bounds?.east,
+      'west': place.bounds?.west,
+    },
   if (place.osmTags.isNotEmpty) 'osmTags': place.osmTags,
   if (place.imageUrls.isNotEmpty) 'images': place.imageUrls,
   if (place.paymentMethods.isNotEmpty)
