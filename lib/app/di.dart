@@ -33,6 +33,7 @@ import '../data/notifications/local_navigation_notifications.dart';
 import '../data/notifications/local_push_notifications.dart';
 import '../data/notifications/push_registrar.dart';
 import '../data/osm/osm_search_service.dart';
+import '../data/osm/overpass_area_outline_source.dart';
 import '../data/osm/overpass_place_source.dart';
 import '../data/platform/url_launcher_external_actions.dart';
 import '../data/transitous/transitous_transit_routing_service.dart';
@@ -159,6 +160,22 @@ List<Override> buildAppOverrides(
     osmPlaceSourceProvider.overrideWith((Ref ref) {
       final bool camelus = _camelusSelected(ref, config);
       return OverpassPlaceSource(
+        client: _httpClient(ref, apiKey: camelus ? config.camelusApiToken : ''),
+        baseUrl: camelus
+            ? config.camelusOverpassBaseUrl
+            : config.overpassBaseUrl,
+        userAgent: config.searchUserAgent,
+        minInterval: const Duration(seconds: 1),
+      );
+    }),
+    // The exact boundary of a selected area result (a city, region or street),
+    // fetched from OpenStreetMap through the same Overpass host. Only queried
+    // when the result carries an OSM id (the OSM/Camelus backends); a Mapbox
+    // result id is not an OSM reference, so the highlight keeps the geocoder's
+    // coarse rectangle.
+    areaOutlineSourceProvider.overrideWith((Ref ref) {
+      final bool camelus = _camelusSelected(ref, config);
+      return OverpassAreaOutlineSource(
         client: _httpClient(ref, apiKey: camelus ? config.camelusApiToken : ''),
         baseUrl: camelus
             ? config.camelusOverpassBaseUrl

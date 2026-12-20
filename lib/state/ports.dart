@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/fakes/fake_anonymous_identity.dart';
 import '../data/fakes/fake_app_installer.dart';
 import '../data/fakes/fake_app_version_source.dart';
+import '../data/fakes/fake_area_outline_source.dart';
 import '../data/fakes/fake_external_actions.dart';
 import '../data/fakes/fake_feedback_service.dart';
 import '../data/fakes/fake_live_share_notifications.dart';
@@ -32,6 +33,7 @@ import '../domain/ports/anonymous_identity.dart';
 import '../domain/ports/app_database.dart';
 import '../domain/ports/app_installer.dart';
 import '../domain/ports/app_version_source.dart';
+import '../domain/ports/area_outline_source.dart';
 import '../domain/ports/external_actions.dart';
 import '../domain/ports/feedback_service.dart';
 import '../domain/ports/live_share_notifications.dart';
@@ -90,6 +92,12 @@ final Provider<TransitRoutingService> transitRoutingServiceProvider =
 final Provider<SearchService> searchServiceProvider = Provider<SearchService>(
   (Ref ref) => const FakeSearchService(),
 );
+
+/// Draws the outline of an area search result (a region, city or street). The
+/// keyless default draws the geocoder's coarse rectangle; `lib/app/di.dart`
+/// wires the real OpenStreetMap boundary lookup for the OSM/Camelus backends.
+final Provider<AreaOutlineSource> areaOutlineSourceProvider =
+    Provider<AreaOutlineSource>((Ref ref) => const FakeAreaOutlineSource());
 
 final Provider<LocationService> locationServiceProvider =
     Provider<LocationService>((Ref ref) => const FakeLocationService());

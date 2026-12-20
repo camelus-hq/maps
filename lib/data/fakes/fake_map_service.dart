@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import '../../domain/entities/area_outline.dart';
 import '../../domain/entities/camera.dart';
 import '../../domain/entities/friend_marker.dart';
 import '../../domain/entities/lat_lon.dart';
@@ -36,6 +37,7 @@ class FakeMapService implements MapService {
       StreamController<String>.broadcast();
   Camera _camera;
   List<Marker> _markers = const <Marker>[];
+  AreaOutline? _areaHighlight;
   List<Marker> _savedMarkers = const <Marker>[];
   List<FriendMarker> _friendMarkers = const <FriendMarker>[];
   List<ReviewMarker> _reviewMarkers = const <ReviewMarker>[];
@@ -114,6 +116,14 @@ class FakeMapService implements MapService {
   @override
   Future<void> setMarkers(List<Marker> markers) async {
     _markers = List<Marker>.unmodifiable(markers);
+  }
+
+  @override
+  AreaOutline? get areaHighlight => _areaHighlight;
+
+  @override
+  Future<void> setAreaHighlight(AreaOutline? outline) async {
+    _areaHighlight = outline;
   }
 
   @override

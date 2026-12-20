@@ -1,6 +1,8 @@
 import '../../core/utils/osm_ref.dart';
 import '../../domain/entities/lat_lon.dart';
+import '../../domain/entities/lat_lon_bounds.dart';
 import '../../domain/entities/place.dart';
+import '../../domain/entities/place_kind.dart';
 
 /// Lenient mapper for **Photon** (`photon.komoot.io`) GeoJSON features, the
 /// key-less OpenStreetMap geocoder that powers OpenStreetMap search.
@@ -42,7 +44,60 @@ abstract final class PhotonPlaceMapper {
           _string(properties['osm_key'], 60),
       address: _address(properties),
       countryCode: _alpha2(properties['countrycode']),
+      kind: _kind(properties),
+      bounds: _bounds(properties['extent']),
     );
+  }
+
+  /// Photon's `type` mapped onto our own [PlaceKind]. Falls back to the OSM
+  /// `place` value when `type` is missing, and to a point for anything unknown.
+  static PlaceKind _kind(Map<String, Object?> properties) {
+    final PlaceKind? fromType = _kindFromName(properties['type']);
+    if (fromType != null) {
+      return fromType;
+    }
+    return _kindFromName(properties['osm_value']) ?? PlaceKind.poi;
+  }
+
+  static PlaceKind? _kindFromName(Object? raw) {
+    if (raw is! String) {
+      return null;
+    }
+    return switch (raw.trim().toLowerCase()) {
+      'house' || 'building' => PlaceKind.address,
+      'street' || 'road' => PlaceKind.street,
+      'neighbourhood' || 'neighborhood' || 'suburb' => PlaceKind.neighborhood,
+      'locality' || 'village' || 'hamlet' => PlaceKind.locality,
+      'district' || 'county' || 'borough' => PlaceKind.district,
+      'city' || 'town' || 'municipality' => PlaceKind.city,
+      'state' || 'region' || 'province' => PlaceKind.region,
+      'country' => PlaceKind.country,
+      'other' || 'poi' => PlaceKind.poi,
+      _ => null,
+    };
+  }
+
+  /// Photon's `extent` is `[minLon, maxLat, maxLon, minLat]` — i.e.
+  /// `[west, north, east, south]`, not the GeoJSON order.
+  static LatLonBounds? _bounds(Object? raw) {
+    if (raw is! List<Object?> || raw.length < 4) {
+      return null;
+    }
+    final LatLon? northWest = LatLon.tryParse(raw[1], raw[0]);
+    final LatLon? southEast = LatLon.tryParse(raw[3], raw[2]);
+    if (northWest == null || southEast == null) {
+      return null;
+    }
+    final LatLonBounds bounds = LatLonBounds(
+      north: northWest.latitude,
+      south: southEast.latitude,
+      east: southEast.longitude,
+      west: northWest.longitude,
+    );
+    if (bounds.north < bounds.south || bounds.east < bounds.west) {
+      return null;
+    }
+    return bounds;
   }
 
   /// A two-letter ISO country code from Photon's `countrycode`, uppercased, or

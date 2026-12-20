@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 
 import '../../core/utils/osm_ref.dart';
+import '../../domain/entities/area_outline.dart';
 import '../../domain/entities/camera.dart';
 import '../../domain/entities/friend_marker.dart';
 import '../../domain/entities/lat_lon.dart';
@@ -139,6 +140,7 @@ class MapboxMapService implements MapService {
       <StreamSubscription<MapContentGestureContext>>[];
   List<Marker> _markers = const <Marker>[];
   List<Marker> _savedMarkers = const <Marker>[];
+  AreaOutline? _areaHighlight;
   List<FriendMarker> _friendMarkers = const <FriendMarker>[];
   List<ReviewMarker> _reviewMarkers = const <ReviewMarker>[];
   List<RouteLine> _routeLines = const <RouteLine>[];
@@ -153,6 +155,8 @@ class MapboxMapService implements MapService {
   PointAnnotationManager? _friendPointManager;
   PointAnnotationManager? _reviewPointManager;
   PointAnnotationManager? _transitStopManager;
+  PolygonAnnotationManager? _areaPolygonManager;
+  PolylineAnnotationManager? _areaLineManager;
   PolylineAnnotationManager? _lineManager;
   PolylineAnnotationManager? _trailManager;
   final FriendMarkerComposer _friendMarkerComposer = FriendMarkerComposer();
@@ -181,6 +185,9 @@ class MapboxMapService implements MapService {
 
   @override
   List<Marker> get markers => _markers;
+
+  @override
+  AreaOutline? get areaHighlight => _areaHighlight;
 
   @override
   List<Marker> get savedMarkers => _savedMarkers;
@@ -374,6 +381,9 @@ class MapboxMapService implements MapService {
     // The traffic ramp is brightness-dependent too (its deep greens/reds vanish
     // on the night preset), so refresh it as well.
     unawaited(_syncTraffic());
+    // The area-highlight colours follow the theme; redraw so a selected region
+    // stays legible on the night preset.
+    unawaited(setAreaHighlight(_areaHighlight));
   }
 
   Future<void> _syncTheme() async {
@@ -402,6 +412,9 @@ class MapboxMapService implements MapService {
   Future<void> _syncContent() async {
     unawaited(_ensureBearingPuck());
     unawaited(_syncLanguage());
+    // The area highlight is drawn first so its layer sits at the bottom, under
+    // the result pins and above the basemap's own boundaries.
+    await setAreaHighlight(_areaHighlight);
     await setMarkers(_markers);
     await setSavedMarkers(_savedMarkers);
     await setFriendMarkers(_friendMarkers);
@@ -494,6 +507,8 @@ class MapboxMapService implements MapService {
     _friendPointManager = null;
     _reviewPointManager = null;
     _transitStopManager = null;
+    _areaPolygonManager = null;
+    _areaLineManager = null;
     _lineManager = null;
     _trailManager = null;
     _interactionsAdded = false;
@@ -554,6 +569,85 @@ class MapboxMapService implements MapService {
       // Map disposed mid-flight; state is retained and replayed on attach.
     }
   }
+
+  /// The area-highlight fill colour (with alpha baked in) and stroke colour for
+  /// the current brightness — our own teal, translucent so the map reads
+  /// through it.
+  static const int _areaFillLight = 0x2E116B5B;
+  static const int _areaFillDark = 0x3D4BD6B6;
+  static const int _areaStrokeLight = 0xFF116B5B;
+  static const int _areaStrokeDark = 0xFF4BD6B6;
+
+  @override
+  Future<void> setAreaHighlight(AreaOutline? outline) async {
+    _areaHighlight = outline;
+    final MapboxMap? map = _map;
+    if (map == null || !_gate.isOpen) {
+      return; // stashed; replayed by [onStyleLoaded]
+    }
+    try {
+      final PolygonAnnotationManager polygons = _areaPolygonManager ??=
+          await map.annotations.createPolygonAnnotationManager();
+      final PolylineAnnotationManager lines = _areaLineManager ??= await map
+          .annotations
+          .createPolylineAnnotationManager();
+      await polygons.deleteAll();
+      await lines.deleteAll();
+      final AreaOutline? current = _areaHighlight;
+      if (current == null) {
+        return;
+      }
+      for (final AreaPolygon area in current.areas) {
+        if (!area.isDrawable) {
+          continue;
+        }
+        await polygons.create(
+          PolygonAnnotationOptions(
+            geometry: Polygon(
+              coordinates: <List<Position>>[
+                _ring(area.outer),
+                for (final List<LatLon> hole in area.holes)
+                  if (hole.length >= 3) _ring(hole),
+              ],
+            ),
+            fillColor: _darkMode ? _areaFillDark : _areaFillLight,
+            fillOutlineColor: _darkMode ? _areaStrokeDark : _areaStrokeLight,
+          ),
+        );
+      }
+      for (final List<LatLon> line in current.lines) {
+        if (line.length < 2) {
+          continue;
+        }
+        await lines.create(
+          PolylineAnnotationOptions(
+            geometry: LineString(
+              coordinates: <Position>[
+                for (final LatLon point in line)
+                  Position(point.longitude, point.latitude),
+              ],
+            ),
+            lineColor: _darkMode ? _areaStrokeDark : _areaStrokeLight,
+            lineWidth: _areaLineWidth,
+            lineEmissiveStrength: _darkMode ? 1.0 : null,
+          ),
+        );
+      }
+    } catch (_) {
+      // Map disposed mid-flight; state is retained and replayed on attach.
+    }
+  }
+
+  /// How wide a highlighted street (drawn as a line) is.
+  static const double _areaLineWidth = 6;
+
+  /// A ring as a closed list of positions (a polygon ring must repeat its first
+  /// vertex at the end; the geocoders do not always).
+  static List<Position> _ring(List<LatLon> ring) => <Position>[
+    for (final LatLon point in ring) Position(point.longitude, point.latitude),
+    if (ring.isNotEmpty && ring.first != ring.last)
+      Position(ring.first.longitude, ring.first.latitude),
+  ];
 
   @override
   Future<void> setSavedMarkers(List<Marker> markers) async {
@@ -770,6 +864,8 @@ class MapboxMapService implements MapService {
       _friendPointManager = null;
       _reviewPointManager = null;
       _transitStopManager = null;
+      _areaPolygonManager = null;
+      _areaLineManager = null;
       _lineManager = null;
       _trailManager = null;
       unawaited(_syncContent());
@@ -859,7 +955,8 @@ class MapboxMapService implements MapService {
 
   /// Where the traffic layer belongs in the style stack: immediately below the
   /// bottom-most annotation layer, which puts it above the basemap's roads but
-  /// below the result pins, the planned route and the travelled path.
+  /// below the area highlight, the result pins, the planned route and the
+  /// travelled path.
   ///
   /// Annotation managers are created in draw order, so the first one holds the
   /// lowest annotation layer. `null` (no position → top of the stack) is only
@@ -867,7 +964,11 @@ class MapboxMapService implements MapService {
   /// the next style/content sync, by which point one does.
   Future<LayerPosition?> _trafficLayerPosition(MapboxMap map) async {
     final String? anchor =
-        _pointManager?.id ?? _lineManager?.id ?? _trailManager?.id;
+        _areaPolygonManager?.id ??
+        _areaLineManager?.id ??
+        _pointManager?.id ??
+        _lineManager?.id ??
+        _trailManager?.id;
     if (anchor == null || !await map.styleLayerExists(anchor)) {
       return null;
     }

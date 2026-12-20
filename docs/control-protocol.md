@@ -169,6 +169,7 @@ sync test fails if it drifts from the registry.
 | `feedback.open` | Capture the current screen and open the feedback form (the same thing tapping the alpha banner does). |
 | `feedback.send` | Send a feedback report with a screenshot of the current screen (params: {text}). |
 | `feedback.state` | Report the feedback configuration and the last send status. |
+| `map.area` | The area highlight currently drawn for a selected region/city/street (polygon and line counts plus bounds), or null when none. |
 | `map.camera.get` | Return the current map camera. |
 | `map.camera.set` | Move the map camera (params: lat, lon, zoom?, bearing?, tilt?). |
 | `map.fitFriends` | Frame every friend who is sharing their location: fit them all, or centre one friend when only they are live. Returns how many were framed. |
@@ -210,7 +211,7 @@ sync test fails if it drifts from the registry.
 | `place.email` | Compose an e-mail to a place (params: {id?, email?}; defaults to the selected place's OSM address). Returns the address and whether an app opened. |
 | `place.nearby` | Browse places near a place (params: {id?}; defaults to the selected place). Opens the category results over the map. |
 | `place.openWebsite` | Open a place website (params: {id?, website?}; defaults to the selected place's OSM site). Returns the URL and whether a browser opened. |
-| `place.select` | Select a place by id; highlights it (params: {id, focus?}). A plain search clears the other result pins; an on-map result set (a chip browse or "Show on map") keeps them. Set focus:false to leave the camera as-is. |
+| `place.select` | Select a place by id; highlights it (params: {id, focus?}). An area result (a city, region or street) is outlined and the camera fitted to it; a point result drops a pin. A plain search clears the other result pins; an on-map result set (a chip browse or "Show on map") keeps them. Set focus:false to leave the camera as-is. |
 | `place.setHome` | Save a place as Home (params: {id?}; defaults to the selected place). |
 | `place.setWork` | Save a place as Work (params: {id?}; defaults to the selected place). |
 | `place.share` | Copy a share line for a place (params: {id?}; defaults to the selected place) — name, address and OpenStreetMap link where known. Returns the text. |
