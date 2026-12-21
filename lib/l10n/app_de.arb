@@ -356,6 +356,7 @@
   "shareLiveSignInTitle": "Melde dich an, um deinen Standort zu teilen",
   "shareLiveSignInBody": "Der Live-Standort wird über Nostr mit Freunden geteilt, für jeden einzelnen verschlüsselt.",
   "shareLiveStarted": "Du teilst deinen Live-Standort",
+  "pushLiveShareSharing": "teilt ihren Standort mit dir",
   "signIn": "Anmelden",
   "signInFailedDefault": "Anmeldung fehlgeschlagen. Versuche es erneut.",
   "signInTitle": "Bei Nostr anmelden",

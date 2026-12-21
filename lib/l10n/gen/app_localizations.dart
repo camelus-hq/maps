@@ -2236,6 +2236,12 @@ abstract class AppLocalizations {
   /// **'You are sharing your live location'**
   String get shareLiveStarted;
 
+  /// No description provided for @pushLiveShareSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'is sharing their location with you'**
+  String get pushLiveShareSharing;
+
   /// No description provided for @signIn.
   ///
   /// In en, this message translates to:

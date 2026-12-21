@@ -208,3 +208,13 @@ class LocalSettingsRepository implements SettingsRepository {
     await database.writeBool(_migratedFromPrefsKey, true);
   }
 }
+
+/// The interface language stored in [database], or the default when unset.
+///
+/// For an isolate with no settings controller: the push background handler
+/// shares the database but not the widget tree, so it reads the saved choice
+/// directly instead of through [LocalSettingsRepository.load].
+Future<AppLanguage> readStoredLanguage(AppDatabase database) async =>
+    appLanguageFromStorage(
+      await database.readString(LocalSettingsRepository._languageKey),
+    );

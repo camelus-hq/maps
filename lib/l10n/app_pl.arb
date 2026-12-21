@@ -356,6 +356,7 @@
   "shareLiveSignInTitle": "Zaloguj się, aby udostępnić lokalizację",
   "shareLiveSignInBody": "Lokalizacja na żywo jest udostępniana znajomym przez Nostr, szyfrowana dla każdego z osobna.",
   "shareLiveStarted": "Udostępniasz swoją lokalizację na żywo",
+  "pushLiveShareSharing": "udostępnia Ci swoją lokalizację",
   "signIn": "Zaloguj się",
   "signInFailedDefault": "Nie udało się zalogować. Spróbuj ponownie.",
   "signInTitle": "Zaloguj się do Nostra",

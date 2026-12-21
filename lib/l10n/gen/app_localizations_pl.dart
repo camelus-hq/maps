@@ -1249,6 +1249,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get shareLiveStarted => 'Udostępniasz swoją lokalizację na żywo';
 
   @override
+  String get pushLiveShareSharing => 'udostępnia Ci swoją lokalizację';
+
+  @override
   String get signIn => 'Zaloguj się';
 
   @override

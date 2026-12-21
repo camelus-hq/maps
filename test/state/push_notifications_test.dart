@@ -4,6 +4,7 @@ import 'package:openmaps/data/fakes/fake_push_notifications.dart';
 import 'package:openmaps/data/fakes/fake_push_registration_api.dart';
 import 'package:openmaps/data/fakes/fake_social_service.dart';
 import 'package:openmaps/data/nostr/live_location_payload.dart';
+import 'package:openmaps/data/notifications/push_notification_content.dart';
 import 'package:openmaps/data/notifications/push_registrar.dart';
 import 'package:openmaps/domain/entities/lat_lon.dart';
 import 'package:openmaps/domain/entities/live_share.dart';
@@ -27,6 +28,7 @@ void main() {
         ),
         social: social,
         notifications: FakePushNotifications(),
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 
@@ -56,6 +58,7 @@ void main() {
         ),
         social: social,
         notifications: FakePushNotifications(),
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 
@@ -85,6 +88,7 @@ void main() {
         ),
         social: social,
         notifications: FakePushNotifications(),
+        strings: PushNotificationStrings.english,
         transport: PushTransport.off,
         serverConfigured: true,
       );
@@ -112,6 +116,7 @@ void main() {
         ),
         social: social,
         notifications: FakePushNotifications(),
+        strings: PushNotificationStrings.english,
       );
 
       await bootstrap.start();
@@ -135,6 +140,7 @@ void main() {
         ),
         social: social,
         notifications: FakePushNotifications(),
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 
@@ -167,6 +173,7 @@ void main() {
         ),
         social: social,
         notifications: FakePushNotifications(),
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 
@@ -197,6 +204,7 @@ void main() {
         ),
         social: social,
         notifications: FakePushNotifications(),
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 
@@ -226,6 +234,7 @@ void main() {
         ),
         social: social,
         notifications: FakePushNotifications(),
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 
@@ -256,6 +265,7 @@ void main() {
         ),
         social: social,
         notifications: FakePushNotifications(),
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 
@@ -286,6 +296,7 @@ void main() {
         ),
         social: social,
         notifications: notifications,
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 
@@ -319,6 +330,7 @@ void main() {
         ),
         social: social,
         notifications: notifications,
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 
@@ -327,6 +339,8 @@ void main() {
       await pumpEventQueue();
 
       expect(notifications.shown, isEmpty);
+      // An update is not worth a profile lookup.
+      expect(social.resolveProfileCalls, 0);
 
       await bootstrap.dispose();
       await messaging.dispose();
@@ -351,6 +365,7 @@ void main() {
         ),
         social: social,
         notifications: notifications,
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 
@@ -363,6 +378,48 @@ void main() {
         notifications.shown.single.body,
         contains('sharing their location'),
       );
+      // The title is the sender's resolved profile name, never the raw key.
+      expect(
+        notifications.shown.single.title,
+        'Friend ${social.decryptPushSender.substring(0, 4)}',
+      );
+      expect(social.resolveProfileCalls, greaterThan(0));
+
+      await bootstrap.dispose();
+      await messaging.dispose();
+    });
+
+    test('localizes the live-share body from the provided strings', () async {
+      final FakeSocialService social = FakeSocialService();
+      social.decryptPushKind = 20510;
+      social.decryptPushContent = LiveLocationPayload.encode(
+        _broadcast(LiveShareBroadcastKind.start),
+      );
+      final FakePushMessaging messaging = FakePushMessaging(
+        tokens: <PushTransport, String>{PushTransport.firebase: 'fcm-token-1'},
+      );
+      final FakePushNotifications notifications = FakePushNotifications();
+      final PushRegistrationBootstrap bootstrap = PushRegistrationBootstrap(
+        messaging: messaging,
+        registrar: PushRegistrar(
+          social: social,
+          api: FakePushRegistrationApi(),
+          relays: const <String>[],
+        ),
+        social: social,
+        notifications: notifications,
+        strings: const PushNotificationStrings(
+          liveShareSharing: 'teilt ihren Standort mit dir',
+        ),
+        serverConfigured: true,
+      );
+
+      await bootstrap.start();
+      messaging.emitForeground('{"kind":1059}');
+      await pumpEventQueue();
+
+      expect(notifications.shown, hasLength(1));
+      expect(notifications.shown.single.body, 'teilt ihren Standort mit dir');
 
       await bootstrap.dispose();
       await messaging.dispose();
@@ -383,6 +440,7 @@ void main() {
         ),
         social: social,
         notifications: FakePushNotifications(),
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 
@@ -422,6 +480,7 @@ void main() {
         ),
         social: social,
         notifications: FakePushNotifications(),
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 
@@ -450,6 +509,7 @@ void main() {
         ),
         social: social,
         notifications: notifications,
+        strings: PushNotificationStrings.english,
         serverConfigured: true,
       );
 

@@ -1252,6 +1252,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shareLiveStarted => 'Du teilst deinen Live-Standort';
 
   @override
+  String get pushLiveShareSharing => 'teilt ihren Standort mit dir';
+
+  @override
   String get signIn => 'Anmelden';
 
   @override
