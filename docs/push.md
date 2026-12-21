@@ -99,6 +99,12 @@ later move to the dedicated `fid` field.
   3. unwraps the gift wrap with `ndk.giftWrap.fromGiftWrap`;
   4. maps the rumor through `PushNotificationContent` and shows a notification
      with the first-party `openmaps_notifications` plugin.
+  5. labels the sender with their **Nostr profile name** and renders the text in
+     the saved interface language. The live-share payload carries no name, so
+     `buildPushNotification` resolves it from the sender's kind-0 profile
+     (best-effort, bounded — an unresolvable profile falls back to the shortened
+     key). The background isolate has no widget tree, so it reads the saved
+     language straight from the shared database.
 * `openmaps_notifications` (`plugins/openmaps_notifications/`) is a local
   **plugin** rather than a channel in `MainActivity`, because only plugins are
   registered on the background engine that FCM creates — a `MainActivity`
@@ -111,7 +117,7 @@ deliberately ignored (a relay/app cannot make the app pop an arbitrary alert).
 
 | Inner (decrypted) kind | Notification |
 |---|---|
-| `20510` (live location) | "<name> is sharing their location with you" — only the session **`start`**, so a stream of position updates does not spam |
+| `20510` (live location) | "<name> is sharing their location with you" — only the session **`start`**, so a stream of position updates does not spam. `<name>` is the sender's resolved profile name, and the body is translated (`pushLiveShareSharing`). |
 | `14` (NIP-17 direct message) | "<name>: <text>" |
 
 A live-share rumor carries a type: `start` (the first payload of a session),

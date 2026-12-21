@@ -1232,6 +1232,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareLiveStarted => 'You are sharing your live location';
 
   @override
+  String get pushLiveShareSharing => 'is sharing their location with you';
+
+  @override
   String get signIn => 'Sign in';
 
   @override

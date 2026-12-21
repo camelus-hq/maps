@@ -1,15 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/app_config.dart';
+import '../data/notifications/push_notification_builder.dart';
 import '../data/notifications/push_notification_content.dart';
 import '../data/notifications/push_registrar.dart';
+import '../domain/entities/app_settings.dart';
 import '../domain/entities/push.dart';
 import '../domain/ports/push_messaging.dart';
 import '../domain/ports/push_notifications.dart';
 import '../domain/ports/social_service.dart';
+import '../l10n/l10n.dart';
 import 'config.dart';
 import 'ports.dart';
 import 'settings.dart';
@@ -28,6 +32,7 @@ class PushRegistrationBootstrap {
     required this.registrar,
     required this.social,
     required this.notifications,
+    required this.strings,
     this.transport = PushTransport.firebase,
     this.serverConfigured = false,
     this.startInForeground = false,
@@ -37,6 +42,10 @@ class PushRegistrationBootstrap {
   final PushRegistrar registrar;
   final SocialService social;
   final PushNotifications notifications;
+
+  /// The localized notification text for the current language, captured when
+  /// the controller (re)builds so a language change updates new notifications.
+  final PushNotificationStrings strings;
 
   /// The transport the user selected (Firebase by default).
   final PushTransport transport;
@@ -221,12 +230,13 @@ class PushRegistrationBootstrap {
   /// Surfaces a decrypted gift wrap the app received itself (its own relay
   /// subscription) as a notification, exactly like a forwarded push would.
   Future<void> _onIncomingPush(DecryptedPushEvent event) async {
-    final PushNotificationContent? content =
-        PushNotificationContent.fromDecryptedEvent(
-          kind: event.kind,
-          content: event.content,
-          senderPubkey: event.senderPubkey,
-        );
+    final PushNotificationContent? content = await buildPushNotification(
+      social: social,
+      kind: event.kind,
+      content: event.content,
+      senderPubkey: event.senderPubkey,
+      strings: strings,
+    );
     if (content == null) {
       return;
     }
@@ -319,6 +329,7 @@ class PushNotificationsController extends Notifier<PushStatus> {
       ),
       social: social,
       notifications: ref.watch(pushNotificationsProvider),
+      strings: ref.watch(pushNotificationStringsProvider),
       transport: transport,
       serverConfigured: config.hasPushServer,
       startInForeground: _foreground,
@@ -350,6 +361,25 @@ class PushNotificationsController extends Notifier<PushStatus> {
     return _bootstrap?.setForeground(foreground) ?? Future<void>.value();
   }
 }
+
+/// The localized notification text for the active language.
+///
+/// Selects only the language, so changing an unrelated setting (theme, units)
+/// does not rebuild the push bootstrap and re-register the device.
+final Provider<PushNotificationStrings> pushNotificationStringsProvider =
+    Provider<PushNotificationStrings>((Ref ref) {
+      final AppLanguage language = ref.watch(
+        settingsProvider.select((AppSettings settings) => settings.language),
+      );
+      final String code = resolveAppLanguageCode(
+        language,
+        PlatformDispatcher.instance.locales.map((Locale l) => l.languageCode),
+      );
+      return PushNotificationStrings(
+        liveShareSharing: localizationsForLanguageCode(code)
+            .pushLiveShareSharing,
+      );
+    });
 
 final NotifierProvider<PushNotificationsController, PushStatus>
 pushStatusProvider = NotifierProvider<PushNotificationsController, PushStatus>(

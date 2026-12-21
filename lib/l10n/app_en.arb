@@ -562,6 +562,7 @@
   "shareLiveSignInTitle": "Sign in to share your location",
   "shareLiveSignInBody": "Live location is shared with friends over Nostr, encrypted to each of them.",
   "shareLiveStarted": "You are sharing your live location",
+  "pushLiveShareSharing": "is sharing their location with you",
   "signIn": "Sign in",
   "signInFailedDefault": "Could not sign in. Try again.",
   "signInTitle": "Sign in to Nostr",

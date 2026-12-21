@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'gen/app_localizations.dart';
 
 export 'gen/app_localizations.dart';
+export 'localizations_lookup.dart' show localizationsForLanguageCode;
 
 /// The localizations delegates the app installs.
 ///
