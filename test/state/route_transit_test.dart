@@ -40,6 +40,29 @@ class TransitFailure implements Exception {
   const TransitFailure();
 }
 
+/// Serves one fixed itinerary so a test can drive the map drawing with legs the
+/// keyless fake never produces (e.g. a bike-to-the-stop access leg).
+class _FixedTransit implements TransitRoutingService {
+  _FixedTransit(this.itinerary);
+
+  final TransitItinerary itinerary;
+
+  @override
+  Future<List<TransitItinerary>> plan(TransitQuery query) async =>
+      <TransitItinerary>[itinerary];
+
+  @override
+  Future<List<TransitStopDeparture>> departures(TransitDeparturesQuery query) =>
+      throw const TransitFailure();
+
+  @override
+  Future<TransitStopInfo> stopInfo(TransitStopQuery query) =>
+      throw const TransitFailure();
+
+  @override
+  Future<TransitItinerary> trip(String tripId) => throw const TransitFailure();
+}
+
 /// Wraps the fake planner, remembering the last [TransitQuery] so a test can
 /// assert what the controller forwarded to the port.
 class _RecordingTransit implements TransitRoutingService {
@@ -94,14 +117,12 @@ void main() {
 
     final FakeMapService map =
         container.read(mapServiceProvider) as FakeMapService;
-    // One styled line per leg: a dashed walk, a coloured ride, a dashed walk.
+    // One styled line per leg: a neutral walk, a coloured ride, a neutral walk.
     expect(map.routeLines, hasLength(3));
-    expect(map.routeLines.first.dashed, isTrue);
     expect(map.routeLines.first.color, transitWalkColor);
-    expect(map.routeLines[1].dashed, isFalse);
     expect(map.routeLines[1].color, 0xFF1F6FB2); // the operator's own colour
     expect(map.routeLines[1].points.length, greaterThan(2));
-    expect(map.routeLines.last.dashed, isTrue);
+    expect(map.routeLines.last.color, transitWalkColor);
 
     // One circle per stop: a small dot at the stop called at, larger circles
     // where the traveller boards/alights (in the line's colour).
@@ -116,6 +137,67 @@ void main() {
     expect(passes, hasLength(1));
     expect(boards.first.color, 0xFF1F6FB2);
     expect(passes.first.color, 0xFF1F6FB2);
+  });
+
+  test('a bike leg to the stop uses the standard route colour, not grey', () async {
+    final DateTime base = DateTime.utc(2026, 1, 1, 12);
+    final TransitItinerary bike = TransitItinerary(
+      id: 'bike-access',
+      startTime: base,
+      endTime: base.add(const Duration(minutes: 20)),
+      legs: <TransitLeg>[
+        TransitLeg(
+          mode: TransitMode.bike,
+          from: const TransitStop(
+            name: 'Start',
+            position: LatLon(52.52, 13.40),
+          ),
+          to: const TransitStop(name: 'Board', position: LatLon(52.53, 13.41)),
+          startTime: base,
+          endTime: base.add(const Duration(minutes: 5)),
+          duration: const Duration(minutes: 5),
+          geometry: const <LatLon>[
+            LatLon(52.52, 13.40),
+            LatLon(52.525, 13.405),
+            LatLon(52.53, 13.41),
+          ],
+        ),
+        TransitLeg(
+          mode: TransitMode.tram,
+          from: const TransitStop(
+            name: 'Board',
+            position: LatLon(52.53, 13.41),
+          ),
+          to: const TransitStop(name: 'Alight', position: LatLon(52.54, 13.42)),
+          startTime: base.add(const Duration(minutes: 5)),
+          endTime: base.add(const Duration(minutes: 20)),
+          duration: const Duration(minutes: 15),
+          geometry: const <LatLon>[LatLon(52.53, 13.41), LatLon(52.54, 13.42)],
+          routeShortName: 'M2',
+        ),
+      ],
+    );
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        transitRoutingServiceProvider.overrideWithValue(_FixedTransit(bike)),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container
+        .read(routeControllerProvider.notifier)
+        .planTransit(origin: origin, destination: destination);
+
+    final FakeMapService map =
+        container.read(mapServiceProvider) as FakeMapService;
+    expect(map.routeLines, hasLength(2));
+    // The bike access leg carries no explicit colour and is primary, so the map
+    // paints it in the same route colour as a Cycle route — not the walk grey.
+    expect(map.routeLines.first.color, isNull);
+    expect(map.routeLines.first.primary, isTrue);
+    // The ride keeps the operator's own colour.
+    expect(map.routeLines[1].color, transitModeColor(TransitMode.tram));
+    expect(map.routeLines[1].primary, isFalse);
   });
 
   test('leaving transit clears the stop circles', () async {

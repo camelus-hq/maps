@@ -158,7 +158,6 @@ class FakeMapService implements MapService {
         RouteLine(
           points: List<LatLon>.unmodifiable(line.points),
           color: line.color,
-          dashed: line.dashed,
           width: line.width,
           primary: line.primary,
         ),
