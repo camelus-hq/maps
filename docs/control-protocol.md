@@ -185,7 +185,7 @@ sync test fails if it drifts from the registry.
 | `map.resetBearing` | Reset the map bearing to north and lock north-up (keeping position and zoom), so a fix while following does not rotate it away. |
 | `map.reviews` | List the review badges currently drawn on the map (one per reviewed place on screen). |
 | `map.reviews.friendOnly` | Show only places a friend has reviewed on the map (params: {on?}); returns the new state. |
-| `map.routeLines` | List the route polylines currently drawn on the map (colour, dashed, width and a bounded sample of points). |
+| `map.routeLines` | List the route polylines currently drawn on the map (colour, width and a bounded sample of points). |
 | `map.style.get` | Return the current base map style name. |
 | `map.style.set` | Switch the base map style (params: {style: standard\|satellite\|terrain}). |
 | `map.traffic` | Toggle the traffic overlay (params: {on?}); returns the new state. |

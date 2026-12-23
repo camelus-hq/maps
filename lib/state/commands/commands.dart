@@ -700,8 +700,8 @@ List<Command> buildCommands(Ref ref) {
     Command(
       id: 'map.routeLines',
       description:
-          'List the route polylines currently drawn on the map (colour, dashed, '
-          'width and a bounded sample of points).',
+          'List the route polylines currently drawn on the map (colour, width '
+          'and a bounded sample of points).',
       handler: (CommandRequest request) async => ref
           .read(mapServiceProvider)
           .routeLines
@@ -3247,7 +3247,6 @@ Map<String, Object?> _routeLineJson(RouteLine line) {
   final LatLon? last = points.isEmpty ? null : points.last;
   return <String, Object?>{
     'color': line.color,
-    'dashed': line.dashed,
     'width': line.width,
     'primary': line.primary,
     'pointCount': points.length,

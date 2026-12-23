@@ -19,7 +19,6 @@ import 'friend_marker_image.dart';
 import 'map_content_gate.dart';
 import 'marker_image.dart';
 import 'pin_hit_test.dart';
-import 'polyline_dashes.dart';
 import 'review_marker_image.dart';
 import 'transit_stop_marker_image.dart';
 
@@ -1136,33 +1135,23 @@ class MapboxMapService implements MapService {
         // A higher sort key draws the chosen route above the alternatives where
         // they overlap, regardless of creation order.
         final double sortKey = line.primary ? 1.0 : 0.0;
-        // Mapbox's polyline annotations have no dash pattern, so a dashed line
-        // is drawn as a run of short segments along the same path.
-        final List<List<LatLon>> pieces = line.dashed
-            ? dashPolyline(line.points)
-            : <List<LatLon>>[line.points];
-        for (final List<LatLon> piece in pieces) {
-          if (piece.length < 2) {
-            continue;
-          }
-          await manager.create(
-            PolylineAnnotationOptions(
-              geometry: LineString(
-                coordinates: <Position>[
-                  for (final LatLon point in piece)
-                    Position(point.longitude, point.latitude),
-                ],
-              ),
-              lineColor: color,
-              lineWidth: line.width,
-              lineSortKey: sortKey,
-              // The Standard style's night preset dims annotations through its
-              // lighting; make route lines emit their own light so the preview
-              // stays legible on the dark basemap.
-              lineEmissiveStrength: _darkMode ? 1.0 : null,
+        await manager.create(
+          PolylineAnnotationOptions(
+            geometry: LineString(
+              coordinates: <Position>[
+                for (final LatLon point in line.points)
+                  Position(point.longitude, point.latitude),
+              ],
             ),
-          );
-        }
+            lineColor: color,
+            lineWidth: line.width,
+            lineSortKey: sortKey,
+            // The Standard style's night preset dims annotations through its
+            // lighting; make route lines emit their own light so the preview
+            // stays legible on the dark basemap.
+            lineEmissiveStrength: _darkMode ? 1.0 : null,
+          ),
+        );
       }
     } catch (_) {
       // Map disposed mid-flight.

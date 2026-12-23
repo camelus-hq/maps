@@ -94,14 +94,12 @@ void main() {
 
     final FakeMapService map =
         container.read(mapServiceProvider) as FakeMapService;
-    // One styled line per leg: a dashed walk, a coloured ride, a dashed walk.
+    // One styled line per leg: a neutral walk, a coloured ride, a neutral walk.
     expect(map.routeLines, hasLength(3));
-    expect(map.routeLines.first.dashed, isTrue);
     expect(map.routeLines.first.color, transitWalkColor);
-    expect(map.routeLines[1].dashed, isFalse);
     expect(map.routeLines[1].color, 0xFF1F6FB2); // the operator's own colour
     expect(map.routeLines[1].points.length, greaterThan(2));
-    expect(map.routeLines.last.dashed, isTrue);
+    expect(map.routeLines.last.color, transitWalkColor);
 
     // One circle per stop: a small dot at the stop called at, larger circles
     // where the traveller boards/alights (in the line's colour).

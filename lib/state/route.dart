@@ -1040,7 +1040,7 @@ class RouteController extends Notifier<RouteState> {
   }
 
   /// Draws a public-transport journey: one line per leg, in the operator's own
-  /// colour for rides and a dashed neutral line for walking.
+  /// colour for rides and a solid neutral line for walking.
   void _drawTransit(TransitItinerary itinerary, {bool fit = true}) {
     ref.read(followModeProvider.notifier).disable();
     final MapService map = ref.read(mapServiceProvider);
@@ -1050,7 +1050,6 @@ class RouteController extends Notifier<RouteState> {
           RouteLine(
             points: leg.geometry,
             color: leg.isTransit ? leg.displayColor : transitWalkColor,
-            dashed: !leg.isTransit,
             width: leg.isTransit ? 6 : 4,
           ),
     ];
