@@ -1040,7 +1040,8 @@ class RouteController extends Notifier<RouteState> {
   }
 
   /// Draws a public-transport journey: one line per leg, in the operator's own
-  /// colour for rides and a solid neutral line for walking.
+  /// colour for rides, our neutral grey for a walk and the standard route colour
+  /// for a bike-to/from-the-stop leg (so it reads like a Cycle route).
   void _drawTransit(TransitItinerary itinerary, {bool fit = true}) {
     ref.read(followModeProvider.notifier).disable();
     final MapService map = ref.read(mapServiceProvider);
@@ -1049,8 +1050,11 @@ class RouteController extends Notifier<RouteState> {
         if (leg.geometry.length >= 2)
           RouteLine(
             points: leg.geometry,
-            color: leg.isTransit ? leg.displayColor : transitWalkColor,
+            color: _legLineColor(leg),
             width: leg.isTransit ? 6 : 4,
+            // A bike leg carries no explicit colour, so [primary] lets the map
+            // pick the same emphasised route colour a Cycle route uses.
+            primary: !leg.isTransit && !leg.isWalk,
           ),
     ];
     unawaited(map.setRouteLines(lines));
@@ -1059,6 +1063,16 @@ class RouteController extends Notifier<RouteState> {
     if (fit && geometry.length >= 2) {
       unawaited(map.fitCoordinates(geometry));
     }
+  }
+
+  /// The line colour for a leg of a transit journey: the operator's colour for a
+  /// ride, our neutral grey for a walk, and `null` for a bike leg so the map
+  /// resolves its standard route colour (the one a Cycle route gets).
+  static int? _legLineColor(TransitLeg leg) {
+    if (leg.isTransit) {
+      return leg.displayColor;
+    }
+    return leg.isWalk ? transitWalkColor : null;
   }
 
   /// The stops to draw for [itinerary]: a larger circle where the traveller
