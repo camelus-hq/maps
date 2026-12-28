@@ -192,13 +192,15 @@ class _ApproachBar extends StatelessWidget {
   final Color color;
   final Color background;
 
-  static const double _barHeight = 5;
-  static const double _dotSize = 9;
+  static const double _barHeight = 6;
+  // Smaller than the bar, so a milestone reads as a dot *in* the bar rather
+  // than a gap in it.
+  static const double _dotSize = 4;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: _dotSize,
+      height: _barHeight,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final double width = constraints.maxWidth;
@@ -207,15 +209,9 @@ class _ApproachBar extends StatelessWidget {
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOut,
             builder: (BuildContext context, double value, Widget? _) {
-              final double top = (_dotSize - _barHeight) / 2;
               return Stack(
-                clipBehavior: Clip.none,
                 children: <Widget>[
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: top,
-                    height: _barHeight,
+                  Positioned.fill(
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(_barHeight / 2),
                       child: Stack(
@@ -239,12 +235,12 @@ class _ApproachBar extends StatelessWidget {
                   for (final double dot in dots)
                     Positioned(
                       left: width * dot - _dotSize / 2,
-                      top: 0,
+                      top: (_barHeight - _dotSize) / 2,
                       child: _ApproachDot(
                         size: _dotSize,
-                        // Once the fill has swept past a dot it flips to the
-                        // banner colour, so a milestone stays readable against
-                        // the solid bar it is now sitting on.
+                        // A dot ahead is the accent (visible on the dim track);
+                        // once the fill sweeps past it, it flips to the banner
+                        // colour so it stays visible inside the solid bar.
                         passed: value >= dot,
                         color: color,
                         background: background,
