@@ -15,7 +15,8 @@ import 'lane_glyph.dart';
 ///
 /// Shows the next-maneuver glyph, the distance to it and the street, and — for
 /// modes that support it — a lane-guidance strip. The banner emphasises itself
-/// as the turn approaches (accent border, brighter fill, a progress bar).
+/// as the turn approaches (accent border, brighter fill, a logarithmic progress
+/// bar with dot milestones).
 class NavBanner extends StatelessWidget {
   const NavBanner({
     super.key,
@@ -29,10 +30,6 @@ class NavBanner extends StatelessWidget {
   final NavStyle style;
   final bool imperial;
   final VoidCallback? onTap;
-
-  /// How far before a "soon" turn the progress bar saturates (a multiple of the
-  /// soon threshold, so the bar fills gradually).
-  static const double _progressSpanFactor = 3;
 
   @override
   Widget build(BuildContext context) {
@@ -147,8 +144,14 @@ class NavBanner extends StatelessWidget {
                         if (urgency != NavUrgency.none) ...<Widget>[
                           const SizedBox(height: PlaySpace.sm),
                           _ApproachBar(
-                            progress: _approachProgress(distance),
+                            progress: style.approachProgress(distance),
+                            dots: <double>[
+                              for (final double meters
+                                  in style.approachDotMeters)
+                                style.approachProgress(meters),
+                            ],
                             color: style.bannerAccent,
+                            background: background,
                           ),
                         ],
                       ],
@@ -167,15 +170,6 @@ class NavBanner extends StatelessWidget {
     );
   }
 
-  /// 0 → far (an empty bar), 1 → at the turn (a full bar).
-  double _approachProgress(double distance) {
-    final double span = style.soonMeters * _progressSpanFactor;
-    if (span <= 0) {
-      return 0;
-    }
-    return (1 - distance / span).clamp(0.0, 1.0);
-  }
-
   static String? _instructionOf(Maneuver? maneuver) {
     final String? instruction = maneuver?.instruction;
     return (instruction == null || instruction.isEmpty) ? null : instruction;
@@ -183,29 +177,106 @@ class NavBanner extends StatelessWidget {
 }
 
 class _ApproachBar extends StatelessWidget {
-  const _ApproachBar({required this.progress, required this.color});
+  const _ApproachBar({
+    required this.progress,
+    required this.dots,
+    required this.color,
+    required this.background,
+  });
 
   final double progress;
+
+  /// Dots as bar fractions (0 = far end, 1 = at the turn).
+  final List<double> dots;
+
   final Color color;
+  final Color background;
+
+  static const double _barHeight = 6;
+  // Smaller than the bar, so a milestone reads as a dot *in* the bar rather
+  // than a gap in it.
+  static const double _dotSize = 4;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(3),
-      child: SizedBox(
-        height: 5,
-        child: Stack(
-          children: <Widget>[
-            Container(color: color.withValues(alpha: 0.22)),
-            AnimatedFractionallySizedBox(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOut,
-              widthFactor: progress,
-              alignment: Alignment.centerLeft,
-              child: Container(color: color),
-            ),
-          ],
-        ),
+    return SizedBox(
+      height: _barHeight,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double width = constraints.maxWidth;
+          return TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: progress, end: progress),
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+            builder: (BuildContext context, double value, Widget? _) {
+              return Stack(
+                children: <Widget>[
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(_barHeight / 2),
+                      child: Stack(
+                        children: <Widget>[
+                          Positioned.fill(
+                            child: ColoredBox(
+                              color: color.withValues(alpha: 0.22),
+                            ),
+                          ),
+                          Positioned(
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: width * value,
+                            child: ColoredBox(color: color),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  for (final double dot in dots)
+                    Positioned(
+                      left: width * dot - _dotSize / 2,
+                      top: (_barHeight - _dotSize) / 2,
+                      child: _ApproachDot(
+                        size: _dotSize,
+                        // A dot ahead is the accent (visible on the dim track);
+                        // once the fill sweeps past it, it flips to the banner
+                        // colour so it stays visible inside the solid bar.
+                        passed: value >= dot,
+                        color: color,
+                        background: background,
+                      ),
+                    ),
+                ],
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ApproachDot extends StatelessWidget {
+  const _ApproachDot({
+    required this.size,
+    required this.passed,
+    required this.color,
+    required this.background,
+  });
+
+  final double size;
+  final bool passed;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: passed ? background : color,
       ),
     );
   }
