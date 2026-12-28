@@ -509,6 +509,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get showSatelliteMap => 'Pokaż mapę satelitarną';
 
   @override
+  String get toward => 'W kierunku';
+
+  @override
   String get youHaveArrived => 'Dotarłeś na miejsce';
 
   @override

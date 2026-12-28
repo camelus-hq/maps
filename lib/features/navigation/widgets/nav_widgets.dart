@@ -115,7 +115,7 @@ class NavBanner extends StatelessWidget {
                         ),
                         if (street != null) ...<Widget>[
                           Text(
-                            'toward',
+                            context.l10n.toward,
                             style: TextStyle(
                               color: style.bannerAccent.withValues(alpha: 0.75),
                               fontSize: 13,
