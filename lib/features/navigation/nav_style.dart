@@ -60,6 +60,8 @@ class NavStyle {
   final double approachSpanMeters;
 
   /// Distances from the turn (metres) marked by a dot on the approach bar.
+  /// A geometric sequence (200/100/50/25) reads evenly along the logarithmic
+  /// bar — each dot is placed by [approachProgress].
   final List<double> approachDotMeters;
 
   final bool showLanes;
@@ -108,7 +110,7 @@ class NavStyle {
           soonMeters: 350,
           nowMeters: 80,
           approachSpanMeters: 300,
-          approachDotMeters: <double>[150, 75, 50, 25],
+          approachDotMeters: <double>[200, 100, 50, 25],
           showLanes: true,
           showSpeed: true,
           speedLimitKmh: null,
