@@ -72,6 +72,11 @@ class NavStyle {
   /// The regulatory speed limit shown in the chip (km/h), when known.
   final int? speedLimitKmh;
 
+  /// The approach bar is full from `approachSpanMeters / _approachFullRatio`
+  /// down to the turn; the factor sets how many decades the log axis covers and
+  /// therefore how far apart the milestone dots sit.
+  static const double _approachFullRatio = 30;
+
   NavUrgency urgency(double distanceMeters) {
     if (distanceMeters <= nowMeters) {
       return NavUrgency.now;
@@ -83,18 +88,22 @@ class NavStyle {
   }
 
   /// How full the approach bar should be at [distanceMeters]: 0 at
-  /// [approachSpanMeters] (and beyond, clamped), 1 at the turn itself.
+  /// [approachSpanMeters] (and beyond), 1 from [_approachFullRatio]-th of the
+  /// span down (and at the turn).
   ///
-  /// The mapping is logarithmic (base 10 over a single decade) rather than
-  /// linear, so the bar keeps moving visibly over the last, decision-relevant
-  /// metres instead of bunching up near the turn.
+  /// The axis is logarithmic — `ln(span / distance)` — rather than linear, so a
+  /// geometric sequence of dot distances (200, 100, 50, 25 …) lands on evenly
+  /// spaced dots and the bar keeps moving over the last, decision-relevant
+  /// metres. A distance of 0 has no logarithm, so the fill saturates (full) over
+  /// the last `span / [_approachFullRatio]` metres.
   double approachProgress(double distanceMeters) {
     final double span = approachSpanMeters;
     if (span <= 0) {
       return 0;
     }
-    final double d = distanceMeters.clamp(0.0, span);
-    return 1 - math.log(1 + 9 * d / span) / math.log(10);
+    final double full = span / _approachFullRatio;
+    final double d = distanceMeters.clamp(full, span);
+    return math.log(span / d) / math.log(span / full);
   }
 
   /// The style for [mode]. Drive is the fully-featured reference layout; the

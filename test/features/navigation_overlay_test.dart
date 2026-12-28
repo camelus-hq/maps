@@ -371,13 +371,24 @@ void main() {
     expect(drive.approachProgress(300), 0);
     expect(drive.approachProgress(500), 0);
     expect(drive.approachProgress(0), 1);
-    // Logarithmic, not linear: at the halfway distance (150 m) the bar is far
-    // below the 0.5 a linear countdown would show.
-    expect(drive.approachProgress(150), closeTo(0.2596, 0.001));
-    expect(drive.approachProgress(200), closeTo(0.1549, 0.001));
-    expect(drive.approachProgress(100), closeTo(0.3979, 0.001));
-    expect(drive.approachProgress(50), closeTo(0.6021, 0.001));
-    expect(drive.approachProgress(25), closeTo(0.7570, 0.001));
+    // A true log axis: the half-distance (150 m) sits near 0.2, far below the
+    // 0.5 a linear countdown would show.
+    expect(drive.approachProgress(150), closeTo(0.2038, 0.001));
+    expect(drive.approachProgress(200), closeTo(0.1192, 0.001));
+    expect(drive.approachProgress(100), closeTo(0.3230, 0.001));
+    expect(drive.approachProgress(50), closeTo(0.5268, 0.001));
+    expect(drive.approachProgress(25), closeTo(0.7306, 0.001));
+    // The dot distances halve, so on a log axis the dots are evenly spaced.
+    final List<double> dots = <double>[
+      for (final double m in drive.approachDotMeters) drive.approachProgress(m),
+    ];
+    for (int i = 1; i < dots.length - 1; i++) {
+      expect(
+        dots[i + 1] - dots[i],
+        closeTo(dots[i] - dots[i - 1], 0.0005),
+        reason: 'dot spacing should be even along the log bar',
+      );
+    }
     // Monotonic: closer to the turn is always a fuller bar.
     expect(drive.approachProgress(200), lessThan(drive.approachProgress(100)));
     expect(drive.approachProgress(100), lessThan(drive.approachProgress(50)));
