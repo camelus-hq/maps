@@ -501,6 +501,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showSatelliteMap => 'Show satellite map';
 
   @override
+  String get toward => 'Toward';
+
+  @override
   String get youHaveArrived => 'You have arrived';
 
   @override
