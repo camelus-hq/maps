@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:phosphor_icons/phosphor_icons.dart';
 
@@ -28,6 +30,8 @@ class NavStyle {
     required this.laneStrip,
     required this.soonMeters,
     required this.nowMeters,
+    required this.approachSpanMeters,
+    required this.approachDotMeters,
     required this.showLanes,
     required this.showSpeed,
     required this.speedLimitKmh,
@@ -51,6 +55,13 @@ class NavStyle {
   /// Distance under which the banner becomes "now".
   final double nowMeters;
 
+  /// Distance at which the approach bar is empty (0); it fills to full at the
+  /// turn itself. Beyond it the bar stays empty.
+  final double approachSpanMeters;
+
+  /// Distances from the turn (metres) marked by a dot on the approach bar.
+  final List<double> approachDotMeters;
+
   final bool showLanes;
 
   /// Whether to show the current-speed chip.
@@ -69,6 +80,21 @@ class NavStyle {
     return NavUrgency.none;
   }
 
+  /// How full the approach bar should be at [distanceMeters]: 0 at
+  /// [approachSpanMeters] (and beyond, clamped), 1 at the turn itself.
+  ///
+  /// The mapping is logarithmic (base 10 over a single decade) rather than
+  /// linear, so the bar keeps moving visibly over the last, decision-relevant
+  /// metres instead of bunching up near the turn.
+  double approachProgress(double distanceMeters) {
+    final double span = approachSpanMeters;
+    if (span <= 0) {
+      return 0;
+    }
+    final double d = distanceMeters.clamp(0.0, span);
+    return 1 - math.log(1 + 9 * d / span) / math.log(10);
+  }
+
   /// The style for [mode]. Drive is the fully-featured reference layout; the
   /// others share the atoms with their own emphases.
   factory NavStyle.forMode(TravelMode mode) {
@@ -81,6 +107,8 @@ class NavStyle {
           laneStrip: Color(0xFF083A34),
           soonMeters: 350,
           nowMeters: 80,
+          approachSpanMeters: 300,
+          approachDotMeters: <double>[150, 75, 50, 25],
           showLanes: true,
           showSpeed: true,
           speedLimitKmh: null,
@@ -95,6 +123,8 @@ class NavStyle {
           laneStrip: Color(0xFF0C5245),
           soonMeters: 200,
           nowMeters: 50,
+          approachSpanMeters: 200,
+          approachDotMeters: <double>[],
           showLanes: false,
           showSpeed: true,
           speedLimitKmh: null,
@@ -107,6 +137,8 @@ class NavStyle {
           laneStrip: Color(0xFF0B4A59),
           soonMeters: 60,
           nowMeters: 18,
+          approachSpanMeters: 60,
+          approachDotMeters: <double>[],
           showLanes: false,
           showSpeed: false,
           speedLimitKmh: null,
@@ -119,6 +151,8 @@ class NavStyle {
           laneStrip: Color(0xFF1C2452),
           soonMeters: 120,
           nowMeters: 40,
+          approachSpanMeters: 120,
+          approachDotMeters: <double>[],
           showLanes: false,
           showSpeed: false,
           speedLimitKmh: null,

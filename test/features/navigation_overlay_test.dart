@@ -363,6 +363,25 @@ void main() {
     expect(NavStyle.forMode(TravelMode.drive).showLanes, isTrue);
   });
 
+  test('the approach bar is empty at the span, full at the turn', () {
+    final NavStyle drive = NavStyle.forMode(TravelMode.drive);
+    expect(drive.approachSpanMeters, 300);
+    expect(drive.approachDotMeters, <double>[150, 75, 50, 25]);
+
+    expect(drive.approachProgress(300), 0);
+    expect(drive.approachProgress(500), 0);
+    expect(drive.approachProgress(0), 1);
+    // Logarithmic, not linear: at the halfway distance (150 m) the bar is far
+    // below the 0.5 a linear countdown would show.
+    expect(drive.approachProgress(150), closeTo(0.2596, 0.001));
+    expect(drive.approachProgress(75), closeTo(0.4881, 0.001));
+    expect(drive.approachProgress(50), closeTo(0.6021, 0.001));
+    expect(drive.approachProgress(25), closeTo(0.7570, 0.001));
+    // Monotonic: closer to the turn is always a fuller bar.
+    expect(drive.approachProgress(200), lessThan(drive.approachProgress(100)));
+    expect(drive.approachProgress(100), lessThan(drive.approachProgress(50)));
+  });
+
   testWidgets('cycling drops lanes and leads with the ride stats sheet', (
     WidgetTester tester,
   ) async {
