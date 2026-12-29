@@ -116,6 +116,14 @@ val fetchSpeechEngine = tasks.register("fetchSpeechEngine") {
     }
 }
 
+// `--split-per-abi` makes AGP own ABI filtering: Flutter enables the ABI splits
+// and fills them from the target platforms, and NDK `abiFilters` may not be set
+// at the same time ("Conflicting configuration … ndk abiFilters cannot be
+// present when splits abi filters are set"). The filters below stand down then,
+// and the native build simply follows the splits.
+val splitPerAbi: Boolean =
+    (project.findProperty("split-per-abi") as String?)?.toBoolean() ?: false
+
 // Flutter scopes a build to the ABIs it packages (`-Ptarget-platform=…`), so the
 // engine is only compiled for those.
 val flutterAbis: List<String> =
@@ -179,7 +187,7 @@ android {
                 arguments += "-DPARAKEET_ROOT=${File(speechEngineDir.get().asFile, "parakeet.cpp").absolutePath}"
             }
         }
-        if (flutterAbis.isNotEmpty()) {
+        if (flutterAbis.isNotEmpty() && !splitPerAbi) {
             ndk {
                 abiFilters.clear()
                 abiFilters.addAll(flutterAbis)
