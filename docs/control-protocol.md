@@ -282,6 +282,11 @@ sync test fails if it drifts from the registry.
 | `social.signup` | Create a brand-new Nostr identity and sign in with it. The new private key stays on the device (never returned); returns the new public key. |
 | `social.simulate.friendLocation` | Demo/debug only: inject a synthetic friend live location (params: {pubkey?, lat?, lon?, minutes?}). Works only when the keyless fake backend is active. |
 | `social.state` | Return the social state: Nostr identity, live friends, outgoing live-share status. |
+| `speech.cancel` | Cancel a running speech-model download (the partial file is kept, so `speech.download` resumes it). Returns the state. |
+| `speech.download` | Download (or resume) the on-device speech model. Returns immediately with the state; progress is reported by `speech.state`. |
+| `speech.preflight` | Re-run the voice model preflight (runtime, microphone, storage, source and model file) and return the state. |
+| `speech.remove` | Delete the installed speech model and any partial download. Returns the state. |
+| `speech.state` | Return the voice model setup state (stage, installed, progress, the preflight checks, and whether a download or transcription may run). |
 | `transit.departures` | Open the departures board for a stop (params: {stopId, name?}). Returns the loaded departures. |
 | `transit.departures.close` | Close the departures board. |
 | `transit.detail` | Open the detail view (step 2) for a public-transport journey (params: {index?}; defaults to the selected). Returns the journey. |

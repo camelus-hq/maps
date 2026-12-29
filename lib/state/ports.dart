@@ -27,6 +27,8 @@ import '../data/fakes/fake_routing_service.dart';
 import '../data/fakes/fake_search_service.dart';
 import '../data/fakes/fake_settings_repository.dart';
 import '../data/fakes/fake_social_service.dart';
+import '../data/fakes/fake_speech_engine.dart';
+import '../data/fakes/fake_speech_model_store.dart';
 import '../data/fakes/fake_speech_to_text_service.dart';
 import '../data/fakes/fake_transit_routing_service.dart';
 import '../data/fakes/fake_trips_repository.dart';
@@ -59,6 +61,8 @@ import '../domain/ports/routing_service.dart';
 import '../domain/ports/search_service.dart';
 import '../domain/ports/settings_repository.dart';
 import '../domain/ports/social_service.dart';
+import '../domain/ports/speech_engine.dart';
+import '../domain/ports/speech_model_store.dart';
 import '../domain/ports/speech_to_text.dart';
 import '../domain/ports/transit_routing_service.dart';
 import '../domain/ports/trips_repository.dart';
@@ -263,3 +267,15 @@ final Provider<AssistantTools> assistantToolsProvider =
 /// swaps in the on-device Fluid Speech Mini adapter.
 final Provider<SpeechToTextService> speechToTextProvider =
     Provider<SpeechToTextService>((Ref ref) => FakeSpeechToTextService());
+
+/// The on-device recogniser runtime / permissions / free space probe behind the
+/// voice preflight. The keyless/test default answers "unknown" for everything;
+/// `lib/app/di.dart` swaps in the platform-channel adapter.
+final Provider<SpeechEngine> speechEngineProvider = Provider<SpeechEngine>(
+  (Ref ref) => FakeSpeechEngine(),
+);
+
+/// Owns the speech model file (download/resume/remove). The keyless/test default
+/// is in-memory; `lib/app/di.dart` swaps in the HTTP + app-directory store.
+final Provider<SpeechModelStore> speechModelStoreProvider =
+    Provider<SpeechModelStore>((Ref ref) => FakeSpeechModelStore());

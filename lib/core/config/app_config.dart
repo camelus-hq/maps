@@ -28,6 +28,7 @@ class AppConfig {
     this.camelusOverpassBaseUrl = defaultCamelusOverpassBaseUrl,
     this.camelusValhallaBaseUrl = defaultCamelusValhallaBaseUrl,
     this.camelusTransitBaseUrl = defaultCamelusTransitBaseUrl,
+    this.speechModelUrl = defaultSpeechModelUrl,
   });
 
   /// Mapbox style used until we ship our own (M2.3).
@@ -126,6 +127,13 @@ class AppConfig {
       'https://valhalla.map.camelus.app';
   static const String defaultCamelusTransitBaseUrl =
       'https://transit.map.camelus.app/api';
+
+  /// Where the on-device speech model (**Fluid Speech Mini**, GGUF, CC BY 4.0 by
+  /// FluidVoice) is downloaded from. Overridable with
+  /// `--dart-define=SPEECH_MODEL_URL=…` (a self-hosted mirror, or a small file
+  /// in development). Public, so no secret is involved.
+  static const String defaultSpeechModelUrl =
+      'https://huggingface.co/FluidVoice-Labs/fluid-speech-mini-gguf/resolve/main/fluid-speech-mini-q2k-q4k.gguf';
 
   /// URL of the self-update manifest the app checks at startup. The release
   /// pipeline (`fastlane release`) writes this file and uploads the APK it
@@ -227,6 +235,10 @@ class AppConfig {
   /// Base URL of the Camelus MOTIS public-transport planner.
   final String camelusTransitBaseUrl;
 
+  /// Where the on-device speech model is downloaded from (see
+  /// [defaultSpeechModelUrl]).
+  final String speechModelUrl;
+
   bool get hasCamelusToken => camelusApiToken.trim().isNotEmpty;
 
   /// Whether feedback has a recipient configured (see [feedbackPubkey]).
@@ -315,6 +327,10 @@ class AppConfig {
     camelusTransitBaseUrl: _httpBase(
       const String.fromEnvironment('CAMELUS_TRANSIT_URL'),
       defaultCamelusTransitBaseUrl,
+    ),
+    speechModelUrl: _httpBase(
+      const String.fromEnvironment('SPEECH_MODEL_URL'),
+      defaultSpeechModelUrl,
     ),
     updateManifestUrl: _httpBase(
       const String.fromEnvironment('UPDATE_MANIFEST_URL'),

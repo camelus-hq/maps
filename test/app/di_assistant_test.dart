@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:openmaps/app/di.dart';
 import 'package:openmaps/control/assistant_tools.dart';
 import 'package:openmaps/core/config/app_config.dart';
+import 'package:openmaps/data/ai/http_speech_model_store.dart';
 import 'package:openmaps/data/ai/openai_compatible_assistant_service.dart';
+import 'package:openmaps/data/ai/platform_speech_engine.dart';
 import 'package:openmaps/data/ai/platform_speech_to_text_service.dart';
 import 'package:openmaps/state/ports.dart';
 
@@ -24,6 +26,11 @@ void main() {
     expect(
       container.read(speechToTextProvider),
       isA<PlatformSpeechToTextService>(),
+    );
+    expect(container.read(speechEngineProvider), isA<PlatformSpeechEngine>());
+    expect(
+      container.read(speechModelStoreProvider),
+      isA<HttpSpeechModelStore>(),
     );
   });
 }

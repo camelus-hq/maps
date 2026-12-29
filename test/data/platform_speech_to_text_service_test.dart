@@ -1,12 +1,16 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openmaps/core/errors/app_exception.dart';
+import 'package:openmaps/data/ai/platform_speech_engine.dart';
 import 'package:openmaps/data/ai/platform_speech_to_text_service.dart';
+import 'package:openmaps/data/fakes/fake_speech_engine.dart';
+import 'package:openmaps/data/fakes/fake_speech_model_store.dart';
+import 'package:openmaps/domain/entities/speech_model.dart';
 import 'package:openmaps/domain/ports/speech_to_text.dart';
 
 /// The platform speech adapter: it drives the native Fluid Speech Mini binding
-/// through channels and, where that binding is absent, reports itself
-/// unavailable instead of crashing.
+/// through channels (loading the model file the store installed) and, where that
+/// binding is absent, reports itself unavailable instead of crashing.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -17,6 +21,19 @@ void main() {
     PlatformSpeechToTextService.transcriptChannel,
   );
 
+  PlatformSpeechToTextService build({
+    FakeSpeechModelStore? store,
+    FakeSpeechEngine? engine,
+  }) => PlatformSpeechToTextService(
+    store: store ?? FakeSpeechModelStore(installed: true),
+    engine:
+        engine ??
+        FakeSpeechEngine(
+          runtimeState: SpeechRuntimeState.available,
+          permission: SpeechPermissionState.granted,
+        ),
+  );
+
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(control, null);
@@ -25,23 +42,57 @@ void main() {
   });
 
   test('is unavailable when no native binding answers', () async {
-    final PlatformSpeechToTextService service = PlatformSpeechToTextService();
+    final PlatformSpeechToTextService service = PlatformSpeechToTextService(
+      store: FakeSpeechModelStore(installed: true),
+      engine: PlatformSpeechEngine(),
+    );
     expect(await service.isAvailable(), isFalse);
   });
 
-  test('reports the binding availability', () async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(control, (MethodCall call) async {
-          return call.method == 'isAvailable' ? true : null;
-        });
-    final PlatformSpeechToTextService service = PlatformSpeechToTextService();
-    expect(await service.isAvailable(), isTrue);
-  });
+  test(
+    'is available only with runtime, permission and the model file',
+    () async {
+      Future<bool> available({
+        String runtime = 'available',
+        String permission = 'granted',
+        bool installed = true,
+      }) async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(control, (MethodCall call) async {
+              return switch (call.method) {
+                'runtime' => runtime,
+                'microphonePermission' => permission,
+                _ => null,
+              };
+            });
+        return PlatformSpeechToTextService(
+          store: FakeSpeechModelStore(installed: installed),
+          engine: PlatformSpeechEngine(),
+        ).isAvailable();
+      }
+
+      expect(await available(), isTrue);
+      expect(
+        await available(runtime: 'unavailable'),
+        isFalse,
+        reason: 'no recogniser runtime in this build',
+      );
+      expect(
+        await available(permission: 'denied'),
+        isFalse,
+        reason: 'the microphone was refused',
+      );
+      expect(
+        await available(installed: false),
+        isFalse,
+        reason: 'the model is not installed',
+      );
+    },
+  );
 
   test('transcribe throws a typed error when the binding is absent', () async {
-    final PlatformSpeechToTextService service = PlatformSpeechToTextService();
     await expectLater(
-      service.transcribe().toList(),
+      build().transcribe().toList(),
       throwsA(isA<UnsupportedException>()),
     );
   });
@@ -57,9 +108,8 @@ void main() {
           }
           return null;
         });
-    final PlatformSpeechToTextService service = PlatformSpeechToTextService();
     await expectLater(
-      service.transcribe().toList(),
+      build().transcribe().toList(),
       throwsA(
         isA<ValidationException>().having(
           (ValidationException e) => e.message,
@@ -75,7 +125,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(control, (MethodCall call) async {
           calls.add(call);
-          return call.method == 'isAvailable' ? true : null;
+          return null;
         });
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockStreamHandler(
@@ -95,8 +145,7 @@ void main() {
           ),
         );
 
-    final PlatformSpeechToTextService service = PlatformSpeechToTextService();
-    final List<SpeechTranscript> transcripts = await service
+    final List<SpeechTranscript> transcripts = await build()
         .transcribe()
         .toList();
 
@@ -105,16 +154,12 @@ void main() {
     expect(transcripts.first.isFinal, isFalse);
     expect(transcripts.last.text, 'hello world');
     expect(transcripts.last.isFinal, isTrue);
-    // The model coordinates sent to the native side name Fluid Speech Mini.
+    // The model file the store installed is handed to the native side.
     final MethodCall start = calls.firstWhere(
       (MethodCall call) => call.method == 'start',
     );
     final Map<Object?, Object?> args = start.arguments as Map<Object?, Object?>;
-    expect(
-      args['modelUrl'],
-      contains('FluidVoice-Labs/fluid-speech-mini-gguf'),
-    );
-    expect(args['modelFile'], PlatformSpeechToTextService.modelFileName);
+    expect(args['modelPath'], '/fake/${fluidSpeechMini.fileName}');
     expect(args['language'], 'en');
     // The microphone is released when the utterance ends.
     expect(calls.map((MethodCall call) => call.method), contains('stop'));
@@ -136,8 +181,7 @@ void main() {
           ),
         );
 
-    final PlatformSpeechToTextService service = PlatformSpeechToTextService();
-    final List<SpeechTranscript> transcripts = await service
+    final List<SpeechTranscript> transcripts = await build()
         .transcribe()
         .toList();
 

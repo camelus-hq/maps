@@ -47,6 +47,7 @@ import '../../domain/entities/review_place.dart';
 import '../../domain/entities/review_summary.dart';
 import '../../domain/entities/route.dart';
 import '../../domain/entities/route_line.dart';
+import '../../domain/entities/speech_model.dart';
 import '../../domain/entities/transit.dart';
 import '../../domain/entities/transit_stop_marker.dart';
 import '../../domain/entities/travel_mode.dart';
@@ -82,6 +83,7 @@ import '../screenshot.dart';
 import '../search.dart';
 import '../settings.dart';
 import '../social.dart';
+import '../speech_model.dart';
 import '../transit_departures.dart';
 import '../transit_stop_board.dart';
 import '../trips.dart';
@@ -519,6 +521,53 @@ List<Command> buildCommands(Ref ref) {
         );
         await ref.read(settingsProvider.notifier).setAiProvider(next);
         return _aiProviderJson(ref.read(aiProviderProvider));
+      },
+    ),
+    Command(
+      id: 'speech.state',
+      description:
+          'Return the voice model setup state (stage, installed, progress, the '
+          'preflight checks, and whether a download or transcription may run).',
+      handler: (CommandRequest request) async => _speechJson(ref),
+    ),
+    Command(
+      id: 'speech.preflight',
+      description:
+          'Re-run the voice model preflight (runtime, microphone, storage, '
+          'source and model file) and return the state.',
+      handler: (CommandRequest request) async {
+        await ref.read(speechSetupProvider.notifier).refresh();
+        return _speechJson(ref);
+      },
+    ),
+    Command(
+      id: 'speech.download',
+      description:
+          'Download (or resume) the on-device speech model. Returns immediately '
+          'with the state; progress is reported by `speech.state`.',
+      handler: (CommandRequest request) async {
+        unawaited(ref.read(speechSetupProvider.notifier).download());
+        return _speechJson(ref);
+      },
+    ),
+    Command(
+      id: 'speech.cancel',
+      description:
+          'Cancel a running speech-model download (the partial file is kept, so '
+          '`speech.download` resumes it). Returns the state.',
+      handler: (CommandRequest request) async {
+        await ref.read(speechSetupProvider.notifier).cancel();
+        return _speechJson(ref);
+      },
+    ),
+    Command(
+      id: 'speech.remove',
+      description:
+          'Delete the installed speech model and any partial download. Returns '
+          'the state.',
+      handler: (CommandRequest request) async {
+        await ref.read(speechSetupProvider.notifier).remove();
+        return _speechJson(ref);
       },
     ),
     Command(
@@ -3487,6 +3536,38 @@ Map<String, Object?> _aiProviderJson(AiProviderConfig provider) =>
       'hasApiKey': provider.apiKey.isNotEmpty,
       'configured': provider.isConfigured,
     };
+
+/// The voice-model setup state for the `speech.*` commands.
+Map<String, Object?> _speechJson(Ref ref) {
+  final SpeechSetupState setup = ref.read(speechSetupProvider);
+  final SpeechModelInfo info = ref.read(speechModelStoreProvider).info;
+  final SpeechPreflight checks = setup.checks;
+  return <String, Object?>{
+    'stage': setup.stage.name,
+    'installed': setup.installed,
+    'receivedBytes': setup.received,
+    'totalBytes': setup.total,
+    'fraction': setup.fraction,
+    'model': <String, Object?>{
+      'name': info.name,
+      'fileName': info.fileName,
+      'approximateBytes': info.approximateBytes,
+    },
+    'checks': <Object?>[
+      for (final SpeechCheck check in checks.checks)
+        <String, Object?>{
+          'kind': check.kind.name,
+          'state': check.state.name,
+          if (check.detail != null) 'detail': check.detail,
+        },
+    ],
+    'freeBytes': checks.freeBytes,
+    'requiredBytes': checks.requiredBytes,
+    'canDownload': checks.canDownload,
+    'canTranscribe': checks.canTranscribe,
+    'error': setup.error?.message,
+  };
+}
 
 Map<String, Object?> _placeJson(Place place) => <String, Object?>{
   'id': place.id,

@@ -14,7 +14,9 @@ import '../control/assistant_tools.dart';
 import '../control/mcp/mcp_server.dart';
 import '../control/registry_control_client.dart';
 import '../core/config/app_config.dart';
+import '../data/ai/http_speech_model_store.dart';
 import '../data/ai/openai_compatible_assistant_service.dart';
+import '../data/ai/platform_speech_engine.dart';
 import '../data/ai/platform_speech_to_text_service.dart';
 import '../data/http/api_key_client.dart';
 import '../data/local/database/database_live_share_preferences.dart';
@@ -127,11 +129,22 @@ List<Override> buildAppOverrides(
         ),
       ),
     ),
-    // On-device speech-to-text (Fluid Speech Mini, GGUF, under parakeet.cpp).
-    // Where the native runtime is absent the adapter reports itself unavailable
-    // and the assistant stays usable by typing.
+    // On-device speech-to-text (Fluid Speech Mini, GGUF, under parakeet.cpp):
+    // the runtime/permission probe, the resumable model download into app
+    // storage, and the recogniser that loads the installed file. Where the
+    // native binding is absent each reports itself unavailable/unknown and the
+    // assistant stays usable by typing.
+    speechEngineProvider.overrideWith((Ref ref) => PlatformSpeechEngine()),
+    speechModelStoreProvider.overrideWith((Ref ref) {
+      final http.Client client = http.Client();
+      ref.onDispose(client.close);
+      return HttpSpeechModelStore(client: client, url: config.speechModelUrl);
+    }),
     speechToTextProvider.overrideWith(
-      (Ref ref) => PlatformSpeechToTextService(),
+      (Ref ref) => PlatformSpeechToTextService(
+        store: ref.watch(speechModelStoreProvider),
+        engine: ref.watch(speechEngineProvider),
+      ),
     ),
     // Live location: the outgoing-session store and the ongoing notification
     // (posted as a location foreground-service notification so a share keeps

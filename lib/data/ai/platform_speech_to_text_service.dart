@@ -1,29 +1,37 @@
 import 'package:flutter/services.dart';
 
 import '../../core/errors/app_exception.dart';
+import '../../domain/entities/speech_model.dart';
+import '../../domain/ports/speech_engine.dart';
+import '../../domain/ports/speech_model_store.dart';
 import '../../domain/ports/speech_to_text.dart';
 
 /// On-device speech-to-text driven by the **Fluid Speech Mini** GGUF model
 /// (FluidVoice-Labs, CC BY 4.0) running under parakeet.cpp on the device.
 ///
-/// The Dart side owns the contract; the native side (Android: a Kotlin
-/// `MethodChannel` handler plus the parakeet.cpp runtime, built for the target
-/// ABI) owns the audio capture and the inference:
+/// This service owns the *recognition*; [SpeechModelStore] owns the model file
+/// and [SpeechEngine] answers the preflight questions, so each precondition can
+/// be reported (and fixed) on its own. Availability is therefore: the runtime is
+/// present, the microphone is allowed, and the model file is installed.
+///
+/// The native side (Android: a Kotlin `MethodChannel` handler plus the
+/// parakeet.cpp runtime, built for the target ABI) owns the audio capture and
+/// the inference:
 ///
 /// * `MethodChannel('openmaps/speech')`
-///   - `isAvailable` → `bool` (the model file and its runtime are present)
-///   - `start` `{modelUrl, modelFile, language}` → loads the model and begins
-///     streaming microphone audio
+///   - `start` `{modelPath, language}` → loads the model and begins streaming
+///     microphone audio
 ///   - `stop` → ends the current utterance and releases the microphone
 /// * `EventChannel('openmaps/speech/transcripts')`
 ///   - emits `{ "text": String, "isFinal": bool }` while listening
 ///
-/// Where that runtime is absent (desktop/web, or an Android build without the
-/// binding) [isAvailable] is `false` and [transcribe] fails with an explicit
-/// [UnsupportedException]; the assistant stays usable by typing and nothing ever
-/// crashes through this boundary.
+/// Where that runtime is absent, [isAvailable] is `false` and [transcribe] fails
+/// with an explicit [UnsupportedException]; the assistant stays usable by typing
+/// and nothing ever crashes through this boundary.
 class PlatformSpeechToTextService implements SpeechToTextService {
   PlatformSpeechToTextService({
+    required this.store,
+    required this.engine,
     MethodChannel? control,
     EventChannel? transcripts,
   }) : _control = control ?? const MethodChannel(controlChannel),
@@ -32,14 +40,11 @@ class PlatformSpeechToTextService implements SpeechToTextService {
   static const String controlChannel = 'openmaps/speech';
   static const String transcriptChannel = 'openmaps/speech/transcripts';
 
-  /// The model this service loads: Fluid Speech Mini (GGUF), CC BY 4.0, by
-  /// FluidVoice. It is downloaded to app storage rather than bundled (347 MB);
-  /// the native side fetches [modelUrl] into [modelFileName] once, then loads it
-  /// from disk. Built on NVIDIA Parakeet TDT 0.6B v3 and Moondream Parakeet
-  /// Ultra (both CC BY 4.0).
-  static const String modelFileName = 'fluid-speech-mini-q2k-q4k.gguf';
-  static const String modelUrl =
-      'https://huggingface.co/FluidVoice-Labs/fluid-speech-mini-gguf/resolve/main/fluid-speech-mini-q2k-q4k.gguf';
+  /// The installed model file to load.
+  final SpeechModelStore store;
+
+  /// The runtime/permission preconditions.
+  final SpeechEngine engine;
 
   /// Fluid Speech Mini is English-only.
   static const String language = 'en';
@@ -50,20 +55,32 @@ class PlatformSpeechToTextService implements SpeechToTextService {
   @override
   Future<bool> isAvailable() async {
     try {
-      return await _control.invokeMethod<bool>('isAvailable') ?? false;
-    } on MissingPluginException {
-      return false;
-    } on PlatformException {
+      if (await engine.runtime() != SpeechRuntimeState.available) {
+        return false;
+      }
+      if (await engine.microphone() == SpeechPermissionState.denied) {
+        return false;
+      }
+      return await store.isInstalled();
+    } catch (_) {
       return false;
     }
   }
 
   @override
   Stream<SpeechTranscript> transcribe() async* {
+    final String modelPath;
+    try {
+      modelPath = await store.filePath();
+    } catch (error) {
+      throw UnknownException(
+        'Could not locate the speech model.',
+        cause: error,
+      );
+    }
     try {
       await _control.invokeMethod<void>('start', <String, Object?>{
-        'modelUrl': modelUrl,
-        'modelFile': modelFileName,
+        'modelPath': modelPath,
         'language': language,
       });
     } on MissingPluginException {
