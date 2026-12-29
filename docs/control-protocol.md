@@ -152,6 +152,15 @@ sync test fails if it drifts from the registry.
 <!-- BEGIN GENERATED COMMANDS -->
 | id | description |
 |---|---|
+| `ai.ask` | Send a request to the assistant (params: {text?}; defaults to the current transcript) and run the model ⇄ tool loop. Returns the assistant state. |
+| `ai.cancel` | Cancel the assistant turn in flight and return to listening. Returns the assistant state. |
+| `ai.close` | Close the voice assistant and forget the conversation. Returns the assistant state. |
+| `ai.listen` | Turn the assistant microphone on (phase listening) without clearing the conversation. Returns the assistant state. |
+| `ai.open` | Open the voice assistant (the full-screen plane) and start listening. Returns the assistant state. |
+| `ai.provider.get` | Return the configured inference provider (base URL, model, system prompt and whether a key is set — never the key itself). |
+| `ai.provider.set` | Configure the OpenAI-compatible inference provider (params: {baseUrl?, model?, apiKey?, systemPrompt?}). Omitted fields keep their value. Returns the provider as `ai.provider.get`. |
+| `ai.state` | Return the assistant state (phase, transcript, reply, conversation length, the tool currently running, and whether a provider is configured). |
+| `ai.transcript` | Set the speech transcript shown at the top of the assistant plane (params: {text}); used by speech-to-text and to simulate speech. Pass {send: true} to also send it. Returns the assistant state. |
 | `app.db` | Report the local database (schema version, open state, metric count, setting keys); optionally record a metric or clear the log (params: {record: {name, value?, labels?}, clearMetrics?}). |
 | `app.deepLink` | Apply a deep link URL (params: {url}) — opens the place, search or route plan it names, the same path a shared link takes. Returns the canonical URL. E.g. /place/way/159230368, /directions?mode=drive&destination=52.5,13.4, /search?q=coffee, or any of them with ?at=52.48,13.36,13z. |
 | `app.link` | Return the canonical deep link for the last applied URL, or null when none has been applied yet. |
@@ -273,6 +282,11 @@ sync test fails if it drifts from the registry.
 | `social.signup` | Create a brand-new Nostr identity and sign in with it. The new private key stays on the device (never returned); returns the new public key. |
 | `social.simulate.friendLocation` | Demo/debug only: inject a synthetic friend live location (params: {pubkey?, lat?, lon?, minutes?}). Works only when the keyless fake backend is active. |
 | `social.state` | Return the social state: Nostr identity, live friends, outgoing live-share status. |
+| `speech.cancel` | Cancel a running speech-model download (the partial file is kept, so `speech.download` resumes it). Returns the state. |
+| `speech.download` | Download (or resume) the on-device speech model. Returns immediately with the state; progress is reported by `speech.state`. |
+| `speech.preflight` | Re-run the voice model preflight (runtime, microphone, storage, source and model file) and return the state. |
+| `speech.remove` | Delete the installed speech model and any partial download. Returns the state. |
+| `speech.state` | Return the voice model setup state (stage, installed, progress, the preflight checks, and whether a download or transcription may run). |
 | `transit.departures` | Open the departures board for a stop (params: {stopId, name?}). Returns the loaded departures. |
 | `transit.departures.close` | Close the departures board. |
 | `transit.detail` | Open the detail view (step 2) for a public-transport journey (params: {index?}; defaults to the selected). Returns the journey. |

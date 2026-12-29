@@ -9,10 +9,12 @@ import 'package:ndk_flutter/ndk_flutter.dart';
 import '../../../control/control_server.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/config/legal_links.dart';
+import '../../../domain/entities/ai_provider.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../../domain/entities/app_update.dart';
 import '../../../domain/entities/friend.dart';
 import '../../../domain/entities/push.dart';
+import '../../../domain/entities/speech_model.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/config.dart';
@@ -21,7 +23,9 @@ import '../../../state/ports.dart';
 import '../../../state/push_notifications.dart';
 import '../../../state/settings.dart';
 import '../../../state/social.dart';
+import '../../../state/speech_model.dart';
 import '../../../state/update.dart';
+import '../../assistant/widgets/speech_model_sheet.dart';
 import '../../design/play.dart';
 
 /// Functional settings: account, distance units, theme, search provider,
@@ -135,6 +139,35 @@ class SettingsScreen extends ConsumerWidget {
                       : context.l10n.settingsCamelusNoKey,
                 ),
               ],
+            ),
+          ),
+          _Section(context.l10n.settingsAiSection),
+          Padding(
+            padding: pad,
+            child: PlayRow(
+              icon: PlayIcons.assistant,
+              label: context.l10n.settingsAiProvider,
+              subtitle: settings.aiProvider.isConfigured
+                  ? context.l10n.settingsAiProviderSummary(
+                      settings.aiProvider.model,
+                      settings.aiProvider.displayHost,
+                    )
+                  : context.l10n.settingsAiProviderNotConfigured,
+              subtitleMaxLines: 2,
+              showChevron: false,
+              onTap: () => _editAiProvider(context),
+            ),
+          ),
+          const _VoiceModelRow(),
+          Padding(
+            padding: pad,
+            child: PlayRow(
+              icon: PlayIcons.info,
+              label: context.l10n.settingsAiVoiceSearch,
+              subtitle: context.l10n.settingsAiVoiceSearchSubtitle,
+              subtitleMaxLines: 3,
+              showChevron: false,
+              enabled: false,
             ),
           ),
           _Section(context.l10n.settingsNotifications),
@@ -316,6 +349,66 @@ class SettingsScreen extends ConsumerWidget {
       showPlaySheet<void>(
         context,
         builder: (BuildContext context) => const _ControlServerHelpSheet(),
+      ),
+    );
+  }
+
+  /// Opens the editor for the assistant's inference provider.
+  void _editAiProvider(BuildContext context) {
+    unawaited(
+      showPlaySheet<void>(
+        context,
+        heightFactor: 0.85,
+        builder: (BuildContext context) => const _AiProviderSheet(),
+      ),
+    );
+  }
+}
+
+/// The voice model row: whether the on-device model is installed (and how far a
+/// download has got), opening the setup sheet.
+class _VoiceModelRow extends ConsumerWidget {
+  const _VoiceModelRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<bool> installed = ref.watch(speechModelInstalledProvider);
+    final SpeechSetupState setup = ref.watch(speechSetupProvider);
+    final SpeechModelInfo info = ref.watch(speechModelStoreProvider).info;
+    final AppLocalizations l10n = context.l10n;
+
+    final String subtitle;
+    if (setup.isDownloading) {
+      final double? fraction = setup.fraction;
+      subtitle = fraction == null
+          ? l10n.speechDownloading
+          : '${l10n.speechDownloading} ${(fraction * 100).round()}%';
+    } else if (installed.value == true) {
+      subtitle = '${l10n.speechModelInstalled} · ${info.name}';
+    } else if (installed.value == false) {
+      subtitle = <String>[
+        l10n.speechModelNotInstalled,
+        if (info.approximateSizeLabel.isNotEmpty) info.approximateSizeLabel,
+      ].join(' · ');
+    } else {
+      subtitle = info.name;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: PlaySpace.xs),
+      child: PlayRow(
+        icon: PlayIcons.microphone,
+        label: l10n.settingsAiVoiceModel,
+        subtitle: subtitle,
+        subtitleMaxLines: 2,
+        showChevron: false,
+        onTap: () => unawaited(
+          showPlaySheet<void>(
+            context,
+            heightFactor: 0.9,
+            builder: (BuildContext context) => const SpeechModelSheet(),
+          ),
+        ),
       ),
     );
   }
@@ -937,4 +1030,160 @@ String _pushStatusText(AppLocalizations l10n, PushStatus status) {
     return l10n.settingsPushWaitingServer;
   }
   return l10n.settingsPushNotRegistered;
+}
+
+/// The editor for the assistant's OpenAI-compatible inference provider.
+///
+/// Nothing is hardcoded: the user types the base URL and model id (and,
+/// optionally, a key), and the assistant talks to that endpoint's
+/// `/chat/completions` API. The key is stored locally only.
+class _AiProviderSheet extends ConsumerStatefulWidget {
+  const _AiProviderSheet();
+
+  @override
+  ConsumerState<_AiProviderSheet> createState() => _AiProviderSheetState();
+}
+
+class _AiProviderSheetState extends ConsumerState<_AiProviderSheet> {
+  late final TextEditingController _baseUrl;
+  late final TextEditingController _model;
+  late final TextEditingController _apiKey;
+  late final TextEditingController _prompt;
+
+  @override
+  void initState() {
+    super.initState();
+    final AiProviderConfig provider = ref.read(aiProviderProvider);
+    _baseUrl = TextEditingController(text: provider.baseUrl);
+    _model = TextEditingController(text: provider.model);
+    _apiKey = TextEditingController(text: provider.apiKey);
+    _prompt = TextEditingController(text: provider.systemPrompt);
+  }
+
+  @override
+  void dispose() {
+    _baseUrl.dispose();
+    _model.dispose();
+    _apiKey.dispose();
+    _prompt.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    await ref
+        .read(settingsProvider.notifier)
+        .setAiProvider(
+          AiProviderConfig(
+            baseUrl: _baseUrl.text,
+            model: _model.text,
+            apiKey: _apiKey.text,
+            systemPrompt: _prompt.text,
+          ),
+        );
+    if (!mounted) {
+      return;
+    }
+    showPlayToast(context, context.l10n.settingsAiSaved);
+    Navigator.of(context).maybePop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final PlayColors colors = PlayColors.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        PlaySpace.lg,
+        0,
+        PlaySpace.lg,
+        PlaySpace.lg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            context.l10n.settingsAiProvider,
+            style: PlayType.headline.copyWith(color: colors.ink),
+          ),
+          const SizedBox(height: PlaySpace.sm),
+          Text(
+            context.l10n.settingsAiProviderIntro,
+            style: PlayType.body.copyWith(color: colors.inkMuted),
+          ),
+          const SizedBox(height: PlaySpace.lg),
+          _AiField(
+            label: context.l10n.settingsAiBaseUrl,
+            hint: context.l10n.settingsAiBaseUrlHint,
+            controller: _baseUrl,
+          ),
+          _AiField(
+            label: context.l10n.settingsAiModel,
+            hint: context.l10n.settingsAiModelHint,
+            controller: _model,
+          ),
+          _AiField(
+            label: context.l10n.settingsAiApiKey,
+            hint: context.l10n.settingsAiApiKeyHint,
+            controller: _apiKey,
+            obscureText: true,
+          ),
+          _AiField(
+            label: context.l10n.settingsAiSystemPrompt,
+            hint: context.l10n.settingsAiSystemPromptHint,
+            controller: _prompt,
+            maxLines: 3,
+            minLines: 2,
+          ),
+          const SizedBox(height: PlaySpace.xs),
+          PlayButton(
+            label: context.l10n.save,
+            icon: PlayIcons.check,
+            onPressed: () => unawaited(_save()),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A labelled play text field, used by the provider sheet.
+class _AiField extends StatelessWidget {
+  const _AiField({
+    required this.label,
+    required this.controller,
+    this.hint,
+    this.obscureText = false,
+    this.maxLines = 1,
+    this.minLines,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? hint;
+  final bool obscureText;
+  final int maxLines;
+  final int? minLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final PlayColors colors = PlayColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: PlaySpace.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(label, style: PlayType.caption.copyWith(color: colors.inkMuted)),
+          const SizedBox(height: PlaySpace.xs),
+          PlayTextField(
+            controller: controller,
+            hint: hint,
+            obscureText: obscureText,
+            maxLines: maxLines,
+            minLines: minLines,
+            clearable: maxLines == 1,
+          ),
+        ],
+      ),
+    );
+  }
 }

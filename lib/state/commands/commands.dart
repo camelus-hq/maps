@@ -17,6 +17,7 @@ import '../../core/utils/osm_ref.dart';
 import '../../data/fakes/fake_review_service.dart';
 import '../../data/fakes/fake_social_service.dart';
 import '../../domain/deep_link.dart';
+import '../../domain/entities/ai_provider.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/app_update.dart';
 import '../../domain/entities/area_outline.dart';
@@ -46,6 +47,7 @@ import '../../domain/entities/review_place.dart';
 import '../../domain/entities/review_summary.dart';
 import '../../domain/entities/route.dart';
 import '../../domain/entities/route_line.dart';
+import '../../domain/entities/speech_model.dart';
 import '../../domain/entities/transit.dart';
 import '../../domain/entities/transit_stop_marker.dart';
 import '../../domain/entities/travel_mode.dart';
@@ -59,6 +61,7 @@ import '../../domain/ports/place_visits_repository.dart';
 import '../../domain/ports/settings_repository.dart';
 import '../../domain/usecases/trip_gpx.dart';
 import '../area_highlight.dart';
+import '../assistant.dart';
 import '../config.dart';
 import '../deep_link.dart';
 import '../feedback.dart';
@@ -80,6 +83,7 @@ import '../screenshot.dart';
 import '../search.dart';
 import '../settings.dart';
 import '../social.dart';
+import '../speech_model.dart';
 import '../transit_departures.dart';
 import '../transit_stop_board.dart';
 import '../trips.dart';
@@ -362,6 +366,208 @@ List<Command> buildCommands(Ref ref) {
           'recentTripsLimit': settings.recentTripsLimit,
           'controlServerEnabled': settings.controlServerEnabled,
         };
+      },
+    ),
+    Command(
+      id: 'ai.open',
+      description:
+          'Open the voice assistant (the full-screen plane) and start '
+          'listening. Returns the assistant state.',
+      handler: (CommandRequest request) async {
+        ref.read(assistantControllerProvider.notifier).beginSession();
+        final BuildContext? context = rootNavigatorKey.currentContext;
+        final GoRouter? router = context == null
+            ? null
+            : GoRouter.maybeOf(context);
+        if (router != null) {
+          unawaited(router.push('/assistant'));
+        }
+        return _assistantJson(ref);
+      },
+    ),
+    Command(
+      id: 'ai.close',
+      description:
+          'Close the voice assistant and forget the conversation. Returns the '
+          'assistant state.',
+      handler: (CommandRequest request) async {
+        ref.read(assistantControllerProvider.notifier).endSession();
+        final BuildContext? context = rootNavigatorKey.currentContext;
+        final GoRouter? router = context == null
+            ? null
+            : GoRouter.maybeOf(context);
+        // Only pop when the assistant plane is actually the showing route, so
+        // the command is a safe no-op wherever it is dispatched from.
+        if (router != null && router.state.uri.path == '/assistant') {
+          router.pop();
+        }
+        return _assistantJson(ref);
+      },
+    ),
+    Command(
+      id: 'ai.state',
+      description:
+          'Return the assistant state (phase, transcript, reply, conversation '
+          'length, the tool currently running, and whether a provider is '
+          'configured).',
+      handler: (CommandRequest request) async => _assistantJson(ref),
+    ),
+    Command(
+      id: 'ai.listen',
+      description:
+          'Turn the assistant microphone on (phase listening) without clearing '
+          'the conversation. Returns the assistant state.',
+      handler: (CommandRequest request) async {
+        final AssistantController controller = ref.read(
+          assistantControllerProvider.notifier,
+        );
+        if (!ref.read(assistantControllerProvider).isOpen) {
+          controller.beginSession();
+        } else {
+          controller.listen();
+        }
+        return _assistantJson(ref);
+      },
+    ),
+    Command(
+      id: 'ai.transcript',
+      description:
+          'Set the speech transcript shown at the top of the assistant plane '
+          '(params: {text}); used by speech-to-text and to simulate speech. '
+          'Pass {send: true} to also send it. Returns the assistant state.',
+      handler: (CommandRequest request) async {
+        final Object? raw = request.params['text'];
+        if (raw is! String) {
+          throw const CommandException('bad_params', '"text" must be a string');
+        }
+        final AssistantController controller = ref.read(
+          assistantControllerProvider.notifier,
+        );
+        if (!ref.read(assistantControllerProvider).isOpen) {
+          controller.beginSession();
+        }
+        controller.setTranscript(raw);
+        if (request.params['send'] == true) {
+          await controller.ask(raw);
+        }
+        return _assistantJson(ref);
+      },
+    ),
+    Command(
+      id: 'ai.ask',
+      description:
+          'Send a request to the assistant (params: {text?}; defaults to the '
+          'current transcript) and run the model ⇄ tool loop. Returns the '
+          'assistant state.',
+      handler: (CommandRequest request) async {
+        final Object? raw = request.params['text'];
+        if (raw != null && raw is! String) {
+          throw const CommandException('bad_params', '"text" must be a string');
+        }
+        await ref
+            .read(assistantControllerProvider.notifier)
+            .ask(raw is String ? raw : null);
+        return _assistantJson(ref);
+      },
+    ),
+    Command(
+      id: 'ai.cancel',
+      description:
+          'Cancel the assistant turn in flight and return to listening. '
+          'Returns the assistant state.',
+      handler: (CommandRequest request) async {
+        ref.read(assistantControllerProvider.notifier).cancel();
+        return _assistantJson(ref);
+      },
+    ),
+    Command(
+      id: 'ai.provider.get',
+      description:
+          'Return the configured inference provider (base URL, model, system '
+          'prompt and whether a key is set — never the key itself).',
+      handler: (CommandRequest request) async =>
+          _aiProviderJson(ref.read(aiProviderProvider)),
+    ),
+    Command(
+      id: 'ai.provider.set',
+      description:
+          'Configure the OpenAI-compatible inference provider (params: '
+          '{baseUrl?, model?, apiKey?, systemPrompt?}). Omitted fields keep '
+          'their value. Returns the provider as `ai.provider.get`.',
+      handler: (CommandRequest request) async {
+        final Object? rawBaseUrl = request.params['baseUrl'];
+        final Object? rawModel = request.params['model'];
+        final Object? rawApiKey = request.params['apiKey'];
+        final Object? rawPrompt = request.params['systemPrompt'];
+        for (final MapEntry<String, Object?> entry in <String, Object?>{
+          'baseUrl': rawBaseUrl,
+          'model': rawModel,
+          'apiKey': rawApiKey,
+          'systemPrompt': rawPrompt,
+        }.entries) {
+          if (entry.value != null && entry.value is! String) {
+            throw CommandException(
+              'bad_params',
+              '"${entry.key}" must be a string',
+            );
+          }
+        }
+        final AiProviderConfig current = ref.read(aiProviderProvider);
+        final AiProviderConfig next = current.copyWith(
+          baseUrl: rawBaseUrl is String ? rawBaseUrl : null,
+          model: rawModel is String ? rawModel : null,
+          apiKey: rawApiKey is String ? rawApiKey : null,
+          systemPrompt: rawPrompt is String ? rawPrompt : null,
+        );
+        await ref.read(settingsProvider.notifier).setAiProvider(next);
+        return _aiProviderJson(ref.read(aiProviderProvider));
+      },
+    ),
+    Command(
+      id: 'speech.state',
+      description:
+          'Return the voice model setup state (stage, installed, progress, the '
+          'preflight checks, and whether a download or transcription may run).',
+      handler: (CommandRequest request) async => _speechJson(ref),
+    ),
+    Command(
+      id: 'speech.preflight',
+      description:
+          'Re-run the voice model preflight (runtime, microphone, storage, '
+          'source and model file) and return the state.',
+      handler: (CommandRequest request) async {
+        await ref.read(speechSetupProvider.notifier).refresh();
+        return _speechJson(ref);
+      },
+    ),
+    Command(
+      id: 'speech.download',
+      description:
+          'Download (or resume) the on-device speech model. Returns immediately '
+          'with the state; progress is reported by `speech.state`.',
+      handler: (CommandRequest request) async {
+        unawaited(ref.read(speechSetupProvider.notifier).download());
+        return _speechJson(ref);
+      },
+    ),
+    Command(
+      id: 'speech.cancel',
+      description:
+          'Cancel a running speech-model download (the partial file is kept, so '
+          '`speech.download` resumes it). Returns the state.',
+      handler: (CommandRequest request) async {
+        await ref.read(speechSetupProvider.notifier).cancel();
+        return _speechJson(ref);
+      },
+    ),
+    Command(
+      id: 'speech.remove',
+      description:
+          'Delete the installed speech model and any partial download. Returns '
+          'the state.',
+      handler: (CommandRequest request) async {
+        await ref.read(speechSetupProvider.notifier).remove();
+        return _speechJson(ref);
       },
     ),
     Command(
@@ -3301,6 +3507,66 @@ PlaceCategory _categoryFrom(Object? raw) {
     throw CommandException('bad_params', 'Unknown category: $value');
   }
   return category;
+}
+
+/// The assistant's serialisable state for `ai.state` (never the API key).
+Map<String, Object?> _assistantJson(Ref ref) {
+  final AssistantState state = ref.read(assistantControllerProvider);
+  final AiProviderConfig provider = ref.read(aiProviderProvider);
+  return <String, Object?>{
+    'open': state.isOpen,
+    'phase': state.phase.name,
+    'transcript': state.transcript,
+    'reply': state.reply,
+    'turns': state.history.length,
+    'tool': state.tool,
+    'providerConfigured': provider.isConfigured,
+    'model': provider.model,
+    'voiceUnavailable': state.voiceUnavailable,
+    'error': state.error?.message,
+  };
+}
+
+/// The inference provider for `ai.provider.get`/`set` (never the API key).
+Map<String, Object?> _aiProviderJson(AiProviderConfig provider) =>
+    <String, Object?>{
+      'baseUrl': provider.baseUrl,
+      'model': provider.model,
+      'systemPrompt': provider.systemPrompt,
+      'hasApiKey': provider.apiKey.isNotEmpty,
+      'configured': provider.isConfigured,
+    };
+
+/// The voice-model setup state for the `speech.*` commands.
+Map<String, Object?> _speechJson(Ref ref) {
+  final SpeechSetupState setup = ref.read(speechSetupProvider);
+  final SpeechModelInfo info = ref.read(speechModelStoreProvider).info;
+  final SpeechPreflight checks = setup.checks;
+  return <String, Object?>{
+    'stage': setup.stage.name,
+    'installed': setup.installed,
+    'receivedBytes': setup.received,
+    'totalBytes': setup.total,
+    'fraction': setup.fraction,
+    'model': <String, Object?>{
+      'name': info.name,
+      'fileName': info.fileName,
+      'approximateBytes': info.approximateBytes,
+    },
+    'checks': <Object?>[
+      for (final SpeechCheck check in checks.checks)
+        <String, Object?>{
+          'kind': check.kind.name,
+          'state': check.state.name,
+          if (check.detail != null) 'detail': check.detail,
+        },
+    ],
+    'freeBytes': checks.freeBytes,
+    'requiredBytes': checks.requiredBytes,
+    'canDownload': checks.canDownload,
+    'canTranscribe': checks.canTranscribe,
+    'error': setup.error?.message,
+  };
 }
 
 Map<String, Object?> _placeJson(Place place) => <String, Object?>{

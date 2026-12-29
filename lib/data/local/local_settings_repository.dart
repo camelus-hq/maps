@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../domain/entities/ai_provider.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/place_category.dart';
 import '../../domain/entities/push.dart';
@@ -46,6 +49,7 @@ class LocalSettingsRepository implements SettingsRepository {
   static const String _controlServerEnabledKey =
       'settings.controlServerEnabled';
   static const String _controlServerTokenKey = 'settings.controlServerToken';
+  static const String _aiProviderKey = 'settings.aiProvider';
   static const String _migratedFromPrefsKey = 'settings.migratedFromPrefs';
 
   Future<SharedPreferences>? _prefs;
@@ -93,7 +97,24 @@ class LocalSettingsRepository implements SettingsRepository {
           await database.readBool(_controlServerEnabledKey) ?? false,
       controlServerToken:
           await database.readString(_controlServerTokenKey) ?? '',
+      aiProvider: _aiProvider(await database.readString(_aiProviderKey)),
     );
+  }
+
+  /// The stored inference provider, parsed tolerantly: a missing or corrupt
+  /// value (hand-edited store, schema drift) resolves to "not configured"
+  /// rather than throwing.
+  AiProviderConfig _aiProvider(String? stored) {
+    if (stored == null || stored.isEmpty) {
+      return const AiProviderConfig();
+    }
+    Object? decoded;
+    try {
+      decoded = jsonDecode(stored);
+    } on FormatException {
+      return const AiProviderConfig();
+    }
+    return AiProviderConfig.fromJson(decoded);
   }
 
   /// The pinned chip row: unknown ids are dropped and the list is capped.
@@ -144,6 +165,10 @@ class LocalSettingsRepository implements SettingsRepository {
     await database.writeString(
       _controlServerTokenKey,
       settings.controlServerToken,
+    );
+    await database.writeString(
+      _aiProviderKey,
+      jsonEncode(settings.aiProvider.toJson()),
     );
     final SharedPreferences prefs = await _instance();
     await prefs.setString(_themeKey, settings.theme.name);

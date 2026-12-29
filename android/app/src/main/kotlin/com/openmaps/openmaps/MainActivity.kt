@@ -47,6 +47,7 @@ class MainActivity : FlutterActivity() {
     private var navigationChannel: MethodChannel? = null
     private var navigationForegroundActive = false
     private var liveShareForegroundActive = false
+    private var speech: SpeechChannel? = null
 
     override fun getDartEntrypointArgs(): MutableList<String>? {
         val port = intent?.getStringExtra(CONTROL_PORT_EXTRA)
@@ -58,6 +59,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // The voice assistant's on-device speech-to-text (see docs/speech.md).
+        speech = SpeechChannel(this).also { it.register(flutterEngine) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, INSTALLER_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -126,7 +129,20 @@ class MainActivity : FlutterActivity() {
         // guidance/sharing keep running there.
         stopNavigation()
         stopLiveShare()
+        // Releases the microphone and the (few hundred megabyte) speech model.
+        speech?.dispose()
+        speech = null
         super.onDestroy()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        // The speech engine asks for the microphone when voice input starts.
+        speech?.onRequestPermissionsResult(requestCode, grantResults)
     }
 
     /** Routes the notification's "Exit navigation" tap back to Dart. */

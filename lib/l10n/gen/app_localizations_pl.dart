@@ -2759,4 +2759,186 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get paymentFuelCards => 'Karty paliwowe';
+
+  @override
+  String get voiceSearch => 'Wyszukiwanie głosowe';
+
+  @override
+  String get assistantListening => 'Słucham…';
+
+  @override
+  String get assistantThinking => 'Myślę…';
+
+  @override
+  String get assistantSpeaking => 'Mówię…';
+
+  @override
+  String assistantRunningTool(String name) {
+    return 'Uruchamiam $name…';
+  }
+
+  @override
+  String get assistantTypeHint => 'Wpisz polecenie';
+
+  @override
+  String get assistantSend => 'Wyślij';
+
+  @override
+  String get assistantError => 'Asystent jest niedostępny';
+
+  @override
+  String get assistantProviderMissing =>
+      'Dodaj dostawcę wnioskowania w Ustawieniach, aby korzystać z asystenta głosowego.';
+
+  @override
+  String get assistantOpenSettings => 'Otwórz ustawienia';
+
+  @override
+  String get assistantMicStart => 'Mów';
+
+  @override
+  String get assistantMicStop => 'Zatrzymaj słuchanie';
+
+  @override
+  String get assistantVoiceUnavailable =>
+      'Wprowadzanie głosowe jest tu niedostępne — wpisz tekst.';
+
+  @override
+  String get assistantSetUpVoice => 'Skonfiguruj głos';
+
+  @override
+  String get settingsAiVoiceModel => 'Model głosowy';
+
+  @override
+  String get speechModelTitle => 'Model głosowy offline';
+
+  @override
+  String get speechModelIntro =>
+      'Mowa jest rozpoznawana na tym urządzeniu, więc nic, co powiesz, nie opuszcza telefonu. Do dostawcy wnioskowania trafia tylko tekst.';
+
+  @override
+  String get speechModelNotInstalled => 'Nie zainstalowano';
+
+  @override
+  String get speechModelInstalled => 'Zainstalowano';
+
+  @override
+  String get speechModelCredit => 'Fluid Speech Mini od FluidVoice · CC BY 4.0';
+
+  @override
+  String get speechKindRuntime => 'Silnik mowy';
+
+  @override
+  String get speechKindMicrophone => 'Dostęp do mikrofonu';
+
+  @override
+  String get speechKindStorage => 'Miejsce na dysku';
+
+  @override
+  String get speechKindNetwork => 'Źródło pobierania';
+
+  @override
+  String get speechKindModel => 'Plik modelu';
+
+  @override
+  String get speechStatePass => 'Gotowe';
+
+  @override
+  String get speechStateWarn => 'Niedostępne';
+
+  @override
+  String get speechStateFail => 'Brak';
+
+  @override
+  String get speechStateUnknown => 'Nieznane';
+
+  @override
+  String get speechMicrophoneDenied => 'Nie przyznano';
+
+  @override
+  String speechStorageFree(String size) {
+    return '$size wolne';
+  }
+
+  @override
+  String speechStorageNeeded(String size) {
+    return 'wymagane $size';
+  }
+
+  @override
+  String get speechRuntimeMissingNote =>
+      'Ta kompilacja nie ma jeszcze silnika mowy na urządzeniu, więc wprowadzanie głosowe nie działa. Model możesz mimo to pobrać, aby był gotowy.';
+
+  @override
+  String get speechDownload => 'Pobierz model';
+
+  @override
+  String get speechResume => 'Wznów pobieranie';
+
+  @override
+  String get speechCancel => 'Anuluj pobieranie';
+
+  @override
+  String get speechRemove => 'Usuń model';
+
+  @override
+  String get speechDownloading => 'Pobieranie…';
+
+  @override
+  String speechProgress(String received, String total) {
+    return '$received z $total';
+  }
+
+  @override
+  String get settingsAiSection => 'Asystent AI';
+
+  @override
+  String get settingsAiProvider => 'Dostawca wnioskowania';
+
+  @override
+  String get settingsAiProviderNotConfigured => 'Nie skonfigurowano';
+
+  @override
+  String settingsAiProviderSummary(String model, String host) {
+    return '$model · $host';
+  }
+
+  @override
+  String get settingsAiVoiceSearch => 'Wyszukiwanie głosowe';
+
+  @override
+  String get settingsAiVoiceSearchSubtitle =>
+      'Dotknij mikrofonu na pasku wyszukiwania i mów: asystent może wyszukiwać i sterować mapą za Ciebie.';
+
+  @override
+  String get settingsAiProviderIntro =>
+      'Połącz asystenta z dowolnym punktem końcowym czatu zgodnym z OpenAI. Podaj adres bazowy, identyfikator modelu i, jeśli trzeba, klucz API.';
+
+  @override
+  String get settingsAiBaseUrl => 'Adres bazowy';
+
+  @override
+  String get settingsAiBaseUrlHint => 'https://api.example.com/v1';
+
+  @override
+  String get settingsAiModel => 'Model';
+
+  @override
+  String get settingsAiModelHint => 'gpt-4o-mini';
+
+  @override
+  String get settingsAiApiKey => 'Klucz API';
+
+  @override
+  String get settingsAiApiKeyHint => 'Opcjonalny';
+
+  @override
+  String get settingsAiSystemPrompt => 'Prompt systemowy';
+
+  @override
+  String get settingsAiSystemPromptHint =>
+      'Opcjonalne instrukcje dla asystenta';
+
+  @override
+  String get settingsAiSaved => 'Zapisano dostawcę wnioskowania';
 }

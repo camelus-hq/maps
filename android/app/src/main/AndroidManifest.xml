@@ -19,6 +19,12 @@
     <!-- Installing a downloaded self-update APK (Android 8+ shows the user an
          "allow install unknown apps" consent for this app). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- The voice assistant's on-device speech-to-text. Requested at runtime the
+         first time the microphone is used. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Speech recognition is a feature, not a requirement: without a
+         microphone the assistant is still usable by typing. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application
         android:label="Maps"
         android:name="${applicationName}"

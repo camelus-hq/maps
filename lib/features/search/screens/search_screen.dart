@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/format.dart';
 import '../../../domain/entities/lat_lon.dart';
@@ -212,6 +213,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         .read(searchControllerProvider.notifier)
                         .queryChanged,
                     onSubmitted: _submit,
+                    trailing: PlayIconButton(
+                      icon: PlayIcons.microphone,
+                      variant: PlayIconButtonVariant.plain,
+                      size: 30,
+                      iconSize: 20,
+                      semanticLabel: context.l10n.voiceSearch,
+                      onPressed: () => context.push('/assistant'),
+                    ),
                   ),
                 ),
               ],

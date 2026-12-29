@@ -4980,6 +4980,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fuel cards'**
   String get paymentFuelCards;
+
+  /// No description provided for @voiceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search'**
+  String get voiceSearch;
+
+  /// No description provided for @assistantListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get assistantListening;
+
+  /// No description provided for @assistantThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get assistantThinking;
+
+  /// No description provided for @assistantSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking…'**
+  String get assistantSpeaking;
+
+  /// No description provided for @assistantRunningTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Running {name}…'**
+  String assistantRunningTool(String name);
+
+  /// No description provided for @assistantTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a request'**
+  String get assistantTypeHint;
+
+  /// No description provided for @assistantSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get assistantSend;
+
+  /// No description provided for @assistantError.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant is unavailable'**
+  String get assistantError;
+
+  /// No description provided for @assistantProviderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an inference provider in Settings to use the voice assistant.'**
+  String get assistantProviderMissing;
+
+  /// No description provided for @assistantOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get assistantOpenSettings;
+
+  /// No description provided for @assistantMicStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get assistantMicStart;
+
+  /// No description provided for @assistantMicStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get assistantMicStop;
+
+  /// No description provided for @assistantVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input is not available here — type instead.'**
+  String get assistantVoiceUnavailable;
+
+  /// No description provided for @assistantSetUpVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up voice'**
+  String get assistantSetUpVoice;
+
+  /// No description provided for @settingsAiVoiceModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice model'**
+  String get settingsAiVoiceModel;
+
+  /// No description provided for @speechModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline voice model'**
+  String get speechModelTitle;
+
+  /// No description provided for @speechModelIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech is transcribed on this device, so nothing you say leaves the phone. Only the transcribed text is sent to your inference provider.'**
+  String get speechModelIntro;
+
+  /// No description provided for @speechModelNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get speechModelNotInstalled;
+
+  /// No description provided for @speechModelInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get speechModelInstalled;
+
+  /// No description provided for @speechModelCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluid Speech Mini by FluidVoice · CC BY 4.0'**
+  String get speechModelCredit;
+
+  /// No description provided for @speechKindRuntime.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech engine'**
+  String get speechKindRuntime;
+
+  /// No description provided for @speechKindMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access'**
+  String get speechKindMicrophone;
+
+  /// No description provided for @speechKindStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage space'**
+  String get speechKindStorage;
+
+  /// No description provided for @speechKindNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Download source'**
+  String get speechKindNetwork;
+
+  /// No description provided for @speechKindModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model file'**
+  String get speechKindModel;
+
+  /// No description provided for @speechStatePass.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get speechStatePass;
+
+  /// No description provided for @speechStateWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get speechStateWarn;
+
+  /// No description provided for @speechStateFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get speechStateFail;
+
+  /// No description provided for @speechStateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get speechStateUnknown;
+
+  /// No description provided for @speechMicrophoneDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Not granted'**
+  String get speechMicrophoneDenied;
+
+  /// No description provided for @speechStorageFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} free'**
+  String speechStorageFree(String size);
+
+  /// No description provided for @speechStorageNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} needed'**
+  String speechStorageNeeded(String size);
+
+  /// No description provided for @speechRuntimeMissingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This build has no on-device speech engine yet, so voice input cannot run. You can still download the model so it is ready.'**
+  String get speechRuntimeMissingNote;
+
+  /// No description provided for @speechDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download model'**
+  String get speechDownload;
+
+  /// No description provided for @speechResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume download'**
+  String get speechResume;
+
+  /// No description provided for @speechCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download'**
+  String get speechCancel;
+
+  /// No description provided for @speechRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove model'**
+  String get speechRemove;
+
+  /// No description provided for @speechDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get speechDownloading;
+
+  /// No description provided for @speechProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total}'**
+  String speechProgress(String received, String total);
+
+  /// No description provided for @settingsAiSection.
+  ///
+  /// In en, this message translates to:
+  /// **'AI assistant'**
+  String get settingsAiSection;
+
+  /// No description provided for @settingsAiProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Inference provider'**
+  String get settingsAiProvider;
+
+  /// No description provided for @settingsAiProviderNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get settingsAiProviderNotConfigured;
+
+  /// No description provided for @settingsAiProviderSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} · {host}'**
+  String settingsAiProviderSummary(String model, String host);
+
+  /// No description provided for @settingsAiVoiceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search'**
+  String get settingsAiVoiceSearch;
+
+  /// No description provided for @settingsAiVoiceSearchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the microphone in the search bar and talk: the assistant can search and drive the map for you.'**
+  String get settingsAiVoiceSearchSubtitle;
+
+  /// No description provided for @settingsAiProviderIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the assistant at any OpenAI-compatible chat endpoint. Enter its base URL, the model id and, if it needs one, an API key.'**
+  String get settingsAiProviderIntro;
+
+  /// No description provided for @settingsAiBaseUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Base URL'**
+  String get settingsAiBaseUrl;
+
+  /// No description provided for @settingsAiBaseUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://api.example.com/v1'**
+  String get settingsAiBaseUrlHint;
+
+  /// No description provided for @settingsAiModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get settingsAiModel;
+
+  /// No description provided for @settingsAiModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'gpt-4o-mini'**
+  String get settingsAiModelHint;
+
+  /// No description provided for @settingsAiApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get settingsAiApiKey;
+
+  /// No description provided for @settingsAiApiKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get settingsAiApiKeyHint;
+
+  /// No description provided for @settingsAiSystemPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'System prompt'**
+  String get settingsAiSystemPrompt;
+
+  /// No description provided for @settingsAiSystemPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional instructions for the assistant'**
+  String get settingsAiSystemPromptHint;
+
+  /// No description provided for @settingsAiSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Inference provider saved'**
+  String get settingsAiSaved;
 }
 
 class _AppLocalizationsDelegate

@@ -2752,4 +2752,187 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get paymentFuelCards => 'Tankkarten';
+
+  @override
+  String get voiceSearch => 'Sprachsuche';
+
+  @override
+  String get assistantListening => 'Ich höre zu…';
+
+  @override
+  String get assistantThinking => 'Denke nach…';
+
+  @override
+  String get assistantSpeaking => 'Spreche…';
+
+  @override
+  String assistantRunningTool(String name) {
+    return 'Führe $name aus…';
+  }
+
+  @override
+  String get assistantTypeHint => 'Anfrage eingeben';
+
+  @override
+  String get assistantSend => 'Senden';
+
+  @override
+  String get assistantError => 'Der Assistent ist nicht verfügbar';
+
+  @override
+  String get assistantProviderMissing =>
+      'Füge in den Einstellungen einen Inferenz-Anbieter hinzu, um den Sprachassistenten zu nutzen.';
+
+  @override
+  String get assistantOpenSettings => 'Einstellungen öffnen';
+
+  @override
+  String get assistantMicStart => 'Sprechen';
+
+  @override
+  String get assistantMicStop => 'Aufnahme stoppen';
+
+  @override
+  String get assistantVoiceUnavailable =>
+      'Spracheingabe ist hier nicht verfügbar – stattdessen tippen.';
+
+  @override
+  String get assistantSetUpVoice => 'Sprache einrichten';
+
+  @override
+  String get settingsAiVoiceModel => 'Sprachmodell';
+
+  @override
+  String get speechModelTitle => 'Offline-Sprachmodell';
+
+  @override
+  String get speechModelIntro =>
+      'Sprache wird auf diesem Gerät umgewandelt, es verlässt also nichts das Telefon. Nur der Text geht an deinen Inferenz-Anbieter.';
+
+  @override
+  String get speechModelNotInstalled => 'Nicht installiert';
+
+  @override
+  String get speechModelInstalled => 'Installiert';
+
+  @override
+  String get speechModelCredit =>
+      'Fluid Speech Mini von FluidVoice · CC BY 4.0';
+
+  @override
+  String get speechKindRuntime => 'Sprach-Engine';
+
+  @override
+  String get speechKindMicrophone => 'Mikrofonzugriff';
+
+  @override
+  String get speechKindStorage => 'Speicherplatz';
+
+  @override
+  String get speechKindNetwork => 'Download-Quelle';
+
+  @override
+  String get speechKindModel => 'Modelldatei';
+
+  @override
+  String get speechStatePass => 'Bereit';
+
+  @override
+  String get speechStateWarn => 'Nicht verfügbar';
+
+  @override
+  String get speechStateFail => 'Fehlt';
+
+  @override
+  String get speechStateUnknown => 'Unbekannt';
+
+  @override
+  String get speechMicrophoneDenied => 'Nicht erteilt';
+
+  @override
+  String speechStorageFree(String size) {
+    return '$size frei';
+  }
+
+  @override
+  String speechStorageNeeded(String size) {
+    return '$size benötigt';
+  }
+
+  @override
+  String get speechRuntimeMissingNote =>
+      'Dieser Build hat noch keine On-Device-Sprach-Engine, Spracheingabe ist daher nicht möglich. Du kannst das Modell trotzdem herunterladen, damit es bereit ist.';
+
+  @override
+  String get speechDownload => 'Modell herunterladen';
+
+  @override
+  String get speechResume => 'Download fortsetzen';
+
+  @override
+  String get speechCancel => 'Download abbrechen';
+
+  @override
+  String get speechRemove => 'Modell entfernen';
+
+  @override
+  String get speechDownloading => 'Wird heruntergeladen…';
+
+  @override
+  String speechProgress(String received, String total) {
+    return '$received von $total';
+  }
+
+  @override
+  String get settingsAiSection => 'KI-Assistent';
+
+  @override
+  String get settingsAiProvider => 'Inferenz-Anbieter';
+
+  @override
+  String get settingsAiProviderNotConfigured => 'Nicht konfiguriert';
+
+  @override
+  String settingsAiProviderSummary(String model, String host) {
+    return '$model · $host';
+  }
+
+  @override
+  String get settingsAiVoiceSearch => 'Sprachsuche';
+
+  @override
+  String get settingsAiVoiceSearchSubtitle =>
+      'Tippe auf das Mikrofon in der Suchleiste und sprich: Der Assistent kann suchen und die Karte für dich steuern.';
+
+  @override
+  String get settingsAiProviderIntro =>
+      'Verbinde den Assistenten mit einem beliebigen OpenAI-kompatiblen Chat-Endpunkt. Gib die Basis-URL, die Modell-ID und, falls nötig, einen API-Schlüssel ein.';
+
+  @override
+  String get settingsAiBaseUrl => 'Basis-URL';
+
+  @override
+  String get settingsAiBaseUrlHint => 'https://api.example.com/v1';
+
+  @override
+  String get settingsAiModel => 'Modell';
+
+  @override
+  String get settingsAiModelHint => 'gpt-4o-mini';
+
+  @override
+  String get settingsAiApiKey => 'API-Schlüssel';
+
+  @override
+  String get settingsAiApiKeyHint => 'Optional';
+
+  @override
+  String get settingsAiSystemPrompt => 'System-Prompt';
+
+  @override
+  String get settingsAiSystemPromptHint =>
+      'Optionale Anweisungen für den Assistenten';
+
+  @override
+  String get settingsAiSaved => 'Inferenz-Anbieter gespeichert';
 }

@@ -4,6 +4,8 @@ import '../data/fakes/fake_anonymous_identity.dart';
 import '../data/fakes/fake_app_installer.dart';
 import '../data/fakes/fake_app_version_source.dart';
 import '../data/fakes/fake_area_outline_source.dart';
+import '../data/fakes/fake_assistant_service.dart';
+import '../data/fakes/fake_assistant_tools.dart';
 import '../data/fakes/fake_external_actions.dart';
 import '../data/fakes/fake_feedback_service.dart';
 import '../data/fakes/fake_live_share_notifications.dart';
@@ -25,6 +27,9 @@ import '../data/fakes/fake_routing_service.dart';
 import '../data/fakes/fake_search_service.dart';
 import '../data/fakes/fake_settings_repository.dart';
 import '../data/fakes/fake_social_service.dart';
+import '../data/fakes/fake_speech_engine.dart';
+import '../data/fakes/fake_speech_model_store.dart';
+import '../data/fakes/fake_speech_to_text_service.dart';
 import '../data/fakes/fake_transit_routing_service.dart';
 import '../data/fakes/fake_trips_repository.dart';
 import '../data/fakes/in_memory_app_database.dart';
@@ -34,6 +39,8 @@ import '../domain/ports/app_database.dart';
 import '../domain/ports/app_installer.dart';
 import '../domain/ports/app_version_source.dart';
 import '../domain/ports/area_outline_source.dart';
+import '../domain/ports/assistant_service.dart';
+import '../domain/ports/assistant_tools.dart';
 import '../domain/ports/external_actions.dart';
 import '../domain/ports/feedback_service.dart';
 import '../domain/ports/live_share_notifications.dart';
@@ -54,6 +61,9 @@ import '../domain/ports/routing_service.dart';
 import '../domain/ports/search_service.dart';
 import '../domain/ports/settings_repository.dart';
 import '../domain/ports/social_service.dart';
+import '../domain/ports/speech_engine.dart';
+import '../domain/ports/speech_model_store.dart';
+import '../domain/ports/speech_to_text.dart';
 import '../domain/ports/transit_routing_service.dart';
 import '../domain/ports/trips_repository.dart';
 
@@ -239,3 +249,33 @@ final Provider<ReleaseSource> releaseSourceProvider = Provider<ReleaseSource>(
 final Provider<AppInstaller> appInstallerProvider = Provider<AppInstaller>(
   (Ref ref) => FakeAppInstaller(),
 );
+
+/// The voice assistant's model backend (an OpenAI-compatible chat endpoint).
+/// The keyless/test default echoes the last message; `lib/app/di.dart` swaps in
+/// the real HTTP adapter when a provider is configured in settings.
+final Provider<AssistantService> assistantServiceProvider =
+    Provider<AssistantService>((Ref ref) => FakeAssistantService());
+
+/// The tools the assistant drives the app with — the app's own MCP server,
+/// reached in-process. The keyless/test default is an in-memory fake;
+/// `lib/app/di.dart` swaps in the MCP-backed runner.
+final Provider<AssistantTools> assistantToolsProvider =
+    Provider<AssistantTools>((Ref ref) => FakeAssistantTools());
+
+/// Turns microphone audio into text for the assistant. The keyless/test default
+/// reports **unavailable** (so the assistant stays type-only); `lib/app/di.dart`
+/// swaps in the on-device Fluid Speech Mini adapter.
+final Provider<SpeechToTextService> speechToTextProvider =
+    Provider<SpeechToTextService>((Ref ref) => FakeSpeechToTextService());
+
+/// The on-device recogniser runtime / permissions / free space probe behind the
+/// voice preflight. The keyless/test default answers "unknown" for everything;
+/// `lib/app/di.dart` swaps in the platform-channel adapter.
+final Provider<SpeechEngine> speechEngineProvider = Provider<SpeechEngine>(
+  (Ref ref) => FakeSpeechEngine(),
+);
+
+/// Owns the speech model file (download/resume/remove). The keyless/test default
+/// is in-memory; `lib/app/di.dart` swaps in the HTTP + app-directory store.
+final Provider<SpeechModelStore> speechModelStoreProvider =
+    Provider<SpeechModelStore>((Ref ref) => FakeSpeechModelStore());

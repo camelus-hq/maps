@@ -10,7 +10,14 @@ import 'package:maps_api_client/maps_api_client.dart';
 import 'package:ndk/ndk.dart';
 import 'package:ndk_flutter/ndk_flutter.dart';
 
+import '../control/assistant_tools.dart';
+import '../control/mcp/mcp_server.dart';
+import '../control/registry_control_client.dart';
 import '../core/config/app_config.dart';
+import '../data/ai/http_speech_model_store.dart';
+import '../data/ai/openai_compatible_assistant_service.dart';
+import '../data/ai/platform_speech_engine.dart';
+import '../data/ai/platform_speech_to_text_service.dart';
 import '../data/http/api_key_client.dart';
 import '../data/local/database/database_live_share_preferences.dart';
 import '../data/local/database/database_place_visits_repository.dart';
@@ -46,6 +53,7 @@ import '../domain/entities/camera.dart';
 import '../domain/ports/app_database.dart';
 import '../domain/ports/location_service.dart';
 import '../domain/ports/search_service.dart';
+import '../state/commands/commands_provider.dart';
 import '../state/config.dart';
 import '../state/map_startup.dart';
 import '../state/map_view.dart';
@@ -103,6 +111,41 @@ List<Override> buildAppOverrides(
     settingsRepositoryProvider.overrideWith(
       (Ref ref) =>
           LocalSettingsRepository(database: ref.watch(appDatabaseProvider)),
+    ),
+    // The voice assistant. Its model backend is any OpenAI-compatible chat
+    // endpoint the user configured (the adapter is inert until one is set); its
+    // tools are the app's own MCP server, reached in-process, so a spoken
+    // request lands on the same commands a tap takes. The keyless default stays
+    // the in-memory fake for tests and token-less runs.
+    assistantServiceProvider.overrideWith((Ref ref) {
+      final http.Client client = http.Client();
+      ref.onDispose(client.close);
+      return OpenAiCompatibleAssistantService(client: client);
+    }),
+    assistantToolsProvider.overrideWith(
+      (Ref ref) => McpAssistantTools(
+        McpServer(
+          control: RegistryControlClient(ref.watch(commandRegistryProvider)),
+        ),
+      ),
+    ),
+    // On-device speech-to-text (Fluid Speech Mini, GGUF, under parakeet.cpp):
+    // the runtime/permission probe, the resumable model download into app
+    // storage, and the recogniser that loads the installed file. Where the
+    // native binding is absent each reports itself unavailable/unknown and the
+    // assistant stays usable by typing.
+    speechEngineProvider.overrideWith((Ref ref) => PlatformSpeechEngine()),
+    speechModelStoreProvider.overrideWith((Ref ref) {
+      final http.Client client = http.Client();
+      ref.onDispose(client.close);
+      return HttpSpeechModelStore(client: client, url: config.speechModelUrl);
+    }),
+    speechToTextProvider.overrideWith(
+      (Ref ref) => PlatformSpeechToTextService(
+        store: ref.watch(speechModelStoreProvider),
+        engine: ref.watch(speechEngineProvider),
+        audioFile: config.speechAudioFile,
+      ),
     ),
     // Live location: the outgoing-session store and the ongoing notification
     // (posted as a location foreground-service notification so a share keeps

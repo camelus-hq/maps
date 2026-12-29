@@ -33,6 +33,7 @@ class PlayTextField extends StatefulWidget {
     this.maxLength,
     this.clearable = true,
     this.obscureText = false,
+    this.enabled = true,
     this.padding,
   });
 
@@ -56,6 +57,10 @@ class PlayTextField extends StatefulWidget {
   /// Masks the text (used for secrets such as a private key). The clear button
   /// is hidden while obscured so it never leaks a count.
   final bool obscureText;
+
+  /// When false the field is read-only and dimmed: the editor still paints the
+  /// text but takes no input and does not ask for the keyboard.
+  final bool enabled;
   final EdgeInsetsGeometry? padding;
 
   /// The fixed content height of a single-line field.
@@ -151,6 +156,7 @@ class _PlayTextFieldState extends State<PlayTextField> {
                 minLines: widget.minLines,
                 autofocus: widget.autofocus,
                 obscureText: widget.obscureText,
+                readOnly: !widget.enabled,
                 keyboardType: multiline
                     ? TextInputType.multiline
                     : TextInputType.text,
@@ -188,21 +194,26 @@ class _PlayTextFieldState extends State<PlayTextField> {
       ],
     );
 
-    final Widget field = Listener(
-      onPointerDown: (_) => _editableKey.currentState?.requestKeyboard(),
-      child: PlaySurface(
-        radius: multiline ? PlayRadii.md : PlayRadii.pill,
-        borderWidth: 1,
-        shadow: PlayShadow.none,
-        padding:
-            widget.padding ??
-            EdgeInsets.symmetric(
-              horizontal: PlaySpace.lg,
-              vertical: multiline ? PlaySpace.md : PlaySpace.sm,
-            ),
-        child: multiline
-            ? content
-            : SizedBox(height: PlayTextField._lineHeight, child: content),
+    final Widget field = Opacity(
+      opacity: widget.enabled ? 1 : 0.6,
+      child: Listener(
+        onPointerDown: widget.enabled
+            ? (_) => _editableKey.currentState?.requestKeyboard()
+            : null,
+        child: PlaySurface(
+          radius: multiline ? PlayRadii.md : PlayRadii.pill,
+          borderWidth: 1,
+          shadow: PlayShadow.none,
+          padding:
+              widget.padding ??
+              EdgeInsets.symmetric(
+                horizontal: PlaySpace.lg,
+                vertical: multiline ? PlaySpace.md : PlaySpace.sm,
+              ),
+          child: multiline
+              ? content
+              : SizedBox(height: PlayTextField._lineHeight, child: content),
+        ),
       ),
     );
 
