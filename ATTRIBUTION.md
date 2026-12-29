@@ -42,4 +42,5 @@ public domain/CC0, OSI-open-source, or CC-with-redistribution only. Screenshots 
 | Local app database (native: Android/iOS/desktop) | `objectbox` + `objectbox_flutter_libs` | Apache-2.0 · on-device store, no service |
 | Local app database (web) | `drift` over SQLite compiled to WebAssembly (`sqlite3.wasm`, `drift_worker.js`) | MIT (drift) · public domain (SQLite) · on-device store, no service |
 | Voice assistant inference | The user's own OpenAI-compatible chat endpoint (base URL + model + optional key, entered in settings) | The provider's terms · nothing about the provider is hardcoded |
-| On-device speech-to-text model (not bundled — downloaded by the native binding) | **Fluid Speech Mini** by FluidVoice (`FluidVoice-Labs/fluid-speech-mini-gguf`) | CC BY 4.0 · built on NVIDIA Parakeet TDT 0.6B v3 and Moondream Parakeet Ultra (CC BY 4.0) |
+| On-device speech-to-text model (not bundled — downloaded by the app) | **Fluid Speech Mini** by FluidVoice (`FluidVoice-Labs/fluid-speech-mini-gguf`) | CC BY 4.0 · built on NVIDIA Parakeet TDT 0.6B v3 and Moondream Parakeet Ultra (CC BY 4.0) |
+| On-device speech-to-text runtime (compiled into the APK for the target ABIs; sources fetched at build time, not vendored) | **parakeet.cpp** (`mudler/parakeet.cpp`) · **ggml** (`ggml-org/ggml`) | MIT · MIT |

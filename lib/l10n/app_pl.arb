@@ -843,6 +843,7 @@
   "speechStateWarn": "Niedostępne",
   "speechStateFail": "Brak",
   "speechStateUnknown": "Nieznane",
+  "speechMicrophoneDenied": "Nie przyznano",
   "speechStorageFree": "{size} wolne",
   "speechStorageNeeded": "wymagane {size}",
   "speechRuntimeMissingNote": "Ta kompilacja nie ma jeszcze silnika mowy na urządzeniu, więc wprowadzanie głosowe nie działa. Model możesz mimo to pobrać, aby był gotowy.",

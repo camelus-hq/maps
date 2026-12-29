@@ -50,7 +50,7 @@ void main() {
   });
 
   test(
-    'is available only with runtime, permission and the model file',
+    'is available with the runtime and the model (not the permission)',
     () async {
       Future<bool> available({
         String runtime = 'available',
@@ -78,14 +78,16 @@ void main() {
         reason: 'no recogniser runtime in this build',
       );
       expect(
-        await available(permission: 'denied'),
-        isFalse,
-        reason: 'the microphone was refused',
-      );
-      expect(
         await available(installed: false),
         isFalse,
         reason: 'the model is not installed',
+      );
+      // The microphone is asked for when recording starts, so a not-yet-granted
+      // permission must not hide the microphone from the user.
+      expect(
+        await available(permission: 'denied'),
+        isTrue,
+        reason: 'the permission is requested on start, not up front',
       );
     },
   );
@@ -163,6 +165,37 @@ void main() {
     expect(args['language'], 'en');
     // The microphone is released when the utterance ends.
     expect(calls.map((MethodCall call) => call.method), contains('stop'));
+  });
+
+  test('passes the development audio file to the native side', () async {
+    MethodCall? start;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(control, (MethodCall call) async {
+          if (call.method == 'start') {
+            start = call;
+          }
+          return null;
+        });
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockStreamHandler(
+          events,
+          MockStreamHandler.inline(
+            onListen: (Object? arguments, MockStreamHandlerEventSink sink) =>
+                sink.endOfStream(),
+          ),
+        );
+
+    await PlatformSpeechToTextService(
+      store: FakeSpeechModelStore(installed: true),
+      engine: FakeSpeechEngine(runtimeState: SpeechRuntimeState.available),
+      audioFile: '/sdcard/jfk.wav',
+    ).transcribe().toList();
+
+    expect(start, isNotNull);
+    expect(
+      (start?.arguments as Map<Object?, Object?>?)?['audioFile'],
+      '/sdcard/jfk.wav',
+    );
   });
 
   test('ignores events that are not a transcript map', () async {

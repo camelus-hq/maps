@@ -71,28 +71,67 @@ The download URL is `AppConfig.speechModelUrl`
 (`--dart-define=SPEECH_MODEL_URL=…`), defaulting to the Hugging Face resolve URL.
 It is public, so no secret is involved.
 
-## The native side (the remaining piece)
+## The native side
 
-Everything above is Dart and tested. What is **not** in the repo yet is the
-Android binding: build parakeet.cpp for the app's ABIs and implement the channels
-`PlatformSpeechEngine` and `PlatformSpeechToTextService` expect.
+The recogniser is **parakeet.cpp + ggml** (both MIT) running
+[Fluid Speech Mini](https://huggingface.co/FluidVoice-Labs/fluid-speech-mini-gguf)
+on the device. The runtime is C++, so the app compiles it for the target ABIs; the
+JNI bridge is `android/app/src/main/jni/speech_jni.cpp` and the Kotlin wrapper is
+`SpeechNative.kt`.
 
-| Channel | Method | Result |
-|---|---|---|
-| `openmaps/speech` | `runtime` | `"available"` / `"unavailable"` — is the runtime present? |
-| `openmaps/speech` | `microphonePermission` | `"granted"` / `"denied"` — query only, no prompt |
-| `openmaps/speech` | `freeBytes` | `int` — free space on the model's volume |
-| `openmaps/speech` | `start` `{modelPath, language}` | request the microphone and begin streaming audio |
-| `openmaps/speech` | `stop` | end the utterance and release the microphone |
-| `openmaps/speech/transcripts` (event) | — | `{ "text": String, "isFinal": bool }` |
+The sources are **fetched at pinned revisions** into `android/app/build/native-deps`
+by the `:app:fetchSpeechEngine` Gradle task instead of being vendored, so the
+repository carries no third-party C++ tree:
 
-A refused microphone permission must be reported as
-`PlatformException(code: "permission")`, and a missing model/runtime as
+| Dependency | Revision |
+|---|---|
+| `mudler/parakeet.cpp` | `01abde80dd018570f7590bf59fcb46a495e8c0c2` |
+| `ggml-org/ggml` (parakeet.cpp's `third_party/ggml`) | `e705c5fed490514458bdd2eaddc43bd098fcce9b` |
+
+`src/main/jni/CMakeLists.txt` configures parakeet.cpp (shared library, CLI/server/
+CED/voice-detect off, `GGML_NATIVE`/`GGML_LLAMAFILE` off for a cross build), builds
+the JNI bridge against it, and applies parakeet.cpp's in-tree ggml patches — its
+own hook looks under `CMAKE_SOURCE_DIR`, which is the wrong place when it is built
+as a subproject.
+
+The fetch **degrades gracefully**: with no network on a first build it logs a
+warning and the CMake build emits a stub, so the APK still builds and the app
+reports the engine as unavailable (the JNI calls fail cleanly and are caught).
+
+### Channel contract
+
+`MethodChannel('openmaps/speech')`
+
+| Method | Result |
+|---|---|
+| `runtime` | `"available"` / `"unavailable"` — the runtime is in this build |
+| `microphonePermission` | `"granted"` / `"denied"` — query only, no prompt |
+| `freeBytes` | `int` — free space on the model's volume |
+| `start` `{modelPath, language, audioFile?}` | loads the model once (reused across utterances), asks for the microphone if needed, and begins |
+| `stop` | ends the utterance and releases the microphone |
+
+`EventChannel('openmaps/speech/transcripts')` emits `{ "text": String, "isFinal":
+bool }`. `start` reports a refused microphone as
+`PlatformException(code: "permission")` and a missing model/runtime as
 `PlatformException(code: "unavailable")`; both are already mapped to typed app
-failures. The Dart side hands over the absolute `modelPath` it downloaded, so the
-native code only has to load it.
+failures by `PlatformSpeechToTextService`.
 
-Until that lands, `runtime` fails to answer, the preflight reports the engine as
-**Unavailable**, and the model can still be downloaded so it is ready the moment
-the engine ships. The app does not yet declare `RECORD_AUDIO`, so it asks for
-nothing it cannot use.
+### How recognition runs
+
+Fluid Speech Mini is not a streaming model, so recognition is **buffered**:
+`SpeechChannel` records 16 kHz mono PCM, re-transcribes the growing audio every
+1.2 s of new speech (emitting `isFinal: false`), and transcribes once more when the
+utterance ends — a 1.1 s pause, the 30 s cap, or the end of the input — emitting
+`isFinal: true`, which is the transcript the assistant acts on. Decoding happens on
+its own thread and the audio loop on another, so neither blocks the UI, and the
+model (a few hundred megabytes) is loaded once per process and released with the
+activity.
+
+### Exercising it without a microphone
+
+`start` also takes an optional `audioFile`: a 16 kHz mono 16-bit WAV fed through
+the same pipeline at realtime pace. `--dart-define=SPEECH_AUDIO_FILE=/sdcard/…`
+sets it for a development build (it is always empty in a product build, like the
+automatic-sign-in key). This is how the engine is verified end to end on an
+emulator: push a clip, build with the define, and the assistant transcribes it and
+acts on the text.

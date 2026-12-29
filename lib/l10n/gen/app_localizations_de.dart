@@ -2847,6 +2847,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get speechStateUnknown => 'Unbekannt';
 
   @override
+  String get speechMicrophoneDenied => 'Nicht erteilt';
+
+  @override
   String speechStorageFree(String size) {
     return '$size frei';
   }

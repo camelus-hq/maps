@@ -32,6 +32,7 @@ class PlatformSpeechToTextService implements SpeechToTextService {
   PlatformSpeechToTextService({
     required this.store,
     required this.engine,
+    this.audioFile = '',
     MethodChannel? control,
     EventChannel? transcripts,
   }) : _control = control ?? const MethodChannel(controlChannel),
@@ -43,8 +44,13 @@ class PlatformSpeechToTextService implements SpeechToTextService {
   /// The installed model file to load.
   final SpeechModelStore store;
 
-  /// The runtime/permission preconditions.
+  /// The runtime and free-space preconditions.
   final SpeechEngine engine;
+
+  /// Development-only: a 16 kHz mono WAV the engine transcribes instead of the
+  /// microphone, so the recognition path can be exercised without speaking
+  /// (`--dart-define=SPEECH_AUDIO_FILE=…`; always empty in a product build).
+  final String audioFile;
 
   /// Fluid Speech Mini is English-only.
   static const String language = 'en';
@@ -55,10 +61,11 @@ class PlatformSpeechToTextService implements SpeechToTextService {
   @override
   Future<bool> isAvailable() async {
     try {
+      // The microphone permission is deliberately *not* required here: recording
+      // asks for it when it starts, so a build with the engine and the model
+      // offers the microphone instead of reporting itself missing before the user
+      // has had a chance to allow it.
       if (await engine.runtime() != SpeechRuntimeState.available) {
-        return false;
-      }
-      if (await engine.microphone() == SpeechPermissionState.denied) {
         return false;
       }
       return await store.isInstalled();
@@ -82,6 +89,7 @@ class PlatformSpeechToTextService implements SpeechToTextService {
       await _control.invokeMethod<void>('start', <String, Object?>{
         'modelPath': modelPath,
         'language': language,
+        if (audioFile.isNotEmpty) 'audioFile': audioFile,
       });
     } on MissingPluginException {
       throw _unsupported;

@@ -1393,6 +1393,7 @@
   "speechStateWarn": "Unavailable",
   "speechStateFail": "Missing",
   "speechStateUnknown": "Unknown",
+  "speechMicrophoneDenied": "Not granted",
   "speechStorageFree": "{size} free",
   "@speechStorageFree": {
     "placeholders": {

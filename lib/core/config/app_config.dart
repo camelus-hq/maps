@@ -29,6 +29,7 @@ class AppConfig {
     this.camelusValhallaBaseUrl = defaultCamelusValhallaBaseUrl,
     this.camelusTransitBaseUrl = defaultCamelusTransitBaseUrl,
     this.speechModelUrl = defaultSpeechModelUrl,
+    this.speechAudioFile = '',
   });
 
   /// Mapbox style used until we ship our own (M2.3).
@@ -239,6 +240,12 @@ class AppConfig {
   /// [defaultSpeechModelUrl]).
   final String speechModelUrl;
 
+  /// Development-only: a WAV file on the device the speech engine transcribes
+  /// instead of the microphone, so the recognition path can be exercised without
+  /// speaking (`--dart-define=SPEECH_AUDIO_FILE=/sdcard/…`). Always empty in a
+  /// product build, so a release APK can never carry it.
+  final String speechAudioFile;
+
   bool get hasCamelusToken => camelusApiToken.trim().isNotEmpty;
 
   /// Whether feedback has a recipient configured (see [feedbackPubkey]).
@@ -332,6 +339,11 @@ class AppConfig {
       const String.fromEnvironment('SPEECH_MODEL_URL'),
       defaultSpeechModelUrl,
     ),
+    // Development-only convenience, compiled out of a product build like the
+    // automatic-sign-in key above.
+    speechAudioFile: isProductBuild
+        ? ''
+        : const String.fromEnvironment('SPEECH_AUDIO_FILE').trim(),
     updateManifestUrl: _httpBase(
       const String.fromEnvironment('UPDATE_MANIFEST_URL'),
       defaultUpdateManifestUrl,

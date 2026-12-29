@@ -5155,6 +5155,12 @@ abstract class AppLocalizations {
   /// **'Unknown'**
   String get speechStateUnknown;
 
+  /// No description provided for @speechMicrophoneDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Not granted'**
+  String get speechMicrophoneDenied;
+
   /// No description provided for @speechStorageFree.
   ///
   /// In en, this message translates to:

@@ -203,7 +203,7 @@ class _CheckRow extends StatelessWidget {
       subtitle: _detail(context, check),
       showChevron: false,
       trailing: Text(
-        _state(context, check.state),
+        _state(context, check),
         style: PlayType.caption.copyWith(color: color),
       ),
     );
@@ -218,13 +218,20 @@ class _CheckRow extends StatelessWidget {
         SpeechCheckKind.model => context.l10n.speechKindModel,
       };
 
-  static String _state(BuildContext context, SpeechCheckState state) =>
-      switch (state) {
-        SpeechCheckState.pass => context.l10n.speechStatePass,
-        SpeechCheckState.warn => context.l10n.speechStateWarn,
-        SpeechCheckState.fail => context.l10n.speechStateFail,
-        SpeechCheckState.unknown => context.l10n.speechStateUnknown,
-      };
+  static String _state(BuildContext context, SpeechCheck check) {
+    // A refused microphone is not the same as a missing engine or model, so it
+    // says what it needs instead of "Unavailable".
+    if (check.kind == SpeechCheckKind.microphone &&
+        check.state == SpeechCheckState.warn) {
+      return context.l10n.speechMicrophoneDenied;
+    }
+    return switch (check.state) {
+      SpeechCheckState.pass => context.l10n.speechStatePass,
+      SpeechCheckState.warn => context.l10n.speechStateWarn,
+      SpeechCheckState.fail => context.l10n.speechStateFail,
+      SpeechCheckState.unknown => context.l10n.speechStateUnknown,
+    };
+  }
 
   String _detail(BuildContext context, SpeechCheck check) {
     switch (check.kind) {

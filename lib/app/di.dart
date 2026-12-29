@@ -144,6 +144,7 @@ List<Override> buildAppOverrides(
       (Ref ref) => PlatformSpeechToTextService(
         store: ref.watch(speechModelStoreProvider),
         engine: ref.watch(speechEngineProvider),
+        audioFile: config.speechAudioFile,
       ),
     ),
     // Live location: the outgoing-session store and the ongoing notification
