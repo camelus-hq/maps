@@ -826,6 +826,7 @@
   "assistantOpenSettings": "Einstellungen öffnen",
   "assistantMicStart": "Sprechen",
   "assistantMicStop": "Aufnahme stoppen",
+  "assistantVoiceUnavailable": "Spracheingabe ist hier nicht verfügbar – stattdessen tippen.",
   "settingsAiSection": "KI-Assistent",
   "settingsAiProvider": "Inferenz-Anbieter",
   "settingsAiProviderNotConfigured": "Nicht konfiguriert",

@@ -4,6 +4,7 @@ import 'package:openmaps/app/di.dart';
 import 'package:openmaps/control/assistant_tools.dart';
 import 'package:openmaps/core/config/app_config.dart';
 import 'package:openmaps/data/ai/openai_compatible_assistant_service.dart';
+import 'package:openmaps/data/ai/platform_speech_to_text_service.dart';
 import 'package:openmaps/state/ports.dart';
 
 /// The DI assistant wiring: the real app talks to the user's OpenAI-compatible
@@ -20,5 +21,9 @@ void main() {
       isA<OpenAiCompatibleAssistantService>(),
     );
     expect(container.read(assistantToolsProvider), isA<McpAssistantTools>());
+    expect(
+      container.read(speechToTextProvider),
+      isA<PlatformSpeechToTextService>(),
+    );
   });
 }

@@ -117,6 +117,21 @@ void main() {
     expect(find.text('Open settings'), findsOneWidget);
   });
 
+  testWidgets('says voice input is unavailable and invites typing', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = buildContainer();
+    addTearDown(container.dispose);
+
+    await pumpScreen(tester, container);
+    await settle(tester);
+
+    expect(
+      find.text('Voice input is not available here — type instead.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the close button ends the session', (WidgetTester tester) async {
     final ProviderContainer container = buildContainer();
     addTearDown(container.dispose);

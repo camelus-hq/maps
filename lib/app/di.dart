@@ -15,6 +15,7 @@ import '../control/mcp/mcp_server.dart';
 import '../control/registry_control_client.dart';
 import '../core/config/app_config.dart';
 import '../data/ai/openai_compatible_assistant_service.dart';
+import '../data/ai/platform_speech_to_text_service.dart';
 import '../data/http/api_key_client.dart';
 import '../data/local/database/database_live_share_preferences.dart';
 import '../data/local/database/database_place_visits_repository.dart';
@@ -125,6 +126,12 @@ List<Override> buildAppOverrides(
           control: RegistryControlClient(ref.watch(commandRegistryProvider)),
         ),
       ),
+    ),
+    // On-device speech-to-text (Fluid Speech Mini, GGUF, under parakeet.cpp).
+    // Where the native runtime is absent the adapter reports itself unavailable
+    // and the assistant stays usable by typing.
+    speechToTextProvider.overrideWith(
+      (Ref ref) => PlatformSpeechToTextService(),
     ),
     // Live location: the outgoing-session store and the ongoing notification
     // (posted as a location foreground-service notification so a share keeps

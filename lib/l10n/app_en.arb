@@ -1376,6 +1376,7 @@
   "assistantOpenSettings": "Open settings",
   "assistantMicStart": "Speak",
   "assistantMicStop": "Stop listening",
+  "assistantVoiceUnavailable": "Voice input is not available here — type instead.",
   "settingsAiSection": "AI assistant",
   "settingsAiProvider": "Inference provider",
   "settingsAiProviderNotConfigured": "Not configured",

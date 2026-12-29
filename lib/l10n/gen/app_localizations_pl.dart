@@ -2800,6 +2800,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get assistantMicStop => 'Zatrzymaj słuchanie';
 
   @override
+  String get assistantVoiceUnavailable =>
+      'Wprowadzanie głosowe jest tu niedostępne — wpisz tekst.';
+
+  @override
   String get settingsAiSection => 'Asystent AI';
 
   @override

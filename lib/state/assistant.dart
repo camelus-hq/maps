@@ -7,6 +7,7 @@ import '../core/errors/app_exception.dart';
 import '../domain/entities/ai_provider.dart';
 import '../domain/entities/assistant_message.dart';
 import '../domain/ports/assistant_service.dart';
+import '../domain/ports/speech_to_text.dart';
 import 'ports.dart';
 import 'settings.dart';
 
@@ -42,6 +43,7 @@ class AssistantState {
     this.tool,
     this.error,
     this.providerMissing = false,
+    this.voiceUnavailable = false,
   });
 
   final AssistantPhase phase;
@@ -66,6 +68,10 @@ class AssistantState {
   /// overlay can offer the settings shortcut instead of a generic error.
   final bool providerMissing;
 
+  /// True when on-device speech input is not available on this build/device, so
+  /// the overlay can say "type instead" instead of silently doing nothing.
+  final bool voiceUnavailable;
+
   /// Whether the overlay should be on screen.
   bool get isOpen => phase != AssistantPhase.closed;
 
@@ -82,6 +88,7 @@ class AssistantState {
     AppException? error,
     bool clearError = false,
     bool? providerMissing,
+    bool? voiceUnavailable,
   }) => AssistantState(
     phase: phase ?? this.phase,
     transcript: transcript ?? this.transcript,
@@ -90,6 +97,7 @@ class AssistantState {
     tool: clearTool ? null : (tool ?? this.tool),
     error: clearError ? null : (error ?? this.error),
     providerMissing: providerMissing ?? this.providerMissing,
+    voiceUnavailable: voiceUnavailable ?? this.voiceUnavailable,
   );
 }
 
@@ -113,12 +121,20 @@ class AssistantController extends Notifier<AssistantState> {
   static const int maxToolResultChars = 4000;
 
   StreamSubscription<AssistantEvent>? _subscription;
+  StreamSubscription<SpeechTranscript>? _speech;
   Completer<AssistantTurnCompleted?>? _pending;
   bool _cancelled = false;
 
+  /// Bumped whenever the microphone is stopped, so an in-flight availability
+  /// probe from an earlier start cannot apply a stale result.
+  int _voiceGeneration = 0;
+
   @override
   AssistantState build() {
-    ref.onDispose(_cancelTurn);
+    ref.onDispose(() {
+      _cancelTurn();
+      _stopVoice();
+    });
     return const AssistantState();
   }
 
@@ -131,11 +147,13 @@ class AssistantController extends Notifier<AssistantState> {
     _cancelTurn();
     _cancelled = false;
     state = const AssistantState(phase: AssistantPhase.listening);
+    unawaited(_startVoice());
   }
 
   /// Closes the session and forgets the conversation (the overlay is dismissed).
   void endSession() {
     _cancelTurn();
+    _stopVoice();
     _cancelled = false;
     state = const AssistantState();
   }
@@ -146,11 +164,13 @@ class AssistantController extends Notifier<AssistantState> {
       return;
     }
     state = state.copyWith(phase: AssistantPhase.listening, clearError: true);
+    unawaited(_startVoice());
   }
 
   /// Stops listening. With a transcript already captured it sends the turn;
   /// otherwise it stays put (nothing to ask).
   void stopListening() {
+    _stopVoice();
     if (state.phase != AssistantPhase.listening) {
       return;
     }
@@ -174,6 +194,85 @@ class AssistantController extends Notifier<AssistantState> {
     );
   }
 
+  /// Starts on-device transcription for the current utterance, if it is
+  /// available. Partial transcripts update [AssistantState.transcript] live; a
+  /// final one sends the turn. When speech input is not available the session
+  /// stays open with [AssistantState.voiceUnavailable] set, so the overlay can
+  /// invite the user to type instead — it never fails the whole session.
+  Future<void> _startVoice() async {
+    _stopVoice();
+    // A probe is async; a later stop (or a new turn) bumps the generation and
+    // makes this one's result stale, so it can never clobber newer state.
+    final int generation = _voiceGeneration;
+    bool available;
+    try {
+      available = await ref.read(speechToTextProvider).isAvailable();
+    } catch (_) {
+      available = false;
+    }
+    if (generation != _voiceGeneration || !state.isOpen) {
+      return;
+    }
+    if (!available) {
+      state = state.copyWith(
+        phase: AssistantPhase.listening,
+        voiceUnavailable: true,
+      );
+      return;
+    }
+    state = state.copyWith(
+      phase: AssistantPhase.listening,
+      voiceUnavailable: false,
+      clearError: true,
+    );
+    _speech = ref
+        .read(speechToTextProvider)
+        .transcribe()
+        .listen(
+          _onTranscript,
+          onError: (Object error) {
+            _stopVoice();
+            _fail(
+              error is AppException
+                  ? error
+                  : UnknownException('$error', cause: error),
+            );
+          },
+          cancelOnError: true,
+        );
+  }
+
+  void _onTranscript(SpeechTranscript update) {
+    if (!state.isOpen || state.isBusy) {
+      return;
+    }
+    final SpeechTranscript transcript = update.bounded();
+    if (!transcript.isFinal) {
+      state = state.copyWith(
+        transcript: transcript.text,
+        phase: AssistantPhase.listening,
+        clearError: true,
+      );
+      return;
+    }
+    _stopVoice();
+    state = state.copyWith(
+      transcript: transcript.text,
+      phase: AssistantPhase.listening,
+      clearError: true,
+    );
+    if (transcript.text.isNotEmpty) {
+      unawaited(ask(transcript.text));
+    }
+  }
+
+  void _stopVoice() {
+    _voiceGeneration++;
+    final StreamSubscription<SpeechTranscript>? speech = _speech;
+    _speech = null;
+    unawaited(speech?.cancel());
+  }
+
   /// Sends [text] to the model and runs the reply/tool loop. [text] defaults to
   /// the current transcript, so the UI and the `ai.ask` command share one path.
   Future<void> ask([String? text]) async {
@@ -182,6 +281,7 @@ class AssistantController extends Notifier<AssistantState> {
       return;
     }
     _cancelTurn();
+    _stopVoice();
     _cancelled = false;
 
     final AiProviderConfig provider = ref.read(aiProviderProvider);
@@ -262,6 +362,7 @@ class AssistantController extends Notifier<AssistantState> {
   /// Cancels any in-flight turn and returns to listening.
   void cancel() {
     _cancelTurn();
+    _stopVoice();
     if (state.isOpen) {
       state = state.copyWith(
         phase: AssistantPhase.listening,

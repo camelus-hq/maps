@@ -41,3 +41,5 @@ public domain/CC0, OSI-open-source, or CC-with-redistribution only. Screenshots 
 | Self-update (version check + APK install) | Owner-hosted HTTP manifest (`UPDATE_MANIFEST_URL`) + the Android package installer; `package_info_plus`, `crypto`, `path_provider` | BSD-3-Clause / platform APIs · no third-party service |
 | Local app database (native: Android/iOS/desktop) | `objectbox` + `objectbox_flutter_libs` | Apache-2.0 · on-device store, no service |
 | Local app database (web) | `drift` over SQLite compiled to WebAssembly (`sqlite3.wasm`, `drift_worker.js`) | MIT (drift) · public domain (SQLite) · on-device store, no service |
+| Voice assistant inference | The user's own OpenAI-compatible chat endpoint (base URL + model + optional key, entered in settings) | The provider's terms · nothing about the provider is hardcoded |
+| On-device speech-to-text model (not bundled — downloaded by the native binding) | **Fluid Speech Mini** by FluidVoice (`FluidVoice-Labs/fluid-speech-mini-gguf`) | CC BY 4.0 · built on NVIDIA Parakeet TDT 0.6B v3 and Moondream Parakeet Ultra (CC BY 4.0) |

@@ -2761,6 +2761,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistantMicStop => 'Stop listening';
 
   @override
+  String get assistantVoiceUnavailable =>
+      'Voice input is not available here — type instead.';
+
+  @override
   String get settingsAiSection => 'AI assistant';
 
   @override

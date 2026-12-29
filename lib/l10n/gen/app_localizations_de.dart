@@ -2793,6 +2793,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get assistantMicStop => 'Aufnahme stoppen';
 
   @override
+  String get assistantVoiceUnavailable =>
+      'Spracheingabe ist hier nicht verfügbar – stattdessen tippen.';
+
+  @override
   String get settingsAiSection => 'KI-Assistent';
 
   @override

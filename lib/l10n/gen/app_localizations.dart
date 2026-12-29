@@ -5053,6 +5053,12 @@ abstract class AppLocalizations {
   /// **'Stop listening'**
   String get assistantMicStop;
 
+  /// No description provided for @assistantVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input is not available here — type instead.'**
+  String get assistantVoiceUnavailable;
+
   /// No description provided for @settingsAiSection.
   ///
   /// In en, this message translates to:

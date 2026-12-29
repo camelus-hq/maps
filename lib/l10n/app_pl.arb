@@ -826,6 +826,7 @@
   "assistantOpenSettings": "Otwórz ustawienia",
   "assistantMicStart": "Mów",
   "assistantMicStop": "Zatrzymaj słuchanie",
+  "assistantVoiceUnavailable": "Wprowadzanie głosowe jest tu niedostępne — wpisz tekst.",
   "settingsAiSection": "Asystent AI",
   "settingsAiProvider": "Dostawca wnioskowania",
   "settingsAiProviderNotConfigured": "Nie skonfigurowano",

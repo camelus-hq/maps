@@ -108,7 +108,12 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   const SizedBox(height: PlaySpace.xl),
-                  _Transcript(text: state.transcript),
+                  _Transcript(
+                    text: state.transcript,
+                    placeholder: state.voiceUnavailable
+                        ? context.l10n.assistantTypeHint
+                        : context.l10n.assistantListening,
+                  ),
                   const SizedBox(height: PlaySpace.lg),
                   Expanded(child: _Middle(state: state)),
                   _Composer(
@@ -135,16 +140,17 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
 
 /// The user's words, centred at the top of the plane.
 class _Transcript extends StatelessWidget {
-  const _Transcript({required this.text});
+  const _Transcript({required this.text, required this.placeholder});
 
   final String text;
+  final String placeholder;
 
   @override
   Widget build(BuildContext context) {
     final PlayColors colors = PlayColors.of(context);
     final bool empty = text.trim().isEmpty;
     return Text(
-      empty ? context.l10n.assistantListening : text,
+      empty ? placeholder : text,
       textAlign: TextAlign.center,
       maxLines: 5,
       overflow: TextOverflow.ellipsis,
@@ -199,7 +205,10 @@ class _Middle extends StatelessWidget {
 
   static String _status(BuildContext context, AssistantState state) =>
       switch (state.phase) {
-        AssistantPhase.listening => context.l10n.assistantListening,
+        AssistantPhase.listening =>
+          state.voiceUnavailable && state.transcript.trim().isEmpty
+              ? context.l10n.assistantVoiceUnavailable
+              : context.l10n.assistantListening,
         AssistantPhase.thinking =>
           state.tool == null
               ? context.l10n.assistantThinking

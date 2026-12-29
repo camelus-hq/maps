@@ -27,6 +27,7 @@ import '../data/fakes/fake_routing_service.dart';
 import '../data/fakes/fake_search_service.dart';
 import '../data/fakes/fake_settings_repository.dart';
 import '../data/fakes/fake_social_service.dart';
+import '../data/fakes/fake_speech_to_text_service.dart';
 import '../data/fakes/fake_transit_routing_service.dart';
 import '../data/fakes/fake_trips_repository.dart';
 import '../data/fakes/in_memory_app_database.dart';
@@ -58,6 +59,7 @@ import '../domain/ports/routing_service.dart';
 import '../domain/ports/search_service.dart';
 import '../domain/ports/settings_repository.dart';
 import '../domain/ports/social_service.dart';
+import '../domain/ports/speech_to_text.dart';
 import '../domain/ports/transit_routing_service.dart';
 import '../domain/ports/trips_repository.dart';
 
@@ -255,3 +257,9 @@ final Provider<AssistantService> assistantServiceProvider =
 /// `lib/app/di.dart` swaps in the MCP-backed runner.
 final Provider<AssistantTools> assistantToolsProvider =
     Provider<AssistantTools>((Ref ref) => FakeAssistantTools());
+
+/// Turns microphone audio into text for the assistant. The keyless/test default
+/// reports **unavailable** (so the assistant stays type-only); `lib/app/di.dart`
+/// swaps in the on-device Fluid Speech Mini adapter.
+final Provider<SpeechToTextService> speechToTextProvider =
+    Provider<SpeechToTextService>((Ref ref) => FakeSpeechToTextService());
