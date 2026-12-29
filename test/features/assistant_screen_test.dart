@@ -156,6 +156,24 @@ void main() {
     );
   });
 
+  testWidgets('offers the voice-model setup when the recogniser is missing', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = buildContainer();
+    addTearDown(container.dispose);
+
+    await pumpScreen(tester, container);
+    await settle(tester);
+
+    await tester.tap(find.text('Set up voice'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await settle(tester);
+
+    expect(find.text('Offline voice model'), findsOneWidget);
+    expect(find.text('Speech engine'), findsOneWidget);
+  });
+
   testWidgets('the close button ends the session', (WidgetTester tester) async {
     final ProviderContainer container = buildContainer();
     addTearDown(container.dispose);

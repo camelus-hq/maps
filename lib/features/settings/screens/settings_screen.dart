@@ -14,6 +14,7 @@ import '../../../domain/entities/app_settings.dart';
 import '../../../domain/entities/app_update.dart';
 import '../../../domain/entities/friend.dart';
 import '../../../domain/entities/push.dart';
+import '../../../domain/entities/speech_model.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/commands/commands_provider.dart';
 import '../../../state/config.dart';
@@ -22,7 +23,9 @@ import '../../../state/ports.dart';
 import '../../../state/push_notifications.dart';
 import '../../../state/settings.dart';
 import '../../../state/social.dart';
+import '../../../state/speech_model.dart';
 import '../../../state/update.dart';
+import '../../assistant/widgets/speech_model_sheet.dart';
 import '../../design/play.dart';
 
 /// Functional settings: account, distance units, theme, search provider,
@@ -155,6 +158,7 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => _editAiProvider(context),
             ),
           ),
+          const _VoiceModelRow(),
           Padding(
             padding: pad,
             child: PlayRow(
@@ -356,6 +360,55 @@ class SettingsScreen extends ConsumerWidget {
         context,
         heightFactor: 0.85,
         builder: (BuildContext context) => const _AiProviderSheet(),
+      ),
+    );
+  }
+}
+
+/// The voice model row: whether the on-device model is installed (and how far a
+/// download has got), opening the setup sheet.
+class _VoiceModelRow extends ConsumerWidget {
+  const _VoiceModelRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<bool> installed = ref.watch(speechModelInstalledProvider);
+    final SpeechSetupState setup = ref.watch(speechSetupProvider);
+    final SpeechModelInfo info = ref.watch(speechModelStoreProvider).info;
+    final AppLocalizations l10n = context.l10n;
+
+    final String subtitle;
+    if (setup.isDownloading) {
+      final double? fraction = setup.fraction;
+      subtitle = fraction == null
+          ? l10n.speechDownloading
+          : '${l10n.speechDownloading} ${(fraction * 100).round()}%';
+    } else if (installed.value == true) {
+      subtitle = '${l10n.speechModelInstalled} · ${info.name}';
+    } else if (installed.value == false) {
+      subtitle = <String>[
+        l10n.speechModelNotInstalled,
+        if (info.approximateSizeLabel.isNotEmpty) info.approximateSizeLabel,
+      ].join(' · ');
+    } else {
+      subtitle = info.name;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: PlaySpace.xs),
+      child: PlayRow(
+        icon: PlayIcons.microphone,
+        label: l10n.settingsAiVoiceModel,
+        subtitle: subtitle,
+        subtitleMaxLines: 2,
+        showChevron: false,
+        onTap: () => unawaited(
+          showPlaySheet<void>(
+            context,
+            heightFactor: 0.9,
+            builder: (BuildContext context) => const SpeechModelSheet(),
+          ),
+        ),
       ),
     );
   }

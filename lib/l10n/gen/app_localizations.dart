@@ -5059,6 +5059,156 @@ abstract class AppLocalizations {
   /// **'Voice input is not available here — type instead.'**
   String get assistantVoiceUnavailable;
 
+  /// No description provided for @assistantSetUpVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up voice'**
+  String get assistantSetUpVoice;
+
+  /// No description provided for @settingsAiVoiceModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice model'**
+  String get settingsAiVoiceModel;
+
+  /// No description provided for @speechModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline voice model'**
+  String get speechModelTitle;
+
+  /// No description provided for @speechModelIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech is transcribed on this device, so nothing you say leaves the phone. Only the transcribed text is sent to your inference provider.'**
+  String get speechModelIntro;
+
+  /// No description provided for @speechModelNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get speechModelNotInstalled;
+
+  /// No description provided for @speechModelInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get speechModelInstalled;
+
+  /// No description provided for @speechModelCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluid Speech Mini by FluidVoice · CC BY 4.0'**
+  String get speechModelCredit;
+
+  /// No description provided for @speechKindRuntime.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech engine'**
+  String get speechKindRuntime;
+
+  /// No description provided for @speechKindMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access'**
+  String get speechKindMicrophone;
+
+  /// No description provided for @speechKindStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage space'**
+  String get speechKindStorage;
+
+  /// No description provided for @speechKindNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Download source'**
+  String get speechKindNetwork;
+
+  /// No description provided for @speechKindModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model file'**
+  String get speechKindModel;
+
+  /// No description provided for @speechStatePass.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get speechStatePass;
+
+  /// No description provided for @speechStateWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get speechStateWarn;
+
+  /// No description provided for @speechStateFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get speechStateFail;
+
+  /// No description provided for @speechStateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get speechStateUnknown;
+
+  /// No description provided for @speechStorageFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} free'**
+  String speechStorageFree(String size);
+
+  /// No description provided for @speechStorageNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} needed'**
+  String speechStorageNeeded(String size);
+
+  /// No description provided for @speechRuntimeMissingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This build has no on-device speech engine yet, so voice input cannot run. You can still download the model so it is ready.'**
+  String get speechRuntimeMissingNote;
+
+  /// No description provided for @speechDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download model'**
+  String get speechDownload;
+
+  /// No description provided for @speechResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume download'**
+  String get speechResume;
+
+  /// No description provided for @speechCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download'**
+  String get speechCancel;
+
+  /// No description provided for @speechRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove model'**
+  String get speechRemove;
+
+  /// No description provided for @speechDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get speechDownloading;
+
+  /// No description provided for @speechProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total}'**
+  String speechProgress(String received, String total);
+
   /// No description provided for @settingsAiSection.
   ///
   /// In en, this message translates to:

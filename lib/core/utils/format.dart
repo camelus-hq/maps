@@ -24,6 +24,25 @@ String formatDistance(
       : '${(meters / 1000).toStringAsFixed(precise ? 2 : 1)} km';
 }
 
+/// A byte count → "512 B" / "840 kB" / "347 MB" / "1.4 GB".
+///
+/// Decimal-ish rounding for readability: one decimal below 10 units, whole
+/// numbers above, so a download size reads the way a store listing shows it.
+String formatBytes(int bytes) {
+  if (bytes < 1024) {
+    return '$bytes B';
+  }
+  final double kb = bytes / 1024;
+  if (kb < 1024) {
+    return '${kb.round()} kB';
+  }
+  final double mb = kb / 1024;
+  if (mb < 1024) {
+    return mb < 10 ? '${mb.toStringAsFixed(1)} MB' : '${mb.round()} MB';
+  }
+  return '${(mb / 1024).toStringAsFixed(1)} GB';
+}
+
 /// A duration → "12 min" / "1 h 5 min".
 String formatDuration(Duration duration) {
   final int minutes = duration.inMinutes;

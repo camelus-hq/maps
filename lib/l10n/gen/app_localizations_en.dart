@@ -2765,6 +2765,89 @@ class AppLocalizationsEn extends AppLocalizations {
       'Voice input is not available here — type instead.';
 
   @override
+  String get assistantSetUpVoice => 'Set up voice';
+
+  @override
+  String get settingsAiVoiceModel => 'Voice model';
+
+  @override
+  String get speechModelTitle => 'Offline voice model';
+
+  @override
+  String get speechModelIntro =>
+      'Speech is transcribed on this device, so nothing you say leaves the phone. Only the transcribed text is sent to your inference provider.';
+
+  @override
+  String get speechModelNotInstalled => 'Not installed';
+
+  @override
+  String get speechModelInstalled => 'Installed';
+
+  @override
+  String get speechModelCredit => 'Fluid Speech Mini by FluidVoice · CC BY 4.0';
+
+  @override
+  String get speechKindRuntime => 'Speech engine';
+
+  @override
+  String get speechKindMicrophone => 'Microphone access';
+
+  @override
+  String get speechKindStorage => 'Storage space';
+
+  @override
+  String get speechKindNetwork => 'Download source';
+
+  @override
+  String get speechKindModel => 'Model file';
+
+  @override
+  String get speechStatePass => 'Ready';
+
+  @override
+  String get speechStateWarn => 'Unavailable';
+
+  @override
+  String get speechStateFail => 'Missing';
+
+  @override
+  String get speechStateUnknown => 'Unknown';
+
+  @override
+  String speechStorageFree(String size) {
+    return '$size free';
+  }
+
+  @override
+  String speechStorageNeeded(String size) {
+    return '$size needed';
+  }
+
+  @override
+  String get speechRuntimeMissingNote =>
+      'This build has no on-device speech engine yet, so voice input cannot run. You can still download the model so it is ready.';
+
+  @override
+  String get speechDownload => 'Download model';
+
+  @override
+  String get speechResume => 'Resume download';
+
+  @override
+  String get speechCancel => 'Cancel download';
+
+  @override
+  String get speechRemove => 'Remove model';
+
+  @override
+  String get speechDownloading => 'Downloading…';
+
+  @override
+  String speechProgress(String received, String total) {
+    return '$received of $total';
+  }
+
+  @override
   String get settingsAiSection => 'AI assistant';
 
   @override

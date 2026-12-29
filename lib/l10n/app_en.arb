@@ -1377,6 +1377,55 @@
   "assistantMicStart": "Speak",
   "assistantMicStop": "Stop listening",
   "assistantVoiceUnavailable": "Voice input is not available here — type instead.",
+  "assistantSetUpVoice": "Set up voice",
+  "settingsAiVoiceModel": "Voice model",
+  "speechModelTitle": "Offline voice model",
+  "speechModelIntro": "Speech is transcribed on this device, so nothing you say leaves the phone. Only the transcribed text is sent to your inference provider.",
+  "speechModelNotInstalled": "Not installed",
+  "speechModelInstalled": "Installed",
+  "speechModelCredit": "Fluid Speech Mini by FluidVoice · CC BY 4.0",
+  "speechKindRuntime": "Speech engine",
+  "speechKindMicrophone": "Microphone access",
+  "speechKindStorage": "Storage space",
+  "speechKindNetwork": "Download source",
+  "speechKindModel": "Model file",
+  "speechStatePass": "Ready",
+  "speechStateWarn": "Unavailable",
+  "speechStateFail": "Missing",
+  "speechStateUnknown": "Unknown",
+  "speechStorageFree": "{size} free",
+  "@speechStorageFree": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "speechStorageNeeded": "{size} needed",
+  "@speechStorageNeeded": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "speechRuntimeMissingNote": "This build has no on-device speech engine yet, so voice input cannot run. You can still download the model so it is ready.",
+  "speechDownload": "Download model",
+  "speechResume": "Resume download",
+  "speechCancel": "Cancel download",
+  "speechRemove": "Remove model",
+  "speechDownloading": "Downloading…",
+  "speechProgress": "{received} of {total}",
+  "@speechProgress": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "settingsAiSection": "AI assistant",
   "settingsAiProvider": "Inference provider",
   "settingsAiProviderNotConfigured": "Not configured",

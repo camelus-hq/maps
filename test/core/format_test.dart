@@ -23,6 +23,16 @@ void main() {
     expect(formatDuration(const Duration(minutes: 120)), '2 h');
   });
 
+  test('formatBytes scales units and keeps big files readable', () {
+    expect(formatBytes(0), '0 B');
+    expect(formatBytes(512), '512 B');
+    expect(formatBytes(1024), '1 kB');
+    expect(formatBytes(860 * 1024), '860 kB');
+    expect(formatBytes(1024 * 1024), '1.0 MB');
+    expect(formatBytes(347 * 1024 * 1024), '347 MB');
+    expect(formatBytes(2 * 1024 * 1024 * 1024), '2.0 GB');
+  });
+
   test('formatClockTime is zero-padded 24-hour', () {
     expect(formatClockTime(DateTime(2026, 1, 1, 9, 5)), '09:05');
     expect(formatClockTime(DateTime(2026, 1, 1, 14, 32)), '14:32');

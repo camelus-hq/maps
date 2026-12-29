@@ -10,6 +10,7 @@ import '../../../state/assistant.dart';
 import '../../common/error_text.dart';
 import '../../design/play.dart';
 import '../widgets/assistant_edge_glow.dart';
+import '../widgets/speech_model_sheet.dart';
 
 /// The full-screen voice-assistant plane.
 ///
@@ -186,6 +187,21 @@ class _Middle extends StatelessWidget {
             color: colors.onStrong.withValues(alpha: 0.7),
           ),
         ),
+        if (state.voiceUnavailable && !showReply) ...<Widget>[
+          const SizedBox(height: PlaySpace.md),
+          PlayButton(
+            label: context.l10n.assistantSetUpVoice,
+            icon: PlayIcons.download,
+            variant: PlayButtonVariant.soft,
+            onPressed: () => unawaited(
+              showPlaySheet<void>(
+                context,
+                heightFactor: 0.9,
+                builder: (BuildContext context) => const SpeechModelSheet(),
+              ),
+            ),
+          ),
+        ],
         if (showReply) ...<Widget>[
           const SizedBox(height: PlaySpace.sm),
           Flexible(

@@ -2797,6 +2797,90 @@ class AppLocalizationsDe extends AppLocalizations {
       'Spracheingabe ist hier nicht verfügbar – stattdessen tippen.';
 
   @override
+  String get assistantSetUpVoice => 'Sprache einrichten';
+
+  @override
+  String get settingsAiVoiceModel => 'Sprachmodell';
+
+  @override
+  String get speechModelTitle => 'Offline-Sprachmodell';
+
+  @override
+  String get speechModelIntro =>
+      'Sprache wird auf diesem Gerät umgewandelt, es verlässt also nichts das Telefon. Nur der Text geht an deinen Inferenz-Anbieter.';
+
+  @override
+  String get speechModelNotInstalled => 'Nicht installiert';
+
+  @override
+  String get speechModelInstalled => 'Installiert';
+
+  @override
+  String get speechModelCredit =>
+      'Fluid Speech Mini von FluidVoice · CC BY 4.0';
+
+  @override
+  String get speechKindRuntime => 'Sprach-Engine';
+
+  @override
+  String get speechKindMicrophone => 'Mikrofonzugriff';
+
+  @override
+  String get speechKindStorage => 'Speicherplatz';
+
+  @override
+  String get speechKindNetwork => 'Download-Quelle';
+
+  @override
+  String get speechKindModel => 'Modelldatei';
+
+  @override
+  String get speechStatePass => 'Bereit';
+
+  @override
+  String get speechStateWarn => 'Nicht verfügbar';
+
+  @override
+  String get speechStateFail => 'Fehlt';
+
+  @override
+  String get speechStateUnknown => 'Unbekannt';
+
+  @override
+  String speechStorageFree(String size) {
+    return '$size frei';
+  }
+
+  @override
+  String speechStorageNeeded(String size) {
+    return '$size benötigt';
+  }
+
+  @override
+  String get speechRuntimeMissingNote =>
+      'Dieser Build hat noch keine On-Device-Sprach-Engine, Spracheingabe ist daher nicht möglich. Du kannst das Modell trotzdem herunterladen, damit es bereit ist.';
+
+  @override
+  String get speechDownload => 'Modell herunterladen';
+
+  @override
+  String get speechResume => 'Download fortsetzen';
+
+  @override
+  String get speechCancel => 'Download abbrechen';
+
+  @override
+  String get speechRemove => 'Modell entfernen';
+
+  @override
+  String get speechDownloading => 'Wird heruntergeladen…';
+
+  @override
+  String speechProgress(String received, String total) {
+    return '$received von $total';
+  }
+
+  @override
   String get settingsAiSection => 'KI-Assistent';
 
   @override
