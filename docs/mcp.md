@@ -123,3 +123,24 @@ python3 tool/openmaps_cli/acceptance/mcp_flow.py
   top-level `"token"` field for the line protocol, `Authorization: Bearer` for MCP. The
   debug/profile `--control` flow does not require one. Anyone who can reach the ports can drive
   the app, so only enable it on a trusted network.
+
+## The in-app voice assistant (an MCP client)
+
+The app also *uses* this MCP surface itself. The voice assistant (tap the microphone in the search
+bar; route `/assistant`) is a full-screen plane: it transcribes what you say, sends it to the
+inference provider you configured under **Settings → AI assistant → Inference provider**, and
+runs the model's tool calls.
+
+The provider is nothing but an OpenAI-compatible chat endpoint — base URL, model id and an optional
+key — so any hosted API, gateway or local `llama.cpp`/Ollama/vLLM shim works; nothing is hardcoded.
+
+Its tools are the **same four MCP tools above**, reached in-process (no socket): a spoken request
+comes back as `camelusmaps_execute {"method":"search.query","params":{"text":"coffee"}}`, which
+dispatches the identical command a tap would. Enabling the control server is *not* required — the
+assistant always has its own in-process MCP server over the command registry — but the behaviour it
+drives is exactly what an external agent sees.
+
+Everything the assistant does is therefore also available to an agent, and vice versa: `ai.open`,
+`ai.listen`, `ai.transcript`, `ai.ask`, `ai.cancel`, `ai.state`, `ai.provider.get` and
+`ai.provider.set` are ordinary commands in the registry (see `control-protocol.md`). The API key is
+never returned by a command.

@@ -10,7 +10,11 @@ import 'package:maps_api_client/maps_api_client.dart';
 import 'package:ndk/ndk.dart';
 import 'package:ndk_flutter/ndk_flutter.dart';
 
+import '../control/assistant_tools.dart';
+import '../control/mcp/mcp_server.dart';
+import '../control/registry_control_client.dart';
 import '../core/config/app_config.dart';
+import '../data/ai/openai_compatible_assistant_service.dart';
 import '../data/http/api_key_client.dart';
 import '../data/local/database/database_live_share_preferences.dart';
 import '../data/local/database/database_place_visits_repository.dart';
@@ -46,6 +50,7 @@ import '../domain/entities/camera.dart';
 import '../domain/ports/app_database.dart';
 import '../domain/ports/location_service.dart';
 import '../domain/ports/search_service.dart';
+import '../state/commands/commands_provider.dart';
 import '../state/config.dart';
 import '../state/map_startup.dart';
 import '../state/map_view.dart';
@@ -103,6 +108,23 @@ List<Override> buildAppOverrides(
     settingsRepositoryProvider.overrideWith(
       (Ref ref) =>
           LocalSettingsRepository(database: ref.watch(appDatabaseProvider)),
+    ),
+    // The voice assistant. Its model backend is any OpenAI-compatible chat
+    // endpoint the user configured (the adapter is inert until one is set); its
+    // tools are the app's own MCP server, reached in-process, so a spoken
+    // request lands on the same commands a tap takes. The keyless default stays
+    // the in-memory fake for tests and token-less runs.
+    assistantServiceProvider.overrideWith((Ref ref) {
+      final http.Client client = http.Client();
+      ref.onDispose(client.close);
+      return OpenAiCompatibleAssistantService(client: client);
+    }),
+    assistantToolsProvider.overrideWith(
+      (Ref ref) => McpAssistantTools(
+        McpServer(
+          control: RegistryControlClient(ref.watch(commandRegistryProvider)),
+        ),
+      ),
     ),
     // Live location: the outgoing-session store and the ongoing notification
     // (posted as a location foreground-service notification so a share keeps
