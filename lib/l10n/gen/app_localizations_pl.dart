@@ -2759,4 +2759,96 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get paymentFuelCards => 'Karty paliwowe';
+
+  @override
+  String get voiceSearch => 'Wyszukiwanie głosowe';
+
+  @override
+  String get assistantListening => 'Słucham…';
+
+  @override
+  String get assistantThinking => 'Myślę…';
+
+  @override
+  String get assistantSpeaking => 'Mówię…';
+
+  @override
+  String assistantRunningTool(String name) {
+    return 'Uruchamiam $name…';
+  }
+
+  @override
+  String get assistantTypeHint => 'Wpisz polecenie';
+
+  @override
+  String get assistantSend => 'Wyślij';
+
+  @override
+  String get assistantError => 'Asystent jest niedostępny';
+
+  @override
+  String get assistantProviderMissing =>
+      'Dodaj dostawcę wnioskowania w Ustawieniach, aby korzystać z asystenta głosowego.';
+
+  @override
+  String get assistantOpenSettings => 'Otwórz ustawienia';
+
+  @override
+  String get assistantMicStart => 'Mów';
+
+  @override
+  String get assistantMicStop => 'Zatrzymaj słuchanie';
+
+  @override
+  String get settingsAiSection => 'Asystent AI';
+
+  @override
+  String get settingsAiProvider => 'Dostawca wnioskowania';
+
+  @override
+  String get settingsAiProviderNotConfigured => 'Nie skonfigurowano';
+
+  @override
+  String settingsAiProviderSummary(String model, String host) {
+    return '$model · $host';
+  }
+
+  @override
+  String get settingsAiVoiceSearch => 'Wyszukiwanie głosowe';
+
+  @override
+  String get settingsAiVoiceSearchSubtitle =>
+      'Dotknij mikrofonu na pasku wyszukiwania i mów: asystent może wyszukiwać i sterować mapą za Ciebie.';
+
+  @override
+  String get settingsAiProviderIntro =>
+      'Połącz asystenta z dowolnym punktem końcowym czatu zgodnym z OpenAI. Podaj adres bazowy, identyfikator modelu i, jeśli trzeba, klucz API.';
+
+  @override
+  String get settingsAiBaseUrl => 'Adres bazowy';
+
+  @override
+  String get settingsAiBaseUrlHint => 'https://api.example.com/v1';
+
+  @override
+  String get settingsAiModel => 'Model';
+
+  @override
+  String get settingsAiModelHint => 'gpt-4o-mini';
+
+  @override
+  String get settingsAiApiKey => 'Klucz API';
+
+  @override
+  String get settingsAiApiKeyHint => 'Opcjonalny';
+
+  @override
+  String get settingsAiSystemPrompt => 'Prompt systemowy';
+
+  @override
+  String get settingsAiSystemPromptHint =>
+      'Opcjonalne instrukcje dla asystenta';
+
+  @override
+  String get settingsAiSaved => 'Zapisano dostawcę wnioskowania';
 }

@@ -4980,6 +4980,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fuel cards'**
   String get paymentFuelCards;
+
+  /// No description provided for @voiceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search'**
+  String get voiceSearch;
+
+  /// No description provided for @assistantListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get assistantListening;
+
+  /// No description provided for @assistantThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get assistantThinking;
+
+  /// No description provided for @assistantSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking…'**
+  String get assistantSpeaking;
+
+  /// No description provided for @assistantRunningTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Running {name}…'**
+  String assistantRunningTool(String name);
+
+  /// No description provided for @assistantTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a request'**
+  String get assistantTypeHint;
+
+  /// No description provided for @assistantSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get assistantSend;
+
+  /// No description provided for @assistantError.
+  ///
+  /// In en, this message translates to:
+  /// **'The assistant is unavailable'**
+  String get assistantError;
+
+  /// No description provided for @assistantProviderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an inference provider in Settings to use the voice assistant.'**
+  String get assistantProviderMissing;
+
+  /// No description provided for @assistantOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get assistantOpenSettings;
+
+  /// No description provided for @assistantMicStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get assistantMicStart;
+
+  /// No description provided for @assistantMicStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get assistantMicStop;
+
+  /// No description provided for @settingsAiSection.
+  ///
+  /// In en, this message translates to:
+  /// **'AI assistant'**
+  String get settingsAiSection;
+
+  /// No description provided for @settingsAiProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Inference provider'**
+  String get settingsAiProvider;
+
+  /// No description provided for @settingsAiProviderNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get settingsAiProviderNotConfigured;
+
+  /// No description provided for @settingsAiProviderSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} · {host}'**
+  String settingsAiProviderSummary(String model, String host);
+
+  /// No description provided for @settingsAiVoiceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice search'**
+  String get settingsAiVoiceSearch;
+
+  /// No description provided for @settingsAiVoiceSearchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the microphone in the search bar and talk: the assistant can search and drive the map for you.'**
+  String get settingsAiVoiceSearchSubtitle;
+
+  /// No description provided for @settingsAiProviderIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the assistant at any OpenAI-compatible chat endpoint. Enter its base URL, the model id and, if it needs one, an API key.'**
+  String get settingsAiProviderIntro;
+
+  /// No description provided for @settingsAiBaseUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Base URL'**
+  String get settingsAiBaseUrl;
+
+  /// No description provided for @settingsAiBaseUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://api.example.com/v1'**
+  String get settingsAiBaseUrlHint;
+
+  /// No description provided for @settingsAiModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get settingsAiModel;
+
+  /// No description provided for @settingsAiModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'gpt-4o-mini'**
+  String get settingsAiModelHint;
+
+  /// No description provided for @settingsAiApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get settingsAiApiKey;
+
+  /// No description provided for @settingsAiApiKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get settingsAiApiKeyHint;
+
+  /// No description provided for @settingsAiSystemPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'System prompt'**
+  String get settingsAiSystemPrompt;
+
+  /// No description provided for @settingsAiSystemPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional instructions for the assistant'**
+  String get settingsAiSystemPromptHint;
+
+  /// No description provided for @settingsAiSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Inference provider saved'**
+  String get settingsAiSaved;
 }
 
 class _AppLocalizationsDelegate

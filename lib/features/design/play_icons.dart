@@ -11,6 +11,8 @@ abstract final class PlayIcons {
   static const IconData search = PhosphorIconsRegular.magnifyingGlass;
   static const IconData brand = PhosphorIconsRegular.mapPin;
   static const IconData microphone = PhosphorIconsRegular.microphone;
+  static const IconData assistant = PhosphorIconsRegular.sparkle;
+  static const IconData stop = PhosphorIconsRegular.stop;
   static const IconData user = PhosphorIconsRegular.user;
   static const IconData tune = PhosphorIconsRegular.faders;
   static const IconData close = PhosphorIconsRegular.x;

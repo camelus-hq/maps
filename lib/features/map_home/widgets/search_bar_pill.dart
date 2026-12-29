@@ -46,16 +46,13 @@ class SearchBarPill extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: PlaySpace.xs),
-          Semantics(
-            label: context.l10n.voiceSearchComingSoon,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: PlaySpace.sm),
-              child: Icon(
-                PlayIcons.microphone,
-                size: 22,
-                color: colors.inkMuted,
-              ),
-            ),
+          PlayIconButton(
+            icon: PlayIcons.microphone,
+            variant: PlayIconButtonVariant.plain,
+            size: 36,
+            iconSize: 22,
+            semanticLabel: context.l10n.voiceSearch,
+            onPressed: () => context.push('/assistant'),
           ),
           const SizedBox(width: PlaySpace.xs),
           PlayPressable(

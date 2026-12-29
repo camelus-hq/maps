@@ -1356,5 +1356,50 @@
   "paymentMembershipCard": "Membership card",
   "paymentElectronicPurse": "Electronic purse",
   "paymentStoredValueCard": "Stored-value card",
-  "paymentFuelCards": "Fuel cards"
+  "paymentFuelCards": "Fuel cards",
+  "voiceSearch": "Voice search",
+  "assistantListening": "Listening…",
+  "assistantThinking": "Thinking…",
+  "assistantSpeaking": "Speaking…",
+  "assistantRunningTool": "Running {name}…",
+  "@assistantRunningTool": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assistantTypeHint": "Type a request",
+  "assistantSend": "Send",
+  "assistantError": "The assistant is unavailable",
+  "assistantProviderMissing": "Add an inference provider in Settings to use the voice assistant.",
+  "assistantOpenSettings": "Open settings",
+  "assistantMicStart": "Speak",
+  "assistantMicStop": "Stop listening",
+  "settingsAiSection": "AI assistant",
+  "settingsAiProvider": "Inference provider",
+  "settingsAiProviderNotConfigured": "Not configured",
+  "settingsAiProviderSummary": "{model} · {host}",
+  "@settingsAiProviderSummary": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAiVoiceSearch": "Voice search",
+  "settingsAiVoiceSearchSubtitle": "Tap the microphone in the search bar and talk: the assistant can search and drive the map for you.",
+  "settingsAiProviderIntro": "Point the assistant at any OpenAI-compatible chat endpoint. Enter its base URL, the model id and, if it needs one, an API key.",
+  "settingsAiBaseUrl": "Base URL",
+  "settingsAiBaseUrlHint": "https://api.example.com/v1",
+  "settingsAiModel": "Model",
+  "settingsAiModelHint": "gpt-4o-mini",
+  "settingsAiApiKey": "API key",
+  "settingsAiApiKeyHint": "Optional",
+  "settingsAiSystemPrompt": "System prompt",
+  "settingsAiSystemPromptHint": "Optional instructions for the assistant",
+  "settingsAiSaved": "Inference provider saved"
 }

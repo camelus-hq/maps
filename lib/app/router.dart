@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/deep_link.dart';
+import '../features/assistant/screens/assistant_screen.dart';
 import '../features/common/deep_link_route_host.dart';
 import '../features/directions/screens/endpoint_picker_screen.dart';
 import '../features/feedback/screens/feedback_screen.dart';
@@ -24,6 +25,7 @@ import '../features/social/screens/sign_in_screen.dart';
 import '../features/social/screens/sign_up_screen.dart';
 import '../features/trips/screens/trip_detail_screen.dart';
 import '../features/trips/screens/trips_screen.dart';
+import '../state/assistant.dart';
 import '../state/navigation_keys.dart';
 import '../state/place.dart';
 import '../state/route.dart';
@@ -108,6 +110,28 @@ Page<void> _sheetRoutePage(
     onPopInvoked: (bool didPop, void result) {
       if (didPop) {
         _runOnPop(() => onPopped(container));
+      }
+    },
+  );
+}
+
+/// The full-screen voice-assistant plane: a translucent overlay over the map
+/// that carries the URL (`/assistant`), so the back gesture dismisses it and
+/// clears the session.
+Page<void> _assistantPage(GoRouterState state, BuildContext context) {
+  final ProviderContainer container = ProviderScope.containerOf(
+    context,
+    listen: false,
+  );
+  return _OverlayPage<void>(
+    key: state.pageKey,
+    builder: (BuildContext context) => const AssistantScreen(),
+    onPopInvoked: (bool didPop, void result) {
+      if (didPop) {
+        _runOnPop(
+          () =>
+              container.read(assistantControllerProvider.notifier).endSession(),
+        );
       }
     },
   );
@@ -269,6 +293,11 @@ GoRouter buildAppRouter() {
         path: '/saved',
         pageBuilder: (BuildContext context, GoRouterState state) =>
             _page(state, const SavedScreen()),
+      ),
+      GoRoute(
+        path: '/assistant',
+        pageBuilder: (BuildContext context, GoRouterState state) =>
+            _assistantPage(state, context),
       ),
       GoRoute(
         path: '/settings',

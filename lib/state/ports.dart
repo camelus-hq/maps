@@ -4,6 +4,8 @@ import '../data/fakes/fake_anonymous_identity.dart';
 import '../data/fakes/fake_app_installer.dart';
 import '../data/fakes/fake_app_version_source.dart';
 import '../data/fakes/fake_area_outline_source.dart';
+import '../data/fakes/fake_assistant_service.dart';
+import '../data/fakes/fake_assistant_tools.dart';
 import '../data/fakes/fake_external_actions.dart';
 import '../data/fakes/fake_feedback_service.dart';
 import '../data/fakes/fake_live_share_notifications.dart';
@@ -34,6 +36,8 @@ import '../domain/ports/app_database.dart';
 import '../domain/ports/app_installer.dart';
 import '../domain/ports/app_version_source.dart';
 import '../domain/ports/area_outline_source.dart';
+import '../domain/ports/assistant_service.dart';
+import '../domain/ports/assistant_tools.dart';
 import '../domain/ports/external_actions.dart';
 import '../domain/ports/feedback_service.dart';
 import '../domain/ports/live_share_notifications.dart';
@@ -239,3 +243,15 @@ final Provider<ReleaseSource> releaseSourceProvider = Provider<ReleaseSource>(
 final Provider<AppInstaller> appInstallerProvider = Provider<AppInstaller>(
   (Ref ref) => FakeAppInstaller(),
 );
+
+/// The voice assistant's model backend (an OpenAI-compatible chat endpoint).
+/// The keyless/test default echoes the last message; `lib/app/di.dart` swaps in
+/// the real HTTP adapter when a provider is configured in settings.
+final Provider<AssistantService> assistantServiceProvider =
+    Provider<AssistantService>((Ref ref) => FakeAssistantService());
+
+/// The tools the assistant drives the app with — the app's own MCP server,
+/// reached in-process. The keyless/test default is an in-memory fake;
+/// `lib/app/di.dart` swaps in the MCP-backed runner.
+final Provider<AssistantTools> assistantToolsProvider =
+    Provider<AssistantTools>((Ref ref) => FakeAssistantTools());

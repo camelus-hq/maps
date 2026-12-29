@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/utils/control_token.dart';
+import '../domain/entities/ai_provider.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/entities/place_category.dart';
 import '../domain/entities/push.dart';
@@ -137,6 +138,20 @@ class SettingsController extends Notifier<AppSettings> {
     await ref.read(settingsRepositoryProvider).save(state);
   }
 
+  /// Stores the user's OpenAI-compatible inference provider (the voice
+  /// assistant's backend). The value is normalised first so what is persisted is
+  /// what goes on the wire; the API key is stored locally only and never
+  /// reported by a command.
+  Future<void> setAiProvider(AiProviderConfig provider) async {
+    final AiProviderConfig next = provider.sanitized();
+    if (state.aiProvider == next) {
+      return;
+    }
+    _modified = true;
+    state = state.copyWith(aiProvider: next);
+    await ref.read(settingsRepositoryProvider).save(state);
+  }
+
   /// Pins the category with [id] (idempotent). Returns `false` when the pin
   /// limit is already reached, so the caller can tell the user.
   Future<bool> pinCategory(String id) async {
@@ -240,6 +255,12 @@ final Provider<List<PlaceCategory>> pinnedCategoriesProvider =
     Provider<List<PlaceCategory>>(
       (Ref ref) =>
           categoriesByIds(ref.watch(settingsProvider).pinnedCategoryIds),
+    );
+
+/// The user-configured inference provider for the voice assistant.
+final Provider<AiProviderConfig> aiProviderProvider =
+    Provider<AiProviderConfig>(
+      (Ref ref) => ref.watch(settingsProvider).aiProvider,
     );
 
 /// Whether the first-run onboarding has been completed (persisted).

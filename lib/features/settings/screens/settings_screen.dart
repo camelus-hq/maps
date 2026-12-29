@@ -9,6 +9,7 @@ import 'package:ndk_flutter/ndk_flutter.dart';
 import '../../../control/control_server.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/config/legal_links.dart';
+import '../../../domain/entities/ai_provider.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../../domain/entities/app_update.dart';
 import '../../../domain/entities/friend.dart';
@@ -135,6 +136,34 @@ class SettingsScreen extends ConsumerWidget {
                       : context.l10n.settingsCamelusNoKey,
                 ),
               ],
+            ),
+          ),
+          _Section(context.l10n.settingsAiSection),
+          Padding(
+            padding: pad,
+            child: PlayRow(
+              icon: PlayIcons.assistant,
+              label: context.l10n.settingsAiProvider,
+              subtitle: settings.aiProvider.isConfigured
+                  ? context.l10n.settingsAiProviderSummary(
+                      settings.aiProvider.model,
+                      settings.aiProvider.displayHost,
+                    )
+                  : context.l10n.settingsAiProviderNotConfigured,
+              subtitleMaxLines: 2,
+              showChevron: false,
+              onTap: () => _editAiProvider(context),
+            ),
+          ),
+          Padding(
+            padding: pad,
+            child: PlayRow(
+              icon: PlayIcons.info,
+              label: context.l10n.settingsAiVoiceSearch,
+              subtitle: context.l10n.settingsAiVoiceSearchSubtitle,
+              subtitleMaxLines: 3,
+              showChevron: false,
+              enabled: false,
             ),
           ),
           _Section(context.l10n.settingsNotifications),
@@ -316,6 +345,17 @@ class SettingsScreen extends ConsumerWidget {
       showPlaySheet<void>(
         context,
         builder: (BuildContext context) => const _ControlServerHelpSheet(),
+      ),
+    );
+  }
+
+  /// Opens the editor for the assistant's inference provider.
+  void _editAiProvider(BuildContext context) {
+    unawaited(
+      showPlaySheet<void>(
+        context,
+        heightFactor: 0.85,
+        builder: (BuildContext context) => const _AiProviderSheet(),
       ),
     );
   }
@@ -937,4 +977,160 @@ String _pushStatusText(AppLocalizations l10n, PushStatus status) {
     return l10n.settingsPushWaitingServer;
   }
   return l10n.settingsPushNotRegistered;
+}
+
+/// The editor for the assistant's OpenAI-compatible inference provider.
+///
+/// Nothing is hardcoded: the user types the base URL and model id (and,
+/// optionally, a key), and the assistant talks to that endpoint's
+/// `/chat/completions` API. The key is stored locally only.
+class _AiProviderSheet extends ConsumerStatefulWidget {
+  const _AiProviderSheet();
+
+  @override
+  ConsumerState<_AiProviderSheet> createState() => _AiProviderSheetState();
+}
+
+class _AiProviderSheetState extends ConsumerState<_AiProviderSheet> {
+  late final TextEditingController _baseUrl;
+  late final TextEditingController _model;
+  late final TextEditingController _apiKey;
+  late final TextEditingController _prompt;
+
+  @override
+  void initState() {
+    super.initState();
+    final AiProviderConfig provider = ref.read(aiProviderProvider);
+    _baseUrl = TextEditingController(text: provider.baseUrl);
+    _model = TextEditingController(text: provider.model);
+    _apiKey = TextEditingController(text: provider.apiKey);
+    _prompt = TextEditingController(text: provider.systemPrompt);
+  }
+
+  @override
+  void dispose() {
+    _baseUrl.dispose();
+    _model.dispose();
+    _apiKey.dispose();
+    _prompt.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    await ref
+        .read(settingsProvider.notifier)
+        .setAiProvider(
+          AiProviderConfig(
+            baseUrl: _baseUrl.text,
+            model: _model.text,
+            apiKey: _apiKey.text,
+            systemPrompt: _prompt.text,
+          ),
+        );
+    if (!mounted) {
+      return;
+    }
+    showPlayToast(context, context.l10n.settingsAiSaved);
+    Navigator.of(context).maybePop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final PlayColors colors = PlayColors.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        PlaySpace.lg,
+        0,
+        PlaySpace.lg,
+        PlaySpace.lg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            context.l10n.settingsAiProvider,
+            style: PlayType.headline.copyWith(color: colors.ink),
+          ),
+          const SizedBox(height: PlaySpace.sm),
+          Text(
+            context.l10n.settingsAiProviderIntro,
+            style: PlayType.body.copyWith(color: colors.inkMuted),
+          ),
+          const SizedBox(height: PlaySpace.lg),
+          _AiField(
+            label: context.l10n.settingsAiBaseUrl,
+            hint: context.l10n.settingsAiBaseUrlHint,
+            controller: _baseUrl,
+          ),
+          _AiField(
+            label: context.l10n.settingsAiModel,
+            hint: context.l10n.settingsAiModelHint,
+            controller: _model,
+          ),
+          _AiField(
+            label: context.l10n.settingsAiApiKey,
+            hint: context.l10n.settingsAiApiKeyHint,
+            controller: _apiKey,
+            obscureText: true,
+          ),
+          _AiField(
+            label: context.l10n.settingsAiSystemPrompt,
+            hint: context.l10n.settingsAiSystemPromptHint,
+            controller: _prompt,
+            maxLines: 3,
+            minLines: 2,
+          ),
+          const SizedBox(height: PlaySpace.xs),
+          PlayButton(
+            label: context.l10n.save,
+            icon: PlayIcons.check,
+            onPressed: () => unawaited(_save()),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A labelled play text field, used by the provider sheet.
+class _AiField extends StatelessWidget {
+  const _AiField({
+    required this.label,
+    required this.controller,
+    this.hint,
+    this.obscureText = false,
+    this.maxLines = 1,
+    this.minLines,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? hint;
+  final bool obscureText;
+  final int maxLines;
+  final int? minLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final PlayColors colors = PlayColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: PlaySpace.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(label, style: PlayType.caption.copyWith(color: colors.inkMuted)),
+          const SizedBox(height: PlaySpace.xs),
+          PlayTextField(
+            controller: controller,
+            hint: hint,
+            obscureText: obscureText,
+            maxLines: maxLines,
+            minLines: minLines,
+            clearable: maxLines == 1,
+          ),
+        ],
+      ),
+    );
+  }
 }

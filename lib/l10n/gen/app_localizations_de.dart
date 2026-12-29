@@ -2752,4 +2752,96 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get paymentFuelCards => 'Tankkarten';
+
+  @override
+  String get voiceSearch => 'Sprachsuche';
+
+  @override
+  String get assistantListening => 'Ich höre zu…';
+
+  @override
+  String get assistantThinking => 'Denke nach…';
+
+  @override
+  String get assistantSpeaking => 'Spreche…';
+
+  @override
+  String assistantRunningTool(String name) {
+    return 'Führe $name aus…';
+  }
+
+  @override
+  String get assistantTypeHint => 'Anfrage eingeben';
+
+  @override
+  String get assistantSend => 'Senden';
+
+  @override
+  String get assistantError => 'Der Assistent ist nicht verfügbar';
+
+  @override
+  String get assistantProviderMissing =>
+      'Füge in den Einstellungen einen Inferenz-Anbieter hinzu, um den Sprachassistenten zu nutzen.';
+
+  @override
+  String get assistantOpenSettings => 'Einstellungen öffnen';
+
+  @override
+  String get assistantMicStart => 'Sprechen';
+
+  @override
+  String get assistantMicStop => 'Aufnahme stoppen';
+
+  @override
+  String get settingsAiSection => 'KI-Assistent';
+
+  @override
+  String get settingsAiProvider => 'Inferenz-Anbieter';
+
+  @override
+  String get settingsAiProviderNotConfigured => 'Nicht konfiguriert';
+
+  @override
+  String settingsAiProviderSummary(String model, String host) {
+    return '$model · $host';
+  }
+
+  @override
+  String get settingsAiVoiceSearch => 'Sprachsuche';
+
+  @override
+  String get settingsAiVoiceSearchSubtitle =>
+      'Tippe auf das Mikrofon in der Suchleiste und sprich: Der Assistent kann suchen und die Karte für dich steuern.';
+
+  @override
+  String get settingsAiProviderIntro =>
+      'Verbinde den Assistenten mit einem beliebigen OpenAI-kompatiblen Chat-Endpunkt. Gib die Basis-URL, die Modell-ID und, falls nötig, einen API-Schlüssel ein.';
+
+  @override
+  String get settingsAiBaseUrl => 'Basis-URL';
+
+  @override
+  String get settingsAiBaseUrlHint => 'https://api.example.com/v1';
+
+  @override
+  String get settingsAiModel => 'Modell';
+
+  @override
+  String get settingsAiModelHint => 'gpt-4o-mini';
+
+  @override
+  String get settingsAiApiKey => 'API-Schlüssel';
+
+  @override
+  String get settingsAiApiKeyHint => 'Optional';
+
+  @override
+  String get settingsAiSystemPrompt => 'System-Prompt';
+
+  @override
+  String get settingsAiSystemPromptHint =>
+      'Optionale Anweisungen für den Assistenten';
+
+  @override
+  String get settingsAiSaved => 'Inferenz-Anbieter gespeichert';
 }

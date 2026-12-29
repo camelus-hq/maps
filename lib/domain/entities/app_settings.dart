@@ -1,3 +1,4 @@
+import 'ai_provider.dart';
 import 'place_category.dart';
 import 'push.dart';
 
@@ -118,6 +119,7 @@ class AppSettings {
     this.recentTripsLimit = defaultRecentTripsLimit,
     this.controlServerEnabled = false,
     this.controlServerToken = '',
+    this.aiProvider = const AiProviderConfig(),
   });
 
   final DistanceUnit unit;
@@ -159,6 +161,11 @@ class AppSettings {
   /// returned by the `app.settings` command or written to logs.
   final String controlServerToken;
 
+  /// The user-configured, OpenAI-compatible inference provider that backs the
+  /// voice assistant. Unconfigured by default (see
+  /// [AiProviderConfig.isConfigured]).
+  final AiProviderConfig aiProvider;
+
   bool get imperial => unit == DistanceUnit.imperial;
 
   /// Whether trip recording is on (a keep-limit above zero). At `0` new trips
@@ -176,6 +183,7 @@ class AppSettings {
     int? recentTripsLimit,
     bool? controlServerEnabled,
     String? controlServerToken,
+    AiProviderConfig? aiProvider,
   }) => AppSettings(
     unit: unit ?? this.unit,
     theme: theme ?? this.theme,
@@ -187,6 +195,7 @@ class AppSettings {
     recentTripsLimit: recentTripsLimit ?? this.recentTripsLimit,
     controlServerEnabled: controlServerEnabled ?? this.controlServerEnabled,
     controlServerToken: controlServerToken ?? this.controlServerToken,
+    aiProvider: aiProvider ?? this.aiProvider,
   );
 
   @override
@@ -201,6 +210,7 @@ class AppSettings {
       other.recentTripsLimit == recentTripsLimit &&
       other.controlServerEnabled == controlServerEnabled &&
       other.controlServerToken == controlServerToken &&
+      other.aiProvider == aiProvider &&
       _sameList(other.pinnedCategoryIds, pinnedCategoryIds);
 
   @override
@@ -214,6 +224,7 @@ class AppSettings {
     recentTripsLimit,
     controlServerEnabled,
     controlServerToken,
+    aiProvider,
     Object.hashAll(pinnedCategoryIds),
   );
 }

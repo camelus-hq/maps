@@ -2720,4 +2720,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentFuelCards => 'Fuel cards';
+
+  @override
+  String get voiceSearch => 'Voice search';
+
+  @override
+  String get assistantListening => 'Listening…';
+
+  @override
+  String get assistantThinking => 'Thinking…';
+
+  @override
+  String get assistantSpeaking => 'Speaking…';
+
+  @override
+  String assistantRunningTool(String name) {
+    return 'Running $name…';
+  }
+
+  @override
+  String get assistantTypeHint => 'Type a request';
+
+  @override
+  String get assistantSend => 'Send';
+
+  @override
+  String get assistantError => 'The assistant is unavailable';
+
+  @override
+  String get assistantProviderMissing =>
+      'Add an inference provider in Settings to use the voice assistant.';
+
+  @override
+  String get assistantOpenSettings => 'Open settings';
+
+  @override
+  String get assistantMicStart => 'Speak';
+
+  @override
+  String get assistantMicStop => 'Stop listening';
+
+  @override
+  String get settingsAiSection => 'AI assistant';
+
+  @override
+  String get settingsAiProvider => 'Inference provider';
+
+  @override
+  String get settingsAiProviderNotConfigured => 'Not configured';
+
+  @override
+  String settingsAiProviderSummary(String model, String host) {
+    return '$model · $host';
+  }
+
+  @override
+  String get settingsAiVoiceSearch => 'Voice search';
+
+  @override
+  String get settingsAiVoiceSearchSubtitle =>
+      'Tap the microphone in the search bar and talk: the assistant can search and drive the map for you.';
+
+  @override
+  String get settingsAiProviderIntro =>
+      'Point the assistant at any OpenAI-compatible chat endpoint. Enter its base URL, the model id and, if it needs one, an API key.';
+
+  @override
+  String get settingsAiBaseUrl => 'Base URL';
+
+  @override
+  String get settingsAiBaseUrlHint => 'https://api.example.com/v1';
+
+  @override
+  String get settingsAiModel => 'Model';
+
+  @override
+  String get settingsAiModelHint => 'gpt-4o-mini';
+
+  @override
+  String get settingsAiApiKey => 'API key';
+
+  @override
+  String get settingsAiApiKeyHint => 'Optional';
+
+  @override
+  String get settingsAiSystemPrompt => 'System prompt';
+
+  @override
+  String get settingsAiSystemPromptHint =>
+      'Optional instructions for the assistant';
+
+  @override
+  String get settingsAiSaved => 'Inference provider saved';
 }
