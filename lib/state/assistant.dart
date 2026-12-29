@@ -202,7 +202,8 @@ class AssistantController extends Notifier<AssistantState> {
   Future<void> _startVoice() async {
     _stopVoice();
     // A probe is async; a later stop (or a new turn) bumps the generation and
-    // makes this one's result stale, so it can never clobber newer state.
+    // makes this one's *microphone* stale, so it can never open a second stream
+    // or clobber the phase a newer turn owns.
     final int generation = _voiceGeneration;
     bool available;
     try {
@@ -210,14 +211,16 @@ class AssistantController extends Notifier<AssistantState> {
     } catch (_) {
       available = false;
     }
-    if (generation != _voiceGeneration || !state.isOpen) {
+    if (!state.isOpen) {
       return;
     }
     if (!available) {
-      state = state.copyWith(
-        phase: AssistantPhase.listening,
-        voiceUnavailable: true,
-      );
+      // Device truth, independent of the current turn: record it without
+      // disturbing a phase a turn already owns.
+      state = state.copyWith(voiceUnavailable: true);
+      return;
+    }
+    if (state.isBusy || generation != _voiceGeneration) {
       return;
     }
     state = state.copyWith(

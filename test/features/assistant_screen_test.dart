@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openmaps/data/fakes/fake_assistant_service.dart';
 import 'package:openmaps/data/fakes/fake_assistant_tools.dart';
+import 'package:openmaps/data/fakes/fake_speech_to_text_service.dart';
 import 'package:openmaps/domain/entities/ai_provider.dart';
 import 'package:openmaps/features/assistant/screens/assistant_screen.dart';
 import 'package:openmaps/features/assistant/widgets/assistant_edge_glow.dart';
@@ -72,8 +73,31 @@ void main() {
       find.byType(AssistantEdgeGlow),
     );
     expect(glow.phase, AssistantPhase.listening);
-    // The mic is showing its "stop" affordance while listening.
+    // Voice input is unavailable in the keyless build, so the control offers the
+    // microphone (to retry) rather than a stop button for a mic that is not on.
+    expect(find.byIcon(PlayIcons.microphone), findsOneWidget);
+    expect(find.byIcon(PlayIcons.stop), findsNothing);
+  });
+
+  testWidgets('shows a stop control when the recogniser is available', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = ProviderContainer(
+      overrides: <Override>[
+        assistantServiceProvider.overrideWithValue(FakeAssistantService()),
+        assistantToolsProvider.overrideWithValue(FakeAssistantTools()),
+        speechToTextProvider.overrideWithValue(
+          FakeSpeechToTextService(available: true),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await pumpScreen(tester, container);
+    await settle(tester);
+
     expect(find.byIcon(PlayIcons.stop), findsOneWidget);
+    expect(find.byIcon(PlayIcons.microphone), findsNothing);
   });
 
   testWidgets('typing a request streams the reply', (

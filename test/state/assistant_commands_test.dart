@@ -95,6 +95,9 @@ void main() {
       <String, Object?>{'text': 'hello', 'send': true},
     ) as Map<String, Object?>;
     expect(result['reply'], 'Echo: hello');
+    // The keyless build has no recogniser; the flag resolves even when the turn
+    // is driven by a command rather than by opening the plane.
+    expect(result['voiceUnavailable'], isTrue);
   });
 
   test('ai.transcript rejects a missing text', () async {

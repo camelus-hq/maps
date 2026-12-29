@@ -37,39 +37,39 @@ class AssistantEdgeStyle {
   /// The style for [phase].
   static AssistantEdgeStyle forPhase(AssistantPhase phase) => switch (phase) {
     AssistantPhase.listening => const AssistantEdgeStyle(
-      tone: PlayTone.teal,
-      minAlpha: 0.35,
-      maxAlpha: 0.9,
+      tone: PlayTone.sky,
+      minAlpha: 0.5,
+      maxAlpha: 1,
       period: Duration(milliseconds: 2400),
-      width: 6,
-      blur: 18,
+      width: 10,
+      blur: 26,
       sweep: false,
     ),
     AssistantPhase.thinking => const AssistantEdgeStyle(
-      tone: PlayTone.sky,
-      minAlpha: 0.35,
-      maxAlpha: 0.95,
+      tone: PlayTone.lemon,
+      minAlpha: 0.55,
+      maxAlpha: 1,
       period: Duration(milliseconds: 1300),
-      width: 7,
-      blur: 20,
+      width: 11,
+      blur: 28,
       sweep: true,
     ),
     AssistantPhase.speaking => const AssistantEdgeStyle(
-      tone: PlayTone.primary,
-      minAlpha: 0.3,
-      maxAlpha: 0.8,
+      tone: PlayTone.teal,
+      minAlpha: 0.45,
+      maxAlpha: 0.95,
       period: Duration(milliseconds: 1900),
-      width: 6,
-      blur: 16,
+      width: 10,
+      blur: 24,
       sweep: false,
     ),
     AssistantPhase.error => const AssistantEdgeStyle(
       tone: PlayTone.coral,
-      minAlpha: 0.85,
-      maxAlpha: 0.85,
+      minAlpha: 1,
+      maxAlpha: 1,
       period: Duration(milliseconds: 2000),
-      width: 6,
-      blur: 18,
+      width: 10,
+      blur: 26,
       sweep: false,
     ),
     AssistantPhase.closed => const AssistantEdgeStyle(
@@ -83,7 +83,15 @@ class AssistantEdgeStyle {
     ),
   };
 
-  Color colorFor(PlayColors colors) => colors.tone(tone).background;
+  /// The colour the rim glows in.
+  ///
+  /// The plane behind it is the `strong` block (dark in light mode, light in
+  /// dark mode), so each phase's hue is pulled toward `onStrong` — the plane's
+  /// own foreground, and therefore always contrasting — keeping just enough of
+  /// the hue that the phases still read differently.
+  Color colorFor(PlayColors colors) =>
+      Color.lerp(colors.onStrong, colors.tone(tone).background, 0.45) ??
+      colors.onStrong;
 
   /// The glow's opacity at [t] (0..1 through one period): a raised cosine, so it
   /// eases in and out rather than flickering.
@@ -106,8 +114,8 @@ class AssistantEdgeGlow extends StatefulWidget {
     super.key,
     required this.phase,
     required this.child,
-    this.padding = 3,
-    this.radius = 30,
+    this.padding = 10,
+    this.radius = 36,
   });
 
   final AssistantPhase phase;

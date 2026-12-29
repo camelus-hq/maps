@@ -327,7 +327,10 @@ class _Controls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final PlayColors colors = PlayColors.of(context);
-    final bool listening = state.phase == AssistantPhase.listening;
+    // Only offer "stop" when a microphone is actually open; without the
+    // recogniser the button just (re)tries to start it.
+    final bool listening =
+        state.phase == AssistantPhase.listening && !state.voiceUnavailable;
     final bool busy = state.isBusy;
     return Row(
       children: <Widget>[

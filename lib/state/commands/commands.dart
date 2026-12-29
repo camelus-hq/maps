@@ -374,8 +374,11 @@ List<Command> buildCommands(Ref ref) {
       handler: (CommandRequest request) async {
         ref.read(assistantControllerProvider.notifier).beginSession();
         final BuildContext? context = rootNavigatorKey.currentContext;
-        if (context != null && context.mounted) {
-          unawaited(context.push('/assistant'));
+        final GoRouter? router = context == null
+            ? null
+            : GoRouter.maybeOf(context);
+        if (router != null) {
+          unawaited(router.push('/assistant'));
         }
         return _assistantJson(ref);
       },
@@ -388,11 +391,13 @@ List<Command> buildCommands(Ref ref) {
       handler: (CommandRequest request) async {
         ref.read(assistantControllerProvider.notifier).endSession();
         final BuildContext? context = rootNavigatorKey.currentContext;
-        if (context != null &&
-            context.mounted &&
-            context.canPop() &&
-            GoRouterState.of(context).uri.path == '/assistant') {
-          context.pop();
+        final GoRouter? router = context == null
+            ? null
+            : GoRouter.maybeOf(context);
+        // Only pop when the assistant plane is actually the showing route, so
+        // the command is a safe no-op wherever it is dispatched from.
+        if (router != null && router.state.uri.path == '/assistant') {
+          router.pop();
         }
         return _assistantJson(ref);
       },
@@ -3468,6 +3473,7 @@ Map<String, Object?> _assistantJson(Ref ref) {
     'tool': state.tool,
     'providerConfigured': provider.isConfigured,
     'model': provider.model,
+    'voiceUnavailable': state.voiceUnavailable,
     'error': state.error?.message,
   };
 }
